@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Putters League — Group Registration Status</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --surface: #f7fbf1;
+    --surface-container: #ebefe6;
+    --surface-container-low: #f1f5ec;
+    --surface-container-lowest: #ffffff;
+    --surface-container-highest: #e0e4db;
+    --surface-dim: #d7dbd2;
+    --primary: #206d00;
+    --primary-container: #38b000;
+    --on-primary: #ffffff;
+    --on-surface: #181d17;
+    --on-surface-variant: #42493e;
+    --outline-variant: #becbb3;
+    --tertiary: #b21673;
+    --shadow-ambient: rgba(24, 29, 23, 0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--surface);
+    color: var(--on-surface);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  .device-frame { width: 100%; max-width: 430px; min-height: 100dvh; }
+  .content { position: relative; z-index: 1; padding: 0 1.25rem 2.5rem; display: flex; flex-direction: column; min-height: 100dvh; }
+
+  .header { padding: 3.5rem 0 1.5rem; }
+  .brand-mark { font-family: 'Lexend', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary); margin-bottom: 0.25rem; }
+  .page-title { font-family: 'Lexend', sans-serif; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.01em; }
+  .page-sub { font-size: 0.875rem; font-weight: 500; color: var(--on-surface-variant); margin-top: 0.35rem; }
+
+  /* Progress ring */
+  .progress-section {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    background: var(--surface-container-lowest);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 8px 32px var(--shadow-ambient);
+  }
+
+  .progress-ring-wrap {
+    width: 72px; height: 72px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .progress-ring-wrap svg { width: 72px; height: 72px; transform: rotate(-90deg); }
+  .progress-bg { fill: none; stroke: var(--surface-container); stroke-width: 6; }
+  .progress-fill { fill: none; stroke: var(--primary); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+
+  .progress-center {
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.25rem; font-weight: 800;
+    color: var(--primary);
+  }
+
+  .progress-text {}
+  .progress-headline {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.125rem; font-weight: 700;
+    margin-bottom: 0.15rem;
+  }
+  .progress-detail { font-size: 0.8125rem; color: var(--on-surface-variant); line-height: 1.4; }
+
+  /* Member list */
+  .members-card {
+    background: var(--surface-container-lowest);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 8px 32px var(--shadow-ambient);
+    position: relative; overflow: hidden;
+  }
+
+  .members-card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px; background: var(--primary); border-radius: 4px 0 0 4px;
+  }
+
+  .members-label {
+    font-size: 0.6875rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--primary); margin-bottom: 1rem; padding-left: 0.5rem;
+  }
+
+  .member-row {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.625rem 0 0.625rem 0.5rem;
+  }
+
+  .member-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Lexend', sans-serif; font-size: 0.875rem; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .member-avatar.registered {
+    background: var(--primary);
+    color: white;
+  }
+
+  .member-avatar.pending {
+    background: var(--surface-container);
+    color: var(--outline-variant);
+  }
+
+  .member-info { flex: 1; }
+  .member-name { font-size: 0.9375rem; font-weight: 600; }
+  .member-detail { font-size: 0.75rem; color: var(--on-surface-variant); }
+
+  .member-status {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.625rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+  }
+
+  .member-status.done {
+    background: rgba(32, 109, 0, 0.08);
+    color: var(--primary);
+  }
+
+  .member-status.waiting {
+    background: rgba(178, 22, 115, 0.08);
+    color: var(--tertiary);
+  }
+
+  /* Share link section */
+  .share-card {
+    background: var(--surface-container-lowest);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 8px 32px var(--shadow-ambient);
+  }
+
+  .share-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1rem; font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  .share-link-row {
+    display: flex; gap: 0.5rem;
+  }
+
+  .share-url {
+    flex: 1; padding: 0.75rem 1rem;
+    border: none; border-radius: 0.75rem;
+    background: var(--surface-container-low);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.8125rem; color: var(--on-surface-variant);
+    outline: none; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .btn-copy {
+    padding: 0.75rem 1.125rem; border: none;
+    border-radius: 0.75rem;
+    background: var(--primary);
+    color: white;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.8125rem; font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .btn-copy:hover { background: var(--primary-container); }
+
+  .share-hint {
+    font-size: 0.75rem; color: var(--on-surface-variant);
+    margin-top: 0.5rem; line-height: 1.4;
+  }
+
+  /* Reminder CTA */
+  .cta-area { margin-top: auto; padding-top: 1rem; }
+
+  .btn-secondary {
+    display: block; width: 100%; padding: 0.875rem;
+    border: none; border-radius: 9999px;
+    background: var(--surface-container-highest);
+    color: var(--on-surface);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.875rem; font-weight: 600;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .btn-secondary:hover { background: var(--surface-dim); }
+
+  .cta-note { text-align: center; font-size: 0.75rem; color: var(--on-surface-variant); margin-top: 0.5rem; }
+
+  /* Animations */
+  .fade-up { opacity: 0; transform: translateY(16px); animation: fade-up 0.5s ease-out forwards; }
+  @keyframes fade-up { to { opacity: 1; transform: translateY(0); } }
+  .delay-1 { animation-delay: 0.05s; }
+  .delay-2 { animation-delay: 0.12s; }
+  .delay-3 { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+
+<div class="device-frame">
+  <div class="content">
+
+    <div class="header fade-up">
+      <div class="brand-mark">Putters League</div>
+      <h1 class="page-title">Your Group</h1>
+      <p class="page-sub">Season 1 · Puttshack Atlanta Midtown</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-section fade-up delay-1">
+      <div class="progress-ring-wrap">
+        <!-- circumference = 2 * pi * 30 = 188.5. 1 of 2 registered = 50% = offset 94.25 -->
+        <svg viewBox="0 0 72 72">
+          <circle class="progress-bg" cx="36" cy="36" r="30"/>
+          <circle class="progress-fill" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="94.25"/>
+        </svg>
+        <div class="progress-center">1/2</div>
+      </div>
+      <div class="progress-text">
+        <div class="progress-headline">1 of 2 registered</div>
+        <div class="progress-detail">You purchased 3 passes. 1 group member has completed registration so far.</div>
+      </div>
+    </div>
+
+    <!-- Member list -->
+    <div class="members-card fade-up delay-2">
+      <div class="members-label">Group Members</div>
+
+      <div class="member-row">
+        <div class="member-avatar registered">J</div>
+        <div class="member-info">
+          <div class="member-name">Jane Doe</div>
+          <div class="member-detail">Buyer · Registered Apr 10</div>
+        </div>
+        <div class="member-status done">You</div>
+      </div>
+
+      <div class="member-row">
+        <div class="member-avatar registered">T</div>
+        <div class="member-info">
+          <div class="member-name">Tyler Chen</div>
+          <div class="member-detail">Registered Apr 11</div>
+        </div>
+        <div class="member-status done">Done</div>
+      </div>
+
+      <div class="member-row">
+        <div class="member-avatar pending">?</div>
+        <div class="member-info">
+          <div class="member-name">Waiting for invite</div>
+          <div class="member-detail">1 spot remaining</div>
+        </div>
+        <div class="member-status waiting">Pending</div>
+      </div>
+    </div>
+
+    <!-- Share link -->
+    <div class="share-card fade-up delay-2">
+      <div class="share-title">Invite Link</div>
+      <div class="share-link-row">
+        <input class="share-url" readonly value="puttersleague.com/join/a8f2k9x">
+        <button class="btn-copy" onclick="copyLink(this)">Copy</button>
+      </div>
+      <div class="share-hint">Share this link with your remaining group member. It expires after 1 more registration.</div>
+    </div>
+
+    <!-- Reminder -->
+    <div class="cta-area fade-up delay-3">
+      <button class="btn-secondary" onclick="sendReminder(this)">Send Reminder to Unregistered</button>
+      <div class="cta-note">An auto-reminder goes out 72 hours before Week 1 if they haven't registered</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function copyLink(btn) {
+  const input = document.querySelector('.share-url');
+  navigator.clipboard?.writeText(input.value);
+  btn.textContent = 'Copied';
+  setTimeout(() => btn.textContent = 'Copy', 2000);
+}
+
+function sendReminder(btn) {
+  btn.textContent = 'Reminder Sent';
+  btn.style.background = 'var(--surface-dim)';
+  btn.style.color = 'var(--on-surface-variant)';
+  btn.disabled = true;
+}
+</script>
+</body>
+</html>

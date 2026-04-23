@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Putters League — System Flow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c1117;
+    --surface: #151c25;
+    --surface-raised: #1a2332;
+    --border: #243044;
+    --border-accent: #2d5a3d;
+    --green-primary: #34d399;
+    --green-dim: #1a7a4e;
+    --green-glow: rgba(52, 211, 153, 0.12);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251, 191, 36, 0.15);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96, 165, 250, 0.12);
+    --red: #f87171;
+    --red-dim: rgba(248, 113, 113, 0.1);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167, 139, 250, 0.12);
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-muted: #64748b;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .noise {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+
+  header {
+    margin-bottom: 48px;
+    animation: fadeIn 0.6s ease;
+  }
+
+  header .tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--green-primary);
+    margin-bottom: 12px;
+  }
+
+  header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  header .subtitle {
+    color: var(--text-dim);
+    font-size: 15px;
+  }
+
+  header .date {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  /* Track selector */
+  .track-tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 40px;
+    width: fit-content;
+    border: 1px solid var(--border);
+    animation: fadeIn 0.6s ease 0.1s both;
+  }
+
+  .track-tab {
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .track-tab:hover { color: var(--text-dim); }
+
+  .track-tab.active {
+    background: var(--surface-raised);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .track-tab.active[data-track="puttshack"] { color: var(--green-primary); }
+  .track-tab.active[data-track="tournament"] { color: var(--amber); }
+  .track-tab.active[data-track="shared"] { color: var(--blue); }
+
+  /* Flow sections */
+  .flow-track { display: none; animation: fadeIn 0.4s ease; }
+  .flow-track.visible { display: block; }
+
+  .flow-section {
+    margin-bottom: 36px;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    padding-left: 4px;
+  }
+
+  /* Flow rows */
+  .flow-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    position: relative;
+  }
+
+  /* Nodes */
+  .node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    min-width: 200px;
+    max-width: 300px;
+    flex-shrink: 0;
+    position: relative;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .node:hover {
+    border-color: var(--border-accent);
+    box-shadow: 0 0 24px var(--green-glow);
+  }
+
+  .node .node-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .node .node-title {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  .node .node-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .node .node-owner {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+
+  .owner-fever { background: var(--purple-dim); color: var(--purple); }
+  .owner-pl { background: var(--green-glow); color: var(--green-primary); }
+  .owner-puttshack { background: var(--amber-dim); color: var(--amber); }
+  .owner-welevel { background: var(--blue-dim); color: var(--blue); }
+  .owner-player { background: rgba(255,255,255,0.06); color: var(--text-dim); }
+  .owner-admin { background: var(--red-dim); color: var(--red); }
+
+  /* Connectors */
+  .connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 60px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .connector .line {
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    position: relative;
+  }
+
+  .connector .line::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: -5px;
+    border: 6px solid transparent;
+    border-left-color: var(--border);
+  }
+
+  .connector .conn-label {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+
+  /* Branch/decision nodes */
+  .decision {
+    border-color: var(--amber);
+    background: linear-gradient(135deg, var(--surface), rgba(251, 191, 36, 0.04));
+  }
+
+  .decision .node-title { color: var(--amber); }
+
+  /* Verification flow */
+  .verification-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .verify-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .verify-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .verify-card.happy::before { background: var(--green-primary); }
+  .verify-card.timeout::before { background: var(--amber); }
+  .verify-card.dispute::before { background: var(--red); }
+  .verify-card.unavail::before { background: var(--purple); }
+  .verify-card.override::before { background: var(--blue); }
+
+  .verify-card .vc-title {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .verify-card .vc-flow {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .verify-card .vc-flow .step {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-bottom: 4px;
+  }
+
+  .verify-card .vc-flow .step-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 18px;
+    padding-top: 1px;
+  }
+
+  /* Pairing section */
+  .pairing-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+  }
+
+  .pair-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .pair-card .pc-num {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--green-primary);
+    opacity: 0.4;
+    margin-bottom: 8px;
+  }
+
+  .pair-card .pc-title {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .pair-card .pc-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* Integration map */
+  .integration-map {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .int-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+  }
+
+  .int-card .status-dot {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .status-confirmed { background: var(--green-primary); box-shadow: 0 0 8px var(--green-primary); }
+  .status-pending { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .status-retired { background: var(--text-muted); }
+
+  .int-card .ic-name {
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  .int-card .ic-status {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .int-card .ic-detail {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* Open questions */
+  .open-q {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+  }
+
+  .open-q .oq-text {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .open-q .oq-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--amber);
+    margin-bottom: 6px;
+  }
+
+  /* Horizontal flow (scrollable) */
+  .h-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding: 8px 0 20px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .h-flow::-webkit-scrollbar { height: 4px; }
+  .h-flow::-webkit-scrollbar-track { background: transparent; }
+  .h-flow::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 40px 0;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .legend-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stagger-1 { animation: fadeIn 0.5s ease 0.05s both; }
+  .stagger-2 { animation: fadeIn 0.5s ease 0.1s both; }
+  .stagger-3 { animation: fadeIn 0.5s ease 0.15s both; }
+  .stagger-4 { animation: fadeIn 0.5s ease 0.2s both; }
+  .stagger-5 { animation: fadeIn 0.5s ease 0.25s both; }
+  .stagger-6 { animation: fadeIn 0.5s ease 0.3s both; }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="container">
+
+  <header>
+    <div class="tag">System Architecture</div>
+    <h1>Putters League — Flow Diagram</h1>
+    <div class="subtitle">Current understanding as of owner answers received March 31, 2026</div>
+    <div class="date">Last updated: 2026-03-31</div>
+  </header>
+
+  <!-- Track Tabs -->
+  <div class="track-tabs">
+    <div class="track-tab active" data-track="puttshack" onclick="showTrack('puttshack')">Puttshack Leagues</div>
+    <div class="track-tab" data-track="tournament" onclick="showTrack('tournament')">Tournaments</div>
+    <div class="track-tab" data-track="shared" onclick="showTrack('shared')">Shared Infrastructure</div>
+  </div>
+
+  <!-- ===== PUTTSHACK LEAGUES TRACK ===== -->
+  <div class="flow-track visible" id="track-puttshack">
+
+    <div class="flow-section stagger-1">
+      <div class="section-label">1 — Discovery &amp; Registration</div>
+      <div class="h-flow">
+        <div class="node">
+          <div class="node-icon">📢</div>
+          <div class="node-title">Fever Platform</div>
+          <div class="node-desc">Players discover Puttshack leagues through Fever's marketing and event platform.</div>
+          <span class="node-owner owner-fever">Fever</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">registers + pays</span></div>
+        <div class="node">
+          <div class="node-icon">💳</div>
+          <div class="node-title">Fever Registration</div>
+          <div class="node-desc">$75/player for 4-week league. Fever collects payment. Fever takes their cut.</div>
+          <span class="node-owner owner-fever">Fever</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">webhook</span></div>
+        <div class="node">
+          <div class="node-icon">🔗</div>
+          <div class="node-title">Fever → PL Webhook</div>
+          <div class="node-desc">Player data (name, email, league) pushed into PL system. Integration TBD.</div>
+          <span class="node-owner owner-pl">PL App</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">creates account</span></div>
+        <div class="node">
+          <div class="node-icon">👤</div>
+          <div class="node-title">Player Onboarding</div>
+          <div class="node-desc">Player downloads PL app, claims their account, sees league details and pairings.</div>
+          <span class="node-owner owner-pl">PL App</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-section stagger-2">
+      <div class="section-label">2 — Pairing &amp; Tee Times</div>
+      <div class="pairing-flow">
+        <div class="pair-card">
+          <div class="pc-num">01</div>
+          <div class="pc-title">Registration Window</div>
+          <div class="pc-desc">Players register via Fever. At registration, they can optionally request a specific partner or group.</div>
+        </div>
+        <div class="pair-card">
+          <div class="pc-num">02</div>
+          <div class="pc-title">PL Assigns Pairings</div>
+          <div class="pc-desc">Admin pairs players into groups of 2–4 based on registration count. Friend requests honored. Otherwise auto-paired. Puttshack's own groupings are ignored.</div>
+        </div>
+        <div class="pair-card">
+          <div class="pc-num">03</div>
+          <div class="pc-title">Tee Times Published</div>
+          <div class="pc-desc">Each pairing gets an assigned tee time. Push notification sent to players with their group and time slot.</div>
+        </div>
+        <div class="pair-card">
+          <div class="pc-num">04</div>
+          <div class="pc-title">Persist Across Rounds</div>
+          <div class="pc-desc">Same partners stay together for all rounds within a league night. No re-randomizing between rounds.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-section stagger-3">
+      <div class="section-label">3 — Score Entry (Puttshack-Specific)</div>
+      <div class="h-flow">
+        <div class="node">
+          <div class="node-icon">🏌️</div>
+          <div class="node-title">Player Plays Round</div>
+          <div class="node-desc">RFID ball captures scores automatically on Puttshack's in-venue scoreboards. Points-based scoring (higher = better).</div>
+          <span class="node-owner owner-puttshack">Puttshack</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">reads scoreboard</span></div>
+        <div class="node">
+          <div class="node-icon">📱</div>
+          <div class="node-title">Player Self-Reports</div>
+          <div class="node-desc">Player reads their point total from the Puttshack scoreboard after each 9-hole course. Enters into PL app. Optional: snap photo of scoreboard.</div>
+          <span class="node-owner owner-player">Player</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">push notification</span></div>
+        <div class="node">
+          <div class="node-icon">✅</div>
+          <div class="node-title">Partner Verifies</div>
+          <div class="node-desc">Partner receives push notification. Confirms or disputes the reported score. Both confirmed = final.</div>
+          <span class="node-owner owner-player">Partner</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">finalized</span></div>
+        <div class="node">
+          <div class="node-icon">📊</div>
+          <div class="node-title">Live Leaderboard</div>
+          <div class="node-desc">Score posts to real-time leaderboard. Per-night and per-league standings update immediately.</div>
+          <span class="node-owner owner-pl">PL App</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-section stagger-4">
+      <div class="section-label">4 — Partner Verification Scenarios</div>
+      <div class="verification-grid">
+        <div class="verify-card happy">
+          <div class="vc-title">✓ Happy Path</div>
+          <div class="vc-flow">
+            <div class="step"><span class="step-num">1.</span> Player submits score</div>
+            <div class="step"><span class="step-num">2.</span> Partner confirms via push</div>
+            <div class="step"><span class="step-num">3.</span> Score is final → leaderboard</div>
+          </div>
+        </div>
+        <div class="verify-card timeout">
+          <div class="vc-title">⏱ No Response (30 min)</div>
+          <div class="vc-flow">
+            <div class="step"><span class="step-num">1.</span> Player submits score</div>
+            <div class="step"><span class="step-num">2.</span> Partner does not respond</div>
+            <div class="step"><span class="step-num">3.</span> Score auto-locks after 30 min</div>
+            <div class="step"><span class="step-num">4.</span> Conflicts → admin queue</div>
+          </div>
+        </div>
+        <div class="verify-card dispute">
+          <div class="vc-title">⚠ Partner Disputes</div>
+          <div class="vc-flow">
+            <div class="step"><span class="step-num">1.</span> Player submits score</div>
+            <div class="step"><span class="step-num">2.</span> Partner disputes, enters their version</div>
+            <div class="step"><span class="step-num">3.</span> Both versions → admin queue</div>
+            <div class="step"><span class="step-num">4.</span> Admin decides (admin-always-wins)</div>
+          </div>
+        </div>
+        <div class="verify-card unavail">
+          <div class="vc-title">📵 Partner Unavailable</div>
+          <div class="vc-flow">
+            <div class="step"><span class="step-num">1.</span> Player flags "Partner unavailable"</div>
+            <div class="step"><span class="step-num">2.</span> Score → admin queue</div>
+            <div class="step"><span class="step-num">3.</span> Puttshack kiosk person can help verify</div>
+          </div>
+        </div>
+        <div class="verify-card override">
+          <div class="vc-title">🔧 Admin Override</div>
+          <div class="vc-flow">
+            <div class="step"><span class="step-num">1.</span> Wrong score submitted (even if verified)</div>
+            <div class="step"><span class="step-num">2.</span> Player contacts admin in-app or in-person</div>
+            <div class="step"><span class="step-num">3.</span> Admin corrects with reason logged</div>
+            <div class="step"><span class="step-num">4.</span> Kiosk person / photo backup available</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-section stagger-5">
+      <div class="section-label">5 — Leaderboard → Website</div>
+      <div class="h-flow">
+        <div class="node">
+          <div class="node-icon">📊</div>
+          <div class="node-title">PL App Leaderboard</div>
+          <div class="node-desc">Per-night and per-league standings calculated in real-time from Supabase.</div>
+          <span class="node-owner owner-pl">PL App</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">api / push</span></div>
+        <div class="node">
+          <div class="node-icon">🌐</div>
+          <div class="node-title">WeLevel Website</div>
+          <div class="node-desc">Leaderboard data synced to puttersleague.com for public viewing. Integration method TBD.</div>
+          <span class="node-owner owner-welevel">WeLevel</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOURNAMENTS TRACK ===== -->
+  <div class="flow-track" id="track-tournament">
+
+    <div class="flow-section stagger-1">
+      <div class="section-label">1 — Registration &amp; Payment (PL-Owned)</div>
+      <div class="h-flow">
+        <div class="node">
+          <div class="node-icon">🌐</div>
+          <div class="node-title">PL Website / App</div>
+          <div class="node-desc">Players discover tournaments through puttersleague.com or the PL app directly. No Fever involvement.</div>
+          <span class="node-owner owner-pl">PL</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">registers</span></div>
+        <div class="node">
+          <div class="node-icon">💳</div>
+          <div class="node-title">PL Payment (Stripe)</div>
+          <div class="node-desc">PL handles registration and payment directly via Stripe. Replaces the "all over the place" payment methods.</div>
+          <span class="node-owner owner-pl">PL</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">account created</span></div>
+        <div class="node">
+          <div class="node-icon">👤</div>
+          <div class="node-title">Player Account</div>
+          <div class="node-desc">Same player database as leagues. Single player identity across leagues and tournaments.</div>
+          <span class="node-owner owner-pl">PL App</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-section stagger-2">
+      <div class="section-label">2 — Scoring &amp; Leaderboards</div>
+      <div class="h-flow">
+        <div class="node">
+          <div class="node-icon">🏌️</div>
+          <div class="node-title">Tournament Play</div>
+          <div class="node-desc">Standard stroke play (hole-by-hole, lower = better). May also support round-total at some venues.</div>
+          <span class="node-owner owner-pl">PL</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">score entry</span></div>
+        <div class="node">
+          <div class="node-icon">📱</div>
+          <div class="node-title">In-App Scoring</div>
+          <div class="node-desc">Hole-by-hole or round-total entry depending on venue. Partner verification. Photo option available. Replaces Squabbit.</div>
+          <span class="node-owner owner-player">Player</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">verified</span></div>
+        <div class="node">
+          <div class="node-icon">📊</div>
+          <div class="node-title">Leaderboard</div>
+          <div class="node-desc">Real-time tournament standings. Per-event leaderboard. Divisions: Pro, Amateur, Women's.</div>
+          <span class="node-owner owner-pl">PL App</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-section stagger-3">
+      <div class="section-label">Key Difference from Leagues</div>
+      <div class="open-q">
+        <div class="oq-tag">Architecture Note</div>
+        <div class="oq-text">Tournaments use PL's own registration and Stripe payments end-to-end. No Fever dependency. Same app, same player database, different entry point. Tournament-specific features (format variations, playoff mechanics) are still open questions to resolve during Phase 1.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SHARED INFRASTRUCTURE ===== -->
+  <div class="flow-track" id="track-shared">
+
+    <div class="flow-section stagger-1">
+      <div class="section-label">Integration Partners</div>
+      <div class="integration-map">
+        <div class="int-card">
+          <div class="status-dot status-confirmed"></div>
+          <div class="ic-name">Fever</div>
+          <div class="ic-status" style="color: var(--green-primary);">Confirmed — Happening</div>
+          <div class="ic-detail">Handles all Puttshack league registration and payment. Marketing, discovery, and ticketing. Webhook integration needed to push player data into PL system. Revenue split TBD. Refund ownership TBD.</div>
+        </div>
+        <div class="int-card">
+          <div class="status-dot status-confirmed"></div>
+          <div class="ic-name">WeLevel</div>
+          <div class="ic-status" style="color: var(--green-primary);">Confirmed — Staying</div>
+          <div class="ic-detail">Hosts puttersleague.com. AI agents (805-PUTT-OFF phone, lead gen). Needs integration to receive leaderboard data from PL app for website display.</div>
+        </div>
+        <div class="int-card">
+          <div class="status-dot status-confirmed"></div>
+          <div class="ic-name">Puttshack</div>
+          <div class="ic-status" style="color: var(--green-primary);">Confirmed — Primary Venue</div>
+          <div class="ic-detail">20 locations (targeting 200). RFID scoring via kiosks. Event staff at kiosk for each league night. PL controls all pairings (ignoring Puttshack groups). No direct system integration — human bridge via scoreboard + kiosk person.</div>
+        </div>
+        <div class="int-card">
+          <div class="status-dot status-retired"></div>
+          <div class="ic-name">Squabbit</div>
+          <div class="ic-status" style="color: var(--text-muted);">Retired</div>
+          <div class="ic-detail">Previously used for tournament scoring. Fully replaced by the PL app. No migration needed — no structured database exists.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-section stagger-2">
+      <div class="section-label">Data Architecture</div>
+      <div class="h-flow">
+        <div class="node">
+          <div class="node-icon">🎫</div>
+          <div class="node-title">Fever Webhook</div>
+          <div class="node-desc">League registrations for Puttshack. Pushes player data into PL.</div>
+          <span class="node-owner owner-fever">Fever</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">player data</span></div>
+        <div class="node" style="border-color: var(--green-dim); min-width: 280px;">
+          <div class="node-icon">🗄️</div>
+          <div class="node-title">PL Backend (Supabase)</div>
+          <div class="node-desc">Single source of truth. Players, leagues, tournaments, scores, pairings, leaderboards. Shared across all entry points.</div>
+          <span class="node-owner owner-pl">PL Core</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">leaderboards</span></div>
+        <div class="node">
+          <div class="node-icon">🌐</div>
+          <div class="node-title">WeLevel Website</div>
+          <div class="node-desc">Pulls or receives leaderboard data for public display on puttersleague.com.</div>
+          <span class="node-owner owner-welevel">WeLevel</span>
+        </div>
+      </div>
+      <div style="height: 16px;"></div>
+      <div class="h-flow">
+        <div class="node">
+          <div class="node-icon">💳</div>
+          <div class="node-title">Stripe</div>
+          <div class="node-desc">Tournament registration payments. Direct PL collection. Not used for Fever-handled leagues.</div>
+          <span class="node-owner owner-pl">PL</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">payment data</span></div>
+        <div class="node" style="border-color: var(--green-dim); min-width: 280px;">
+          <div class="node-icon">🗄️</div>
+          <div class="node-title">PL Backend (Supabase)</div>
+          <div class="node-desc">Tournament registrations flow in via Stripe. Same player table — unified identity.</div>
+          <span class="node-owner owner-pl">PL Core</span>
+        </div>
+        <div class="connector"><div class="line"></div><span class="conn-label">real-time</span></div>
+        <div class="node">
+          <div class="node-icon">📱</div>
+          <div class="node-title">PL Mobile App</div>
+          <div class="node-desc">iOS + Android. Scoring, leaderboards, pairings, notifications, profile. Both league and tournament players.</div>
+          <span class="node-owner owner-pl">PL App</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-section stagger-3">
+      <div class="section-label">Open Questions (Remaining)</div>
+      <div class="open-q">
+        <div class="oq-tag">Fever Integration</div>
+        <div class="oq-text">What data fields does Fever pass through the webhook? Who owns refunds — Fever or PL? What is Fever's exact revenue split?</div>
+      </div>
+      <div class="open-q">
+        <div class="oq-tag">WeLevel Integration</div>
+        <div class="oq-text">How does leaderboard data get to the website? API pull, webhook push, or embedded widget? What format does WeLevel need?</div>
+      </div>
+      <div class="open-q">
+        <div class="oq-tag">Phase 1 Decisions</div>
+        <div class="oq-text">Notifications spec, registration fields, refund policy (tournaments), event formats beyond stroke play, playoff mechanics, multi-league participation, venue instruction sheet content.</div>
+      </div>
+      <div class="open-q">
+        <div class="oq-tag">National Leaderboard</div>
+        <div class="oq-text">Scoring formula for cross-venue rankings. Complexity: Puttshack points vs. traditional strokes can't be directly compared. Phase 2.</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="flow-section stagger-4">
+      <div class="section-label">Legend</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch" style="background: var(--green-primary);"></div> PL App / Core</div>
+        <div class="legend-item"><div class="legend-swatch" style="background: var(--purple);"></div> Fever</div>
+        <div class="legend-item"><div class="legend-swatch" style="background: var(--amber);"></div> Puttshack</div>
+        <div class="legend-item"><div class="legend-swatch" style="background: var(--blue);"></div> WeLevel</div>
+        <div class="legend-item"><div class="legend-swatch" style="background: var(--text-dim);"></div> Player</div>
+        <div class="legend-item"><div class="legend-swatch" style="background: var(--red);"></div> Admin</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showTrack(trackId) {
+  document.querySelectorAll('.flow-track').forEach(t => t.classList.remove('visible'));
+  document.querySelectorAll('.track-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('track-' + trackId).classList.add('visible');
+  document.querySelector('[data-track="' + trackId + '"]').classList.add('active');
+}
+</script>
+</body>
+</html>

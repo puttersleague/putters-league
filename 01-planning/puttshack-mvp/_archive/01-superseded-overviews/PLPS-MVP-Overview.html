@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Putters League x Puttshack — MVP Overview</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1e293b;
+    --navy-mid: #334155;
+    --slate: #475569;
+    --slate-light: #94a3b8;
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+    --blue-wash: #f0f5ff;
+    --bg: #ffffff;
+    --amber: #b45309;
+    --amber-light: #fef3c7;
+    --amber-border: #fde68a;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --white: #ffffff;
+    --card-bg: #f8fafc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 56px;
+    padding-bottom: 40px;
+    border-bottom: 2px solid var(--navy);
+  }
+  .header .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .header .subtitle {
+    font-size: 16px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .header .date {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--border);
+    margin-top: 16px;
+  }
+
+  /* Section titles */
+  .section-title {
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 16px;
+    margin-top: 56px;
+  }
+
+  /* Executive Summary */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .summary-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .summary-card.full {
+    grid-column: 1 / -1;
+  }
+  .summary-card h3 {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--slate);
+    margin-bottom: 10px;
+  }
+  .summary-card p {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.65;
+  }
+  /* Blocking items */
+  .blockers {
+    background: var(--amber-light);
+    border: 1px solid var(--amber-border);
+    border-left: 4px solid var(--amber);
+    border-radius: 8px;
+    padding: 24px;
+    margin-top: 24px;
+  }
+  .blockers h3 {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 12px;
+  }
+  .blocker-item {
+    margin-bottom: 10px;
+    font-size: 15px;
+    line-height: 1.6;
+    padding-left: 20px;
+    position: relative;
+  }
+  .blocker-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+  .blocker-item:last-child { margin-bottom: 0; }
+  .blocker-item strong { font-weight: 600; }
+
+  /* Flow Diagram */
+  .flow-section {
+    margin-top: 56px;
+  }
+  .flow-phase {
+    margin-bottom: 40px;
+  }
+  .flow-phase-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .phase-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: var(--navy);
+    color: var(--white);
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .flow-step {
+    display: grid;
+    grid-template-columns: 1fr 40px 1fr;
+    align-items: start;
+    margin-bottom: 4px;
+    min-height: 64px;
+  }
+
+  .flow-user, .flow-system {
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.55;
+    position: relative;
+  }
+  .flow-user {
+    background: var(--white);
+    border: 1px solid var(--border);
+    text-align: right;
+  }
+  .flow-system {
+    background: var(--blue-wash);
+    border: 1px solid #c7d9f5;
+  }
+  .flow-user .who, .flow-system .who {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .flow-user .who { color: var(--text-muted); }
+  .flow-system .who { color: var(--blue); }
+
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--slate-light);
+    font-size: 18px;
+    padding-top: 14px;
+  }
+
+  .flow-connector {
+    display: flex;
+    justify-content: center;
+    padding: 2px 0;
+  }
+  .flow-connector .line {
+    width: 2px;
+    height: 20px;
+    background: var(--border);
+    border-radius: 1px;
+  }
+
+  /* Column headers */
+  .flow-headers {
+    display: grid;
+    grid-template-columns: 1fr 40px 1fr;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+  }
+  .flow-headers span {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .flow-headers span:first-child { text-align: right; }
+  .flow-headers span:last-child { text-align: left; }
+
+  /* Repeat badge */
+  .repeat-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--blue);
+    background: var(--blue-wash);
+    border: 1px dashed #c7d9f5;
+    padding: 6px 14px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  @media (max-width: 700px) {
+    .page { padding: 24px 16px 48px; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .flow-step { grid-template-columns: 1fr; gap: 8px; }
+    .flow-arrow { display: none; }
+    .flow-headers { display: none; }
+    .flow-user { text-align: left; }
+    .header h1 { font-size: 24px; }
+  }
+
+  @media print {
+    body { background: white; }
+    .page { max-width: 100%; padding: 24px; }
+    .flow-phase { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="label">Putters League x Puttshack</div>
+    <h1>MVP Overview</h1>
+    <div class="subtitle">Season 1 Pilot — Single Location</div>
+    <div class="date">April 2026</div>
+  </div>
+
+  <!-- EXECUTIVE SUMMARY -->
+  <div class="section-title">Summary</div>
+
+  <div class="summary-card full">
+    <h3>What We're Building</h3>
+    <p>A web-based league platform that sells structured, recurring mini golf leagues at Puttshack venues. Players pay a flat fee for a 4-week season, get paired into groups, play weekly on off-peak nights, self-report scores with photo verification, and compete on a cumulative leaderboard. Puttshack provides venue space at no cost and benefits from increased food and beverage revenue.</p>
+  </div>
+
+  <div class="summary-card full">
+    <h3>How It Works</h3>
+    <p>Fever sells the season pass and processes payment. We import that purchase data into our database. WeLevel sends the welcome sequence, weekly group assignments, and SMS reminders. Players check in by tapping a link, play at Puttshack, then photograph the scoreboard and submit scores on their phone. Group members confirm each other's scores via SMS. The leaderboard updates automatically on a public web page embedded on puttersleague.com.</p>
+  </div>
+
+  <div class="blockers">
+    <h3>Blocking — Decisions Required</h3>
+    <div class="blocker-item"><strong>Fever contract.</strong> Signing and customer data rights confirmation.</div>
+    <div class="blocker-item"><strong>Puttshack written agreement.</strong> Course reservation, insurance, and a named staff contact.</div>
+    <div class="blocker-item"><strong>On-site coordinator.</strong> Someone should be physically present on league nights for the pilot. Puttshack assigns staff (requested in the venue agreement) or PL sources a MyPanda assistant (~$75–100/night).</div>
+    <div class="blocker-item"><strong>Insurance.</strong> Confirm who covers venue insurance for league nights.</div>
+    <div class="blocker-item"><strong>Cancellation policy.</strong> Recommended: non-refundable after Week 1. Pre-season cancellations get a full refund through Fever.</div>
+  </div>
+
+  <!-- FLOW DIAGRAMS -->
+  <div class="flow-section">
+    <div class="section-title">User + System Flows</div>
+
+    <div class="flow-headers">
+      <span>Player Does</span>
+      <span></span>
+      <span>System Does</span>
+    </div>
+
+    <!-- PHASE 1: REGISTRATION -->
+    <div class="flow-phase">
+      <div class="flow-phase-title">
+        <span class="phase-number">1</span>
+        Registration
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Player</span>
+          Finds the league on Fever, PL website, or in-venue QR code
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          PL website routes to Fever checkout. Fever handles payment ($? season pass for N weeks?).
+        </div>
+      </div>
+
+      <div class="flow-connector"><div class="line"></div></div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Player</span>
+          Completes Fever purchase (single or multi-ticket)
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          Admin imports Fever CSV into database. Onboarding workflow, creates contact and triggers welcome sequence.
+        </div>
+      </div>
+
+      <div class="flow-connector"><div class="line"></div></div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Player</span>
+          Receives welcome email. Fills out profile form (display name, partner preference).
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          WeLevel sends welcome email, profile form link, community group invite, and "Your First Session" guide.
+        </div>
+      </div>
+
+      <div class="flow-connector"><div class="line"></div></div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Multi-Ticket Buyer</span>
+          Receives post-purchase link. Shares it with their group.
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          Each invited person creates an account via the link. System auto-links them as a pre-formed group.
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 2: BEFORE LEAGUE NIGHT -->
+    <div class="flow-phase">
+      <div class="flow-phase-title">
+        <span class="phase-number">2</span>
+        Before League Night
+      </div>
+      <div class="repeat-badge">Repeats each week of the season</div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Admin</span>
+          Reviews and publishes group pairings (one click)
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          Pairing algorithm runs. Partner-requested pairs locked for the seaso?. Solo players re-paired each week. Groups of 2–6.
+        </div>
+      </div>
+
+      <div class="flow-connector"><div class="line"></div></div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Player</span>
+          Receives group assignment and tee time (email 48h before, SMS 4h before)
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          WeLevel workflows send email (48h) and SMS (4h) with date, time, course, and partner names. Admin sends formatted roster to Puttshack venue contact.
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 3: LEAGUE NIGHT -->
+    <div class="flow-phase">
+      <div class="flow-phase-title">
+        <span class="phase-number">3</span>
+        League Night
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Player</span>
+          Taps "I'm Here" link in SMS reminder
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          Confirms attendance. Returns group assignment and course number(?). No login required (token-based auth via SMS link).
+        </div>
+      </div>
+
+      <div class="flow-connector"><div class="line"></div></div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Player</span>
+          Checks in at Puttshack front desk, gets coded RFID ball, plays round
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          Puttshack's Trackaball system scores automatically on venue screens. PL has no integration with this system.
+        </div>
+      </div>
+
+      <div class="flow-connector"><div class="line"></div></div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Player (1 per group)</span>
+          Photographs the Puttshack scoreboard. Enters round total on phone via mobile web page.
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          Score + photo submit to server, buffered for reliability. Player gets instan(?)t confirmation. Database updated within 2 minutes.
+        </div>
+      </div>
+
+      <div class="flow-connector"><div class="line"></div></div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Group Members</span>
+          Receive SMS with submitted scores. Tap to confirm or flag a dispute.
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          Batch job checks every 5 min. Confirmed scores accepted. No response after 30 min = auto-accept. Disputes go to admin queue with photo evidence.
+        </div>
+      </div>
+
+      <div class="flow-connector"><div class="line"></div></div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">No-Show</span>
+          Player doesn't check in by start time
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          SMS reminder at start time. Auto-marked absent after 15 min. On-site coordinator adjusts groups.
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 4: AFTER LEAGUE NIGHT -->
+    <div class="flow-phase">
+      <div class="flow-phase-title">
+        <span class="phase-number">4</span>
+        After League Night
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Player</span>
+          Receives SMS with their score and a link to the live leaderboard
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          Standings engine recalculates cumulative points. Leaderboard updates on public web page (embedded on puttersleague.com).
+        </div>
+      </div>
+
+      <div class="flow-connector"><div class="line"></div></div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Player</span>
+          Checks leaderboard, shares with friends
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          Next-morning email digest: full standings, rank movement, and highlights. Leaderboard is publicly shareable via URL.
+        </div>
+      </div>
+
+      <div class="flow-connector"><div class="line"></div></div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Admin (if needed)</span>
+          Reviews disputed scores in admin queue
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          Admin page shows photo on left, submitted scores on right. Accept or override buttons. Standings recalculate on resolution.
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 5: SEASON END -->
+    <div class="flow-phase">
+      <div class="flow-phase-title">
+        <span class="phase-number">5</span>
+        Season End
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Player</span>
+          Receives final standings email with winner announcement
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          Final standings calculated. WeLevel sends season wrap-up email with results, recognition, and a renewal offer (early-bird pricing for returning players).
+        </div>
+      </div>
+
+      <div class="flow-connector"><div class="line"></div></div>
+
+      <div class="flow-step">
+        <div class="flow-user">
+          <span class="who">Player</span>
+          Decides whether to re-enroll for next season
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-system">
+          <span class="who">System</span>
+          Re-engagement outreach if no renewal after 7 days. Post-season satisfaction survey sent.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    Putters League — Confidential — April 2026
+  </div>
+
+</div>
+</body>
+</html>

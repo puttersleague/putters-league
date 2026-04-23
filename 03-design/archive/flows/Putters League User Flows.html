@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Putters League — User Flows</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-900: #0d3314;
+    --green-700: #1B5E20;
+    --green-500: #2E7D32;
+    --green-400: #4CAF50;
+    --green-100: #E8F5E9;
+    --green-50: #f1f8f2;
+    --gold: #FFD600;
+    --gold-light: #FFF8E1;
+    --orange: #F57C00;
+    --orange-light: #FFF3E0;
+    --red: #E53935;
+    --red-light: #FFEBEE;
+    --blue: #1565C0;
+    --blue-light: #E3F2FD;
+    --gray-900: #212121;
+    --gray-600: #757575;
+    --gray-400: #9E9E9E;
+    --gray-200: #E0E0E0;
+    --gray-100: #F5F5F5;
+    --white: #FFFFFF;
+    --canvas-bg: #fafaf7;
+    --card-shadow: 0 2px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+    --card-shadow-hover: 0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--canvas-bg);
+    color: var(--gray-900);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .page-header {
+    background: var(--green-900);
+    padding: 48px 48px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(78,175,80,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .page-header h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 42px;
+    color: var(--white);
+    font-weight: 400;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .page-header p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+    position: relative;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 24px;
+    padding: 20px 48px;
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .legend-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gray-400);
+    font-weight: 700;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--gray-600);
+  }
+  .legend-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+  }
+  .legend-line {
+    width: 28px;
+    height: 2px;
+    border-radius: 1px;
+  }
+  .legend-line.dashed {
+    background: repeating-linear-gradient(90deg, var(--gray-400) 0 6px, transparent 6px 10px);
+  }
+
+  /* Flow sections */
+  .flows-container {
+    padding: 40px 48px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  .flow-section {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    transition: box-shadow 0.3s ease;
+  }
+  .flow-section:hover {
+    box-shadow: var(--card-shadow-hover);
+  }
+
+  .flow-header {
+    padding: 24px 32px 20px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .flow-number {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--white);
+    flex-shrink: 0;
+  }
+  .flow-header h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--gray-900);
+  }
+  .flow-header .flow-desc {
+    font-size: 13px;
+    color: var(--gray-600);
+    margin-left: auto;
+    max-width: 400px;
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  .flow-body {
+    padding: 32px;
+    overflow-x: auto;
+  }
+
+  /* Flow diagram elements */
+  .flow-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    min-width: max-content;
+  }
+
+  .flow-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .node-box {
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    min-width: 130px;
+    max-width: 170px;
+    line-height: 1.4;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: default;
+  }
+  .node-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  }
+
+  .node-box.screen {
+    background: var(--green-700);
+    color: var(--white);
+    font-weight: 700;
+    border: 2px solid var(--green-500);
+  }
+  .node-box.action {
+    background: var(--white);
+    color: var(--gray-900);
+    border: 2px solid var(--gray-200);
+  }
+  .node-box.decision {
+    background: var(--gold-light);
+    color: var(--gray-900);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    transform: rotate(0deg);
+  }
+  .node-box.decision::before {
+    content: '◇';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    color: var(--orange);
+    background: var(--gold-light);
+    padding: 0 4px;
+  }
+  .node-box.system {
+    background: var(--blue-light);
+    color: var(--blue);
+    border: 2px solid rgba(21,101,192,0.3);
+    font-weight: 600;
+  }
+  .node-box.error {
+    background: var(--red-light);
+    color: var(--red);
+    border: 2px solid rgba(229,57,53,0.3);
+    font-weight: 600;
+  }
+  .node-box.success {
+    background: var(--green-100);
+    color: var(--green-700);
+    border: 2px solid rgba(46,125,50,0.3);
+    font-weight: 600;
+  }
+
+  .node-label {
+    font-size: 10px;
+    color: var(--gray-400);
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 700;
+  }
+
+  /* Arrows */
+  .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 60px;
+    padding: 0 4px;
+    position: relative;
+    flex-shrink: 0;
+    align-self: center;
+  }
+  .arrow-line {
+    height: 2px;
+    flex: 1;
+    background: var(--gray-200);
+    position: relative;
+  }
+  .arrow-line::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: -4px;
+    border: 5px solid transparent;
+    border-left: 6px solid var(--gray-200);
+  }
+  .arrow-text {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--gray-400);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  /* Branch structure */
+  .branch-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+    position: relative;
+    padding-left: 0;
+  }
+  .branch-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .branch-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gray-600);
+    background: var(--gray-100);
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-right: 12px;
+    white-space: nowrap;
+    min-width: 80px;
+    text-align: center;
+  }
+  .branch-label.happy { background: var(--green-100); color: var(--green-700); }
+  .branch-label.alt { background: var(--orange-light); color: var(--orange); }
+  .branch-label.error-label { background: var(--red-light); color: var(--red); }
+
+  /* Annotation */
+  .annotation {
+    font-size: 11px;
+    color: var(--gray-400);
+    font-style: italic;
+    padding: 8px 16px;
+    border-left: 3px solid var(--gray-200);
+    margin-top: 16px;
+  }
+
+  /* Sub-label under node */
+  .node-sub {
+    font-size: 10px;
+    color: var(--gray-600);
+    margin-top: 4px;
+    text-align: center;
+    max-width: 170px;
+    line-height: 1.3;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .page-header { padding: 32px 24px; }
+    .legend { padding: 16px 24px; }
+    .flows-container { padding: 24px; }
+    .flow-header { flex-direction: column; align-items: flex-start; }
+    .flow-header .flow-desc { margin-left: 0; text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Putters League — User Flows</h1>
+  <p>Phase 1 MVP · 6 core flows covering discovery through score finalization</p>
+</div>
+
+<div class="legend">
+  <span class="legend-title">Legend</span>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background: var(--green-700);"></div>
+    Screen
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background: var(--white); border: 2px solid var(--gray-200);"></div>
+    User Action
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background: var(--gold-light); border: 2px solid var(--gold);"></div>
+    Decision Point
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background: var(--blue-light); border: 2px solid rgba(21,101,192,0.3);"></div>
+    System Action
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background: var(--green-100); border: 2px solid rgba(46,125,50,0.3);"></div>
+    Success State
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background: var(--red-light); border: 2px solid rgba(229,57,53,0.3);"></div>
+    Error / Escalation
+  </div>
+</div>
+
+<div class="flows-container">
+
+  <!-- FLOW 1: Discovery & Registration -->
+  <div class="flow-section">
+    <div class="flow-header">
+      <div class="flow-number" style="background: var(--green-700);">1</div>
+      <h2>Discovery & Registration</h2>
+      <span class="flow-desc">Player finds a league, views details, pays via Stripe, and lands in the event.</span>
+    </div>
+    <div class="flow-body">
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="node-box action">QR Code Scan<br>or App Open</div>
+          <div class="node-sub">Venue signage / marketing</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div></div>
+        <div class="flow-node">
+          <div class="node-box screen">Event List</div>
+          <div class="node-label">Screen</div>
+          <div class="node-sub">Filter: upcoming / in progress / past</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">tap event</span></div>
+        <div class="flow-node">
+          <div class="node-box screen">Event Detail</div>
+          <div class="node-label">Screen</div>
+          <div class="node-sub">Divisions, fee, format, course info</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">register</span></div>
+        <div class="flow-node">
+          <div class="node-box decision">Auth Check</div>
+          <div class="node-sub">Signed in?</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">yes</span></div>
+        <div class="flow-node">
+          <div class="node-box action">Select Division</div>
+          <div class="node-sub">Pro / Amateur / Women's</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div></div>
+        <div class="flow-node">
+          <div class="node-box system">Stripe Payment</div>
+          <div class="node-sub">$75 / 4-week league</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div></div>
+        <div class="flow-node">
+          <div class="node-box success">Registered</div>
+          <div class="node-sub">Confirmation + push opt-in</div>
+        </div>
+      </div>
+      <div class="annotation">If not signed in → Apple / Google / Email sign-in flow → return to registration.</div>
+    </div>
+  </div>
+
+  <!-- FLOW 2: League Night — Hole-by-Hole Scoring (Traditional) -->
+  <div class="flow-section">
+    <div class="flow-header">
+      <div class="flow-number" style="background: var(--green-500);">2</div>
+      <h2>Scoring — Hole-by-Hole (Traditional Venues)</h2>
+      <span class="flow-desc">Standard stroke-play scoring. Player enters each hole's score. Lower is better.</span>
+    </div>
+    <div class="flow-body">
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="node-box screen">Event Detail</div>
+          <div class="node-label">Screen</div>
+          <div class="node-sub">Shows round status + partner name</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">continue scoring</span></div>
+        <div class="flow-node">
+          <div class="node-box screen">Hole-by-Hole Scorecard</div>
+          <div class="node-label">Screen</div>
+          <div class="node-sub">Tap 1–6 per hole · color-coded to par</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">holes 1 → 18</span></div>
+        <div class="flow-node">
+          <div class="node-box action">Navigate Holes</div>
+          <div class="node-sub">Prev / Next or tap grid</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">all holes entered</span></div>
+        <div class="flow-node">
+          <div class="node-box action">Review & Submit</div>
+          <div class="node-sub">Final score summary</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div></div>
+        <div class="flow-node">
+          <div class="node-box system">Send to Partner<br>for Verification</div>
+          <div class="node-sub">Push notification sent</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div></div>
+        <div class="flow-node">
+          <div class="node-box screen">Score Submitted<br>Status</div>
+          <div class="node-label">Screen</div>
+          <div class="node-sub">Awaiting partner verification</div>
+        </div>
+      </div>
+      <div class="annotation">Offline mode: scores queue locally via SQLite, sync when reconnected. Offline banner shown on scorecard.</div>
+    </div>
+  </div>
+
+  <!-- FLOW 3: Puttshack Points Scoring -->
+  <div class="flow-section">
+    <div class="flow-header">
+      <div class="flow-number" style="background: var(--orange);">3</div>
+      <h2>Scoring — Round Total (Puttshack Points)</h2>
+      <span class="flow-desc">Player reads point total from venue RFID scoreboard. Higher is better. Two 9-hole courses.</span>
+    </div>
+    <div class="flow-body">
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="node-box screen">Event Detail</div>
+          <div class="node-label">Screen</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">enter scores</span></div>
+        <div class="flow-node">
+          <div class="node-box screen">Round-Total<br>Scorecard</div>
+          <div class="node-label">Screen</div>
+          <div class="node-sub">Points mode badge</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">enter course 1</span></div>
+        <div class="flow-node">
+          <div class="node-box action">Read Puttshack<br>Scoreboard</div>
+          <div class="node-sub">RFID points (holes 1–9)</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">enter course 2</span></div>
+        <div class="flow-node">
+          <div class="node-box action">Read Puttshack<br>Scoreboard</div>
+          <div class="node-sub">RFID points (holes 10–18)</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div></div>
+        <div class="flow-node">
+          <div class="node-box action">Review Combined<br>18-Hole Total</div>
+          <div class="node-sub">Includes Supertube bonuses</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">submit</span></div>
+        <div class="flow-node">
+          <div class="node-box system">Send to Partner<br>for Verification</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div></div>
+        <div class="flow-node">
+          <div class="node-box screen">Score Submitted<br>Status</div>
+          <div class="node-label">Screen</div>
+        </div>
+      </div>
+      <div class="annotation">Point reference table available in-app (HIO=50, 2 shots=40, 3=35, etc.). Open question: photo verification as dispute fallback.</div>
+    </div>
+  </div>
+
+  <!-- FLOW 4: Partner Verification -->
+  <div class="flow-section">
+    <div class="flow-header">
+      <div class="flow-number" style="background: var(--blue);">4</div>
+      <h2>Partner Verification</h2>
+      <span class="flow-desc">Anti-cheating flow. Partners must confirm each other's scores before finalization.</span>
+    </div>
+    <div class="flow-body">
+      <div class="branch-container">
+
+        <div class="branch-row">
+          <div class="branch-label happy">Happy Path</div>
+          <div class="flow-row">
+            <div class="flow-node">
+              <div class="node-box system">Push Notification</div>
+              <div class="node-sub">"Verify partner score"</div>
+            </div>
+            <div class="arrow"><div class="arrow-line"></div></div>
+            <div class="flow-node">
+              <div class="node-box screen">Partner<br>Verification</div>
+              <div class="node-label">Screen</div>
+              <div class="node-sub">Shows partner's score breakdown</div>
+            </div>
+            <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">confirm</span></div>
+            <div class="flow-node">
+              <div class="node-box success">Score Verified</div>
+              <div class="node-sub">Both confirmed → final</div>
+            </div>
+            <div class="arrow"><div class="arrow-line"></div></div>
+            <div class="flow-node">
+              <div class="node-box success">Leaderboard<br>Updated</div>
+              <div class="node-sub">Live update pushed</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="branch-row">
+          <div class="branch-label alt">Dispute</div>
+          <div class="flow-row">
+            <div class="flow-node">
+              <div class="node-box screen">Partner<br>Verification</div>
+              <div class="node-label">Screen</div>
+            </div>
+            <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">dispute</span></div>
+            <div class="flow-node">
+              <div class="node-box action">Add Dispute Note</div>
+              <div class="node-sub">Optional explanation</div>
+            </div>
+            <div class="arrow"><div class="arrow-line"></div></div>
+            <div class="flow-node">
+              <div class="node-box error">Admin Queue</div>
+              <div class="node-sub">Both scores sent for review</div>
+            </div>
+            <div class="arrow"><div class="arrow-line"></div></div>
+            <div class="flow-node">
+              <div class="node-box system">Admin Decides</div>
+              <div class="node-sub">Admin-always-wins</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="branch-row">
+          <div class="branch-label alt">No Response</div>
+          <div class="flow-row">
+            <div class="flow-node">
+              <div class="node-box system">30-Min Timer</div>
+              <div class="node-sub">Auto-lock countdown</div>
+            </div>
+            <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">expires</span></div>
+            <div class="flow-node">
+              <div class="node-box decision">Conflict?</div>
+            </div>
+            <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">no</span></div>
+            <div class="flow-node">
+              <div class="node-box success">Score Auto-Locks</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="branch-row">
+          <div class="branch-label error-label">Unavailable</div>
+          <div class="flow-row">
+            <div class="flow-node">
+              <div class="node-box action">Flag "Partner<br>Unavailable"</div>
+              <div class="node-sub">Phone dies / left early</div>
+            </div>
+            <div class="arrow"><div class="arrow-line"></div></div>
+            <div class="flow-node">
+              <div class="node-box error">Admin Queue</div>
+              <div class="node-sub">Event staff can help verify</div>
+            </div>
+            <div class="arrow"><div class="arrow-line"></div></div>
+            <div class="flow-node">
+              <div class="node-box system">Admin or<br>Event Person<br>Resolves</div>
+              <div class="node-sub">Puttshack kiosk as backup</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOW 5: Leaderboard -->
+  <div class="flow-section">
+    <div class="flow-header">
+      <div class="flow-number" style="background: var(--gold); color: var(--gray-900);">5</div>
+      <h2>Leaderboard Navigation</h2>
+      <span class="flow-desc">Four tiers of leaderboards with division filtering. Live updates via Supabase Realtime.</span>
+    </div>
+    <div class="flow-body">
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="node-box screen">Leaderboard</div>
+          <div class="node-label">Screen</div>
+          <div class="node-sub">Tab bar → Leaderboard</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">select tier</span></div>
+        <div class="flow-node">
+          <div class="node-box decision">Leaderboard Tier</div>
+        </div>
+        <div class="arrow" style="min-width: 40px;"><div class="arrow-line"></div></div>
+        <div class="flow-node" style="gap: 8px;">
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; max-width: 600px;">
+            <div class="node-box action" style="min-width: 110px;">Per-Night<div style="font-size:10px; color: var(--gray-600); margin-top:4px;">Single event results</div></div>
+            <div class="node-box action" style="min-width: 110px;">Per-League<div style="font-size:10px; color: var(--gray-600); margin-top:4px;">4-week cumulative</div></div>
+            <div class="node-box action" style="min-width: 110px;">Per-Location<div style="font-size:10px; color: var(--gray-600); margin-top:4px;">Venue all-time</div></div>
+            <div class="node-box action" style="min-width: 110px; opacity: 0.5;">National<div style="font-size:10px; color: var(--gray-600); margin-top:4px;">Phase 2</div></div>
+          </div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div><span class="arrow-text">filter</span></div>
+        <div class="flow-node">
+          <div class="node-box action">Division Filter</div>
+          <div class="node-sub">All / Pro / Amateur / Women's</div>
+        </div>
+      </div>
+      <div class="annotation">Rankings show: position, player name, division, score, +/−, and thru-hole status. "You" row highlighted. Live indicator shown.</div>
+    </div>
+  </div>
+
+  <!-- FLOW 6: Profile & Settings -->
+  <div class="flow-section">
+    <div class="flow-header">
+      <div class="flow-number" style="background: var(--gray-600);">6</div>
+      <h2>Player Profile</h2>
+      <span class="flow-desc">Stats, league membership, history, and account management.</span>
+    </div>
+    <div class="flow-body">
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="node-box screen">Profile</div>
+          <div class="node-label">Screen</div>
+          <div class="node-sub">Tab bar → Profile</div>
+        </div>
+        <div class="arrow"><div class="arrow-line"></div></div>
+        <div class="flow-node" style="gap: 8px;">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; gap: 10px;">
+              <div class="node-box action" style="min-width: 100px;">Stats<div style="font-size:10px; color: var(--gray-600); margin-top:4px;">Events · Best · Avg</div></div>
+              <div class="node-box action" style="min-width: 120px;">Current Leagues<div style="font-size:10px; color: var(--gray-600); margin-top:4px;">Active league + rank</div></div>
+              <div class="node-box action" style="min-width: 120px;">Recent Results<div style="font-size:10px; color: var(--gray-600); margin-top:4px;">Score + placement</div></div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <div class="node-box action" style="min-width: 100px; font-size: 12px;">Edit Profile</div>
+              <div class="node-box action" style="min-width: 100px; font-size: 12px;">Notifications</div>
+              <div class="node-box action" style="min-width: 100px; font-size: 12px;">Payment History</div>
+              <div class="node-box action" style="min-width: 100px; font-size: 12px;">Help & Support</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab navigation overview -->
+  <div class="flow-section">
+    <div class="flow-header">
+      <div class="flow-number" style="background: var(--green-900);">⊞</div>
+      <h2>Global Navigation</h2>
+      <span class="flow-desc">Persistent bottom tab bar across all flows. Four primary destinations.</span>
+    </div>
+    <div class="flow-body">
+      <div class="flow-row" style="justify-content: center; gap: 24px;">
+        <div class="flow-node">
+          <div class="node-box screen" style="min-width: 100px;">📅 Events</div>
+          <div class="node-sub">Discovery + registration</div>
+        </div>
+        <div class="flow-node">
+          <div class="node-box screen" style="min-width: 100px;">🏆 Leaderboard</div>
+          <div class="node-sub">4-tier rankings</div>
+        </div>
+        <div class="flow-node">
+          <div class="node-box screen" style="min-width: 100px;">📝 Scorecard</div>
+          <div class="node-sub">Score entry modes</div>
+        </div>
+        <div class="flow-node">
+          <div class="node-box screen" style="min-width: 100px;">👤 Profile</div>
+          <div class="node-sub">Stats + settings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

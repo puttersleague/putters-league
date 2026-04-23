@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Putters League: How the Systems Fit Together</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f0a;
+    --surface: #131914;
+    --surface-raised: #1a211b;
+    --border: rgba(190, 203, 179, 0.12);
+    --text: #e4e8df;
+    --text-muted: #8a9182;
+    --text-dim: #5e6658;
+    --green: #38b000;
+    --green-glow: rgba(56, 176, 0, 0.12);
+    --green-soft: #2d8a00;
+    --gold: #d4a843;
+    --gold-bg: rgba(212, 168, 67, 0.08);
+    --gold-border: rgba(212, 168, 67, 0.25);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .page {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .page { padding: 3rem 2.5rem 5rem; }
+  }
+
+  .masthead {
+    padding: 1.5rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+
+  .masthead-label {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .masthead-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+  }
+
+  .masthead-meta {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  .eyebrow {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: 'Lexend', sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.75rem, 4.5vw, 2.6rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+  }
+
+  .answer {
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2.5rem;
+    padding-left: 1rem;
+    border-left: 3px solid var(--green);
+  }
+
+  .answer em {
+    font-style: normal;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  figure.diagram {
+    margin: 0 0 2rem;
+    padding: 1.5rem;
+    background: #ffffff;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  figure.diagram img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figure.diagram figcaption {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 1rem;
+    text-align: center;
+  }
+
+  .walkthrough {
+    font-size: 1.02rem;
+    color: var(--text);
+    margin-bottom: 2rem;
+  }
+
+  .walkthrough p + p,
+  .walkthrough p + ul,
+  .walkthrough ul + p { margin-top: 1rem; }
+
+  .walkthrough strong { color: var(--text); font-weight: 700; }
+
+  .walkthrough .emphasis {
+    display: block;
+    padding: 0.9rem 1.1rem;
+    background: var(--green-glow);
+    border-left: 3px solid var(--green);
+    border-radius: var(--radius-sm);
+    margin: 1.25rem 0;
+  }
+
+  .walkthrough .emphasis strong { color: var(--green); }
+
+  .walkthrough ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .walkthrough ul li {
+    position: relative;
+    padding-left: 1.25rem;
+    margin-top: 0.75rem;
+    line-height: 1.55;
+  }
+
+  .walkthrough ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  aside.note {
+    margin-top: 2rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--gold-bg);
+    border-left: 3px solid var(--gold);
+    border-radius: var(--radius-sm);
+  }
+
+  aside.note .note-label {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  aside.note p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  .footer {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  .pov-note {
+    margin-bottom: 2rem;
+    padding: 0.85rem 1.1rem;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    font-family: 'Lexend', sans-serif;
+    letter-spacing: 0.02em;
+  }
+
+  .pov-note strong {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+
+    <header class="masthead">
+      <div class="masthead-label">Proof of Concept · Section 1 of 4</div>
+      <div class="masthead-meta">Putters League · Puttshack MVP · April 16, 2026</div>
+    </header>
+
+    <div class="pov-note">
+      <strong>Read this file as a test.</strong> If the diagram and the prose together explain the systems clearly on a first read, the pattern works and we'll replicate it for the player journey, league night, and admin sections.
+    </div>
+
+    <div class="eyebrow">How it works · Systems</div>
+    <h1>How do the systems fit together?</h1>
+
+    <p class="answer">
+      Putters League owns all the data. <em>Fever, GHL, and Puttshack each play one specific role</em>, and the PL database decides where information flows.
+    </p>
+
+    <figure class="diagram">
+      <img src="diagrams/systems-ownership-map.png" alt="Systems map showing Putters League DB at center, with Fever, GHL, Puttshack, and the PL MVP connected by labeled arrows.">
+      <figcaption>The Putters League database is the single source of truth for every player field.</figcaption>
+    </figure>
+
+    <div class="walkthrough">
+      <p>
+        The Putters League MVP experience is a Player and PL Admin-facing product. It connects Fever ticketing sales, the WeLevel marketing website, CRM, email/SMS campaigns and the PL Admin Dashboard.
+      </p>
+
+      <div class="emphasis">
+        <strong>Putters League owns all player data.</strong> The Putters League database (Supabase) is the single source of truth for every player field: email, phone, scores, standings, group assignments, etc.
+      </div>
+
+      <p>Each system has a defined role, and PL controls where data goes:</p>
+
+      <ul>
+        <li><strong>Fever</strong> is a collection point. Purchase data flows to PL automatically via Fever's API. (CSV import from Fever's partner portal is the fallback if API delivery is delayed.)</li>
+        <li><strong>GHL / WeLevel</strong> is a distribution channel. PL pushes contact data to GHL for email and SMS campaigns. Bounce and unsubscribe events sync back, so the PL DB knows if a player's contact info is invalid.</li>
+        <li><strong>Puttshack</strong> receives the roster via email before each league night. They don't connect to our systems; it's a manual handoff, shown as the dashed line on the diagram.</li>
+        <li><strong>The Putters League MVP</strong> is where all player interactions happen: registration, check-in, scores, leaderboard, profile. Every action flows through authenticated API calls to the PL database.</li>
+        <li><strong>The Putters League MVP</strong> will also have a private dashboard for PL Admins to assign groups, export groups to share with Puttshack, and resolve score disputes.</li>
+      </ul>
+    </div>
+
+    <footer class="footer">
+      Sourced from hub-approach-summary.md (lines 15–35). Diagram: diagrams/systems-ownership-map.excalidraw · Editable in Excalidraw.
+    </footer>
+
+  </div>
+</body>
+</html>

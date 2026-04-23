@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Putters League, User & System Flows</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c1117;
+    --surface: #151c25;
+    --surface-raised: #1a2332;
+    --border: #243044;
+    --border-accent: #2d5a3d;
+    --green: #34d399;
+    --green-dim: rgba(52, 211, 153, 0.12);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251, 191, 36, 0.15);
+    --blue: #f472b6;
+    --blue-dim: rgba(244, 114, 182, 0.15);
+    --red: #f87171;
+    --red-dim: rgba(248, 113, 113, 0.1);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167, 139, 250, 0.12);
+    --cyan: #22d3ee;
+    --cyan-dim: rgba(34, 211, 238, 0.12);
+    --orange: #fb923c;
+    --orange-dim: rgba(251, 146, 60, 0.12);
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-muted: #64748b;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .noise {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 1400px; margin: 0 auto; padding: 40px 32px 80px;
+  }
+
+  header { margin-bottom: 36px; animation: fadeIn 0.6s ease; }
+  header .tag {
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 2px; color: var(--green); margin-bottom: 12px;
+  }
+  header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 8px; }
+  header .subtitle { color: var(--text-dim); font-size: 14px; line-height: 1.5; max-width: 800px; }
+  header .date { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+
+  /* Tab navigation */
+  .tab-nav {
+    display: flex; flex-wrap: wrap; gap: 2px;
+    background: var(--surface); border-radius: 10px; padding: 4px;
+    margin-bottom: 36px; border: 1px solid var(--border);
+    animation: fadeIn 0.6s ease 0.1s both;
+  }
+  .tab-btn {
+    padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.25s ease; color: var(--text-muted);
+    user-select: none; border: none; background: none; font-family: var(--font-body);
+  }
+  .tab-btn:hover { color: var(--text-dim); }
+  .tab-btn.active { background: var(--surface-raised); color: var(--green); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+
+  .tab-content { display: none; animation: fadeIn 0.4s ease; }
+  .tab-content.visible { display: block; }
+
+  /* Legend */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 32px; padding: 16px 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .legend-title {
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 2px; color: var(--text-muted); width: 100%; margin-bottom: 4px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-dim); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .legend-dot.player { background: var(--green); }
+  .legend-dot.fever { background: var(--orange); }
+  .legend-dot.welevel { background: var(--purple); }
+  .legend-dot.pl { background: var(--blue); }
+  .legend-dot.puttshack { background: var(--cyan); }
+  .legend-dot.tbd { background: var(--red); }
+
+  /* Swim lane container */
+  .swim-lanes { margin-bottom: 40px; }
+  .swim-section {
+    margin-bottom: 32px;
+  }
+  .swim-section-title {
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 2px; color: var(--text-muted); margin-bottom: 16px; padding-left: 4px;
+  }
+
+  /* Flow step */
+  .flow-step {
+    display: flex; align-items: stretch; margin-bottom: 2px; position: relative;
+  }
+
+  .step-system {
+    width: 140px; flex-shrink: 0; padding: 12px 16px;
+    font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+    border-radius: 8px 0 0 8px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .step-system .sys-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  .step-content {
+    flex: 1; padding: 14px 20px; border-left: none;
+    display: flex; align-items: center; gap: 16px;
+    border-radius: 0 8px 8px 0;
+  }
+  .step-content .step-num {
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+    min-width: 24px;
+  }
+  .step-content .step-desc { font-size: 14px; line-height: 1.5; flex: 1; }
+  .step-content .step-detail { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+  /* System colors for rows */
+  .flow-step.player .step-system { background: rgba(52, 211, 153, 0.08); color: var(--green); }
+  .flow-step.player .step-system .sys-dot { background: var(--green); }
+  .flow-step.player .step-content { background: rgba(52, 211, 153, 0.03); border: 1px solid rgba(52, 211, 153, 0.1); }
+
+  .flow-step.fever .step-system { background: var(--orange-dim); color: var(--orange); }
+  .flow-step.fever .step-system .sys-dot { background: var(--orange); }
+  .flow-step.fever .step-content { background: rgba(251, 146, 60, 0.03); border: 1px solid rgba(251, 146, 60, 0.1); }
+
+  .flow-step.welevel .step-system { background: var(--purple-dim); color: var(--purple); }
+  .flow-step.welevel .step-system .sys-dot { background: var(--purple); }
+  .flow-step.welevel .step-content { background: rgba(167, 139, 250, 0.03); border: 1px solid rgba(167, 139, 250, 0.1); }
+
+  .flow-step.pl .step-system { background: var(--blue-dim); color: var(--blue); }
+  .flow-step.pl .step-system .sys-dot { background: var(--blue); }
+  .flow-step.pl .step-content { background: rgba(244, 114, 182, 0.05); border: 1px solid rgba(244, 114, 182, 0.15); }
+
+  .flow-step.puttshack .step-system { background: var(--cyan-dim); color: var(--cyan); }
+  .flow-step.puttshack .step-system .sys-dot { background: var(--cyan); }
+  .flow-step.puttshack .step-content { background: rgba(34, 211, 238, 0.03); border: 1px solid rgba(34, 211, 238, 0.1); }
+
+  .flow-step.tbd .step-system { background: var(--red-dim); color: var(--red); }
+  .flow-step.tbd .step-system .sys-dot { background: var(--red); }
+  .flow-step.tbd .step-content { background: rgba(248, 113, 113, 0.03); border: 1px solid rgba(248, 113, 113, 0.1); }
+
+  /* Arrow connector */
+  .arrow {
+    width: 140px; display: flex; justify-content: center; align-items: center;
+    position: relative; height: 24px;
+  }
+  .arrow::after {
+    content: ''; width: 2px; height: 100%; background: var(--border);
+    position: absolute; left: 70px;
+  }
+
+  /* Decision / branch */
+  .decision {
+    display: flex; margin-bottom: 2px;
+  }
+  .decision .step-system { width: 140px; flex-shrink: 0; padding: 12px 16px; background: transparent; }
+  .decision-box {
+    flex: 1; padding: 14px 20px;
+    background: var(--amber-dim); border: 1px dashed var(--amber); border-radius: 8px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .decision-box .decision-icon { font-size: 16px; flex-shrink: 0; }
+  .decision-box .decision-text { font-size: 14px; color: var(--amber); font-weight: 600; }
+  .decision-box .decision-detail { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+  /* Constraint callout (amber, like decision) */
+  .constraint-callout {
+    margin: 12px 0 12px 140px; padding: 14px 20px;
+    background: var(--amber-dim); border: 1px dashed var(--amber); border-radius: 8px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .constraint-callout .cc-icon { font-size: 16px; flex-shrink: 0; color: var(--amber); margin-top: 1px; }
+  .constraint-callout .cc-text { font-size: 13px; color: var(--amber); font-weight: 600; line-height: 1.5; }
+  .constraint-callout .cc-text span { display: block; color: var(--text-dim); font-weight: 400; margin-top: 4px; }
+
+  /* Open question callout */
+  .open-question {
+    margin: 8px 0 8px 140px; padding: 12px 20px;
+    background: var(--red-dim); border: 1px dashed var(--red); border-radius: 8px;
+    font-size: 13px; color: var(--red); display: flex; align-items: flex-start; gap: 10px;
+  }
+  .open-question .oq-icon { flex-shrink: 0; font-size: 14px; margin-top: 1px; }
+  .open-question .oq-text { line-height: 1.5; }
+  .open-question .oq-text .oq-rec { display: block; color: var(--text-dim); font-weight: 400; margin-top: 6px; }
+
+  /* Note callout */
+  .flow-note {
+    margin: 8px 0 8px 140px; padding: 12px 20px;
+    background: var(--blue-dim); border: 1px solid rgba(96, 165, 250, 0.2); border-radius: 8px;
+    font-size: 13px; color: var(--blue); display: flex; align-items: flex-start; gap: 10px;
+  }
+  .flow-note .note-icon { flex-shrink: 0; }
+
+  /* Section divider */
+  .flow-divider {
+    margin: 24px 0; padding: 0 0 0 140px; display: flex; align-items: center; gap: 12px;
+  }
+  .flow-divider .divider-line { flex: 1; height: 1px; background: var(--border); }
+  .flow-divider .divider-label {
+    font-family: var(--font-mono); font-size: 10px; text-transform: uppercase;
+    letter-spacing: 2px; color: var(--text-muted); white-space: nowrap;
+  }
+
+  /* Branch paths */
+  .branch-container { margin: 4px 0 4px 0; }
+  .branch-label {
+    margin-left: 140px; padding: 8px 20px;
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--amber); font-weight: 600;
+  }
+
+  /* Summary card */
+  .summary-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 24px; margin-top: 24px;
+  }
+  .summary-card h3 {
+    font-size: 15px; font-weight: 600; margin-bottom: 12px; color: var(--text);
+  }
+  .summary-card table { width: 100%; border-collapse: collapse; }
+  .summary-card th {
+    text-align: left; font-family: var(--font-mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted);
+    padding: 8px 12px; border-bottom: 1px solid var(--border);
+  }
+  .summary-card td {
+    padding: 10px 12px; font-size: 13px; border-bottom: 1px solid rgba(36, 48, 68, 0.5);
+    color: var(--text-dim); vertical-align: top;
+  }
+  .summary-card td:first-child { color: var(--text); font-weight: 500; }
+
+  /* Visual flow diagram */
+  .visual-flow {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 28px; margin-bottom: 32px; overflow-x: auto;
+  }
+  .visual-flow-title {
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 2px; color: var(--text-muted); margin-bottom: 20px;
+  }
+  .visual-flow svg { display: block; margin: 0 auto; }
+  .visual-flow svg text {
+    font-family: 'DM Sans', sans-serif; fill: var(--text);
+  }
+  .visual-flow svg .vf-start { fill: #1e293b; stroke: var(--text-muted); stroke-width: 1.5; }
+  .visual-flow svg .vf-player { fill: rgba(52,211,153,0.12); stroke: var(--green); stroke-width: 1.5; }
+  .visual-flow svg .vf-fever { fill: rgba(251,146,60,0.12); stroke: var(--orange); stroke-width: 1.5; }
+  .visual-flow svg .vf-welevel { fill: rgba(167,139,250,0.12); stroke: var(--purple); stroke-width: 1.5; }
+  .visual-flow svg .vf-pl { fill: rgba(244,114,182,0.15); stroke: var(--blue); stroke-width: 1.5; }
+  .visual-flow svg .vf-puttshack { fill: rgba(34,211,238,0.12); stroke: var(--cyan); stroke-width: 1.5; }
+  .visual-flow svg .vf-decision { fill: rgba(244,114,182,0.15); stroke: var(--blue); stroke-width: 1.5; }
+  .visual-flow svg .vf-tbd { fill: rgba(248,113,113,0.1); stroke: var(--red); stroke-width: 1.5; stroke-dasharray: 6 3; }
+  .visual-flow svg .vf-constraint { fill: rgba(251,191,36,0.12); stroke: var(--amber); stroke-width: 1.5; stroke-dasharray: 6 3; }
+  .visual-flow svg .vf-arrow { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
+  .visual-flow svg .vf-arrowhead { fill: var(--text-muted); }
+  .visual-flow svg .vf-label { font-size: 11px; fill: var(--text); font-weight: 600; }
+  .visual-flow svg .vf-sublabel { font-size: 9px; fill: var(--text-dim); }
+  .visual-flow svg .vf-sys-label { font-size: 8px; fill: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  .visual-flow svg .vf-branch-label { font-size: 10px; fill: var(--amber); font-weight: 600; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 768px) {
+    .container { padding: 24px 16px 60px; }
+    .tab-nav { gap: 0; }
+    .tab-btn { padding: 8px 12px; font-size: 11px; }
+    .step-system { width: 100px; font-size: 10px; padding: 10px 8px; }
+    .open-question, .flow-note, .flow-divider, .constraint-callout { margin-left: 100px; }
+    .branch-label { margin-left: 100px; }
+    .legend { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="container">
+
+<header>
+  <div class="tag">Putters League</div>
+  <h1>User &amp; System Flows</h1>
+  <div class="subtitle">End-to-end flows for the Putters League Puttshack MVP. Primary path: Fever API to PL Database to PL-MVP (play.puttersleague.com). Admin operates at play.puttersleague.com/admin. Content aligned to <code>01-planning/puttshack-mvp/hub-approach-summary.md</code> (April 15, 2026, Approved for build).</div>
+  <div class="date">April 16, 2026, Putters League Puttshack MVP scope</div>
+</header>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-title">Systems</div>
+  <div class="legend-item"><div class="legend-dot player"></div>Player (User action)</div>
+  <div class="legend-item"><div class="legend-dot fever"></div>Fever (Discovery &amp; Ticketing)</div>
+  <div class="legend-item"><div class="legend-dot pl"></div>PL-MVP (Player &amp; Admin app, PL Database)</div>
+  <div class="legend-item"><div class="legend-dot welevel"></div>WeLevel (Email, SMS, Marketing site)</div>
+  <div class="legend-item"><div class="legend-dot puttshack"></div>Puttshack (Venue ops, RFID, kiosk)</div>
+  <div class="legend-item"><div class="legend-dot tbd"></div>Open question for PL Leadership</div>
+</div>
+
+<!-- Shapes Legend -->
+<div class="legend" style="margin-top: -16px;">
+  <div class="legend-title">Flow Diagram Shapes</div>
+  <div class="legend-item">
+    <svg width="32" height="20"><rect x="1" y="2" width="30" height="16" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/></svg>
+    Start / End state
+  </div>
+  <div class="legend-item">
+    <svg width="32" height="20"><rect x="1" y="2" width="30" height="16" rx="4" fill="rgba(244,114,182,0.15)" stroke="#f472b6" stroke-width="1.2"/></svg>
+    Action (color = system)
+  </div>
+  <div class="legend-item">
+    <svg width="28" height="22"><polygon points="14,1 27,11 14,21 1,11" fill="rgba(244,114,182,0.15)" stroke="#f472b6" stroke-width="1.2"/></svg>
+    Decision point
+  </div>
+  <div class="legend-item">
+    <svg width="32" height="20"><rect x="1" y="2" width="30" height="16" rx="4" fill="rgba(248,113,113,0.1)" stroke="#f87171" stroke-width="1.2" stroke-dasharray="4 2"/></svg>
+    Leadership question
+  </div>
+  <div class="legend-item">
+    <svg width="32" height="20"><rect x="1" y="2" width="30" height="16" rx="4" fill="rgba(251,191,36,0.12)" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 2"/></svg>
+    Hard constraint
+  </div>
+  <div class="legend-item">
+    <svg width="32" height="12"><line x1="2" y1="6" x2="26" y2="6" stroke="#94a3b8" stroke-width="1.5"/><polygon points="26,3 32,6 26,9" fill="#94a3b8"/></svg>
+    Flow direction
+  </div>
+</div>
+
+<!-- Tab Navigation -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('discovery', this)">1. Discovery &amp; Registration</button>
+  <button class="tab-btn" onclick="switchTab('preEvent', this)">2. Pre-Event Setup</button>
+  <button class="tab-btn" onclick="switchTab('leagueNight', this)">3. League Night</button>
+  <button class="tab-btn" onclick="switchTab('reEngage', this)">4. Re-Engagement</button>
+</div>
+
+<!-- ============================================ -->
+<!-- TAB 1: DISCOVERY & REGISTRATION -->
+<!-- ============================================ -->
+<div class="tab-content visible" id="tab-discovery">
+
+  <div class="visual-flow">
+    <div class="visual-flow-title">Visual flow, Discovery &amp; Registration</div>
+    <svg viewBox="0 0 1200 220" width="1200" height="220">
+      <defs>
+        <marker id="ah1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" class="vf-arrowhead"/></marker>
+      </defs>
+
+      <!-- Row 1: Primary Fever-API path -->
+      <rect class="vf-start" x="10" y="40" width="140" height="50" rx="25"/>
+      <text class="vf-label" x="80" y="62" text-anchor="middle">Player discovers</text>
+      <text class="vf-sublabel" x="80" y="76" text-anchor="middle">search, Fever, QR, site</text>
+
+      <line class="vf-arrow" x1="150" y1="65" x2="180" y2="65" marker-end="url(#ah1)"/>
+
+      <rect class="vf-fever" x="182" y="40" width="150" height="50" rx="8"/>
+      <text class="vf-sys-label" x="257" y="54" text-anchor="middle">Fever</text>
+      <text class="vf-label" x="257" y="72" text-anchor="middle">Buys $75 league pass</text>
+
+      <line class="vf-arrow" x1="332" y1="65" x2="362" y2="65" marker-end="url(#ah1)"/>
+
+      <rect class="vf-fever" x="364" y="40" width="150" height="50" rx="8"/>
+      <text class="vf-sys-label" x="439" y="54" text-anchor="middle">Fever API</text>
+      <text class="vf-label" x="439" y="72" text-anchor="middle">Enrollment webhook</text>
+
+      <line class="vf-arrow" x1="514" y1="65" x2="544" y2="65" marker-end="url(#ah1)"/>
+
+      <rect class="vf-pl" x="546" y="40" width="160" height="50" rx="8"/>
+      <text class="vf-sys-label" x="626" y="54" text-anchor="middle">PL Database</text>
+      <text class="vf-label" x="626" y="72" text-anchor="middle">Player record created</text>
+
+      <line class="vf-arrow" x1="706" y1="65" x2="736" y2="65" marker-end="url(#ah1)"/>
+
+      <rect class="vf-welevel" x="738" y="40" width="150" height="50" rx="8"/>
+      <text class="vf-sys-label" x="813" y="54" text-anchor="middle">WeLevel</text>
+      <text class="vf-label" x="813" y="72" text-anchor="middle">Welcome email</text>
+
+      <line class="vf-arrow" x1="888" y1="65" x2="918" y2="65" marker-end="url(#ah1)"/>
+
+      <rect class="vf-pl" x="920" y="40" width="170" height="50" rx="8"/>
+      <text class="vf-sys-label" x="1005" y="54" text-anchor="middle">PL-MVP</text>
+      <text class="vf-label" x="1005" y="72" text-anchor="middle">Sign in, profile, PWA</text>
+
+      <!-- Row 2: Multi-ticket invite branch -->
+      <line class="vf-arrow" x1="1005" y1="90" x2="1005" y2="130" marker-end="url(#ah1)"/>
+      <rect class="vf-pl" x="900" y="132" width="210" height="50" rx="8"/>
+      <text class="vf-sys-label" x="1005" y="146" text-anchor="middle">PL-MVP, multi-ticket buyer</text>
+      <text class="vf-label" x="1005" y="164" text-anchor="middle">Shares invite link, auto-joins</text>
+
+      <!-- Constraint note -->
+      <rect class="vf-constraint" x="10" y="135" width="430" height="52" rx="8"/>
+      <text class="vf-sys-label" x="225" y="151" text-anchor="middle" fill="#fbbf24">FALLBACK PATHS (NOT DIAGRAMMED)</text>
+      <text class="vf-sublabel" x="225" y="167" text-anchor="middle">CSV import from Fever partner portal if API delayed.</text>
+      <text class="vf-sublabel" x="225" y="180" text-anchor="middle">Walk-up QR at Puttshack routes to puttersleague.com marketing site.</text>
+    </svg>
+  </div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">Discovery, how players find Putters League</div>
+
+    <div class="flow-step player">
+      <div class="step-system"><div class="sys-dot"></div>Player</div>
+      <div class="step-content">
+        <div class="step-num">1.1</div>
+        <div><div class="step-desc">Discovers the league via online search, Fever, puttersleague.com, or QR code at Puttshack</div>
+        <div class="step-detail">"Things to do in [city]" searches, Fever's geo-targeted listings, direct links from the WeLevel-hosted marketing site, or venue signage at Puttshack.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step fever">
+      <div class="step-system"><div class="sys-dot"></div>Fever</div>
+      <div class="step-content">
+        <div class="step-num">1.2</div>
+        <div><div class="step-desc">Puttshack league listing shown in Fever's geo-targeted results</div>
+        <div class="step-detail">Player sees league details: 4 weeks, $75/player, venue, dates, 6:30-7:00 tee time window.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step player">
+      <div class="step-system"><div class="sys-dot"></div>Player</div>
+      <div class="step-content">
+        <div class="step-num">1.3</div>
+        <div><div class="step-desc">Purchases $75 league pass through Fever</div>
+        <div class="step-detail">One ticket per player. A single buyer can purchase multiple tickets and distribute invites to their group.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-divider"><div class="divider-line"></div><div class="divider-label">Data handoff: Fever to PL Database</div><div class="divider-line"></div></div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">Enrollment sync, API-driven to PL Database</div>
+
+    <div class="flow-step fever">
+      <div class="step-system"><div class="sys-dot"></div>Fever</div>
+      <div class="step-content">
+        <div class="step-num">1.4</div>
+        <div><div class="step-desc">Fever API sends enrollment data to PL Database automatically</div>
+        <div class="step-detail">Fields: buyer name, email, phone, league enrolled, ticket count, purchase timestamp. No WeLevel middleware. PL Database is the system of record.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL Database</div>
+      <div class="step-content">
+        <div class="step-num">1.5</div>
+        <div><div class="step-desc">Creates player record within minutes of purchase</div>
+        <div class="step-detail">Player row created, flagged as "registered, profile pending." Triggers the welcome email workflow via WeLevel.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step welevel">
+      <div class="step-system"><div class="sys-dot"></div>WeLevel</div>
+      <div class="step-content">
+        <div class="step-num">1.6</div>
+        <div><div class="step-desc">Sends welcome email to new player linking to play.puttersleague.com</div>
+        <div class="step-detail">WeLevel is the distribution channel only. Contact data flows PL to WeLevel; bounces and unsubscribes sync back so PL knows if a player's contact info is invalid.</div></div>
+      </div>
+    </div>
+
+    <div class="open-question">
+      <div class="oq-icon">?</div>
+      <div class="oq-text"><strong>Fever API Delivery Timeline (Contract).</strong> Fever API access is a contract requirement, not optional. The question is whether API access is live at signing or delivered on a timeline.
+        <span class="oq-rec">Recommended: Contractual obligation with a delivery deadline. If Fever needs time to provision credentials, accept a short window where CSV import from the partner portal bridges the gap.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-divider"><div class="divider-line"></div><div class="divider-label">Player onboarding in PL-MVP</div><div class="divider-line"></div></div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">Sign-in, profile, and multi-ticket invites</div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP</div>
+      <div class="step-content">
+        <div class="step-num">1.7</div>
+        <div><div class="step-desc">Player signs in at play.puttersleague.com</div>
+        <div class="step-detail">Supabase Auth: Google, Apple, Facebook, or email. Email address from Fever purchase is the linking key.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP</div>
+      <div class="step-content">
+        <div class="step-num">1.8</div>
+        <div><div class="step-desc">Player completes profile: display name, phone, skill level, partner preferences</div>
+        <div class="step-detail">Phone number is required; it powers the league-night SMS check-in. Player is prompted to add PL-MVP to their home screen (PWA install).</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP</div>
+      <div class="step-content">
+        <div class="step-num">1.9</div>
+        <div><div class="step-desc">Multi-ticket buyers receive a post-purchase invite link</div>
+        <div class="step-detail">Buyer shares the link; each invitee creates their own PL-MVP account, auto-joins the buyer's group, and completes their own profile. Pre-formed pairing before league night.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-note">
+      <div class="note-icon">i</div>
+      Secondary paths, not diagrammed. CSV import from Fever's partner portal is a temporary fallback only if API provisioning is delayed during contract setup. Walk-up QR codes at Puttshack route to puttersleague.com (WeLevel marketing site), not directly into PL-MVP.
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-card">
+    <h3>Tab 1 Summary, Systems by Step</h3>
+    <table>
+      <tr><th>Step</th><th>System</th><th>Action</th></tr>
+      <tr><td>Discovery</td><td>Fever, online search, QR, puttersleague.com</td><td>Player finds the Puttshack league</td></tr>
+      <tr><td>Purchase</td><td>Fever</td><td>$75 league pass, Fever handles payment and service fee</td></tr>
+      <tr><td>Enrollment sync</td><td>Fever API &rarr; PL Database</td><td>Automatic, within minutes. Contract requirement.</td></tr>
+      <tr><td>Welcome email</td><td>PL Database triggers &rarr; WeLevel sends</td><td>Link to play.puttersleague.com</td></tr>
+      <tr><td>Account + profile</td><td>PL-MVP (Supabase Auth)</td><td>Google/Apple/Facebook sign-in, profile completion, PWA install prompt</td></tr>
+      <tr><td>Multi-ticket invites</td><td>PL-MVP</td><td>Buyer shares link; invitees auto-join the group</td></tr>
+      <tr><td>Fallback (API delay)</td><td>Fever CSV import &rarr; PL Database</td><td>Manual, temporary only</td></tr>
+      <tr><td>Walk-up discovery</td><td>Puttshack QR &rarr; puttersleague.com</td><td>Routes to marketing site, not into PL-MVP directly</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- TAB 2: PRE-EVENT SETUP -->
+<!-- ============================================ -->
+<div class="tab-content" id="tab-preEvent">
+
+  <div class="visual-flow">
+    <div class="visual-flow-title">Visual flow, Pre-Event Setup</div>
+    <svg viewBox="0 0 1200 220" width="1200" height="220">
+      <defs>
+        <marker id="ah2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" class="vf-arrowhead"/></marker>
+      </defs>
+
+      <rect class="vf-start" x="10" y="40" width="150" height="50" rx="25"/>
+      <text class="vf-label" x="85" y="62" text-anchor="middle">Admin opens</text>
+      <text class="vf-sublabel" x="85" y="76" text-anchor="middle">play.puttersleague.com/admin</text>
+
+      <line class="vf-arrow" x1="160" y1="65" x2="190" y2="65" marker-end="url(#ah2)"/>
+
+      <rect class="vf-pl" x="192" y="40" width="160" height="50" rx="8"/>
+      <text class="vf-sys-label" x="272" y="54" text-anchor="middle">PL-MVP admin</text>
+      <text class="vf-label" x="272" y="72" text-anchor="middle">Click Assign Groups</text>
+
+      <line class="vf-arrow" x1="352" y1="65" x2="382" y2="65" marker-end="url(#ah2)"/>
+
+      <rect class="vf-pl" x="384" y="40" width="180" height="50" rx="8"/>
+      <text class="vf-sys-label" x="474" y="54" text-anchor="middle">PL-MVP</text>
+      <text class="vf-label" x="474" y="68" text-anchor="middle">Auto-pair, groups 2-6,</text>
+      <text class="vf-label" x="474" y="82" text-anchor="middle">tee times, courses</text>
+
+      <line class="vf-arrow" x1="564" y1="65" x2="594" y2="65" marker-end="url(#ah2)"/>
+
+      <rect class="vf-pl" x="596" y="40" width="150" height="50" rx="8"/>
+      <text class="vf-sys-label" x="671" y="54" text-anchor="middle">PL-MVP admin</text>
+      <text class="vf-label" x="671" y="72" text-anchor="middle">Review &amp; Publish</text>
+
+      <line class="vf-arrow" x1="746" y1="65" x2="776" y2="65" marker-end="url(#ah2)"/>
+
+      <rect class="vf-welevel" x="778" y="40" width="170" height="50" rx="8"/>
+      <text class="vf-sys-label" x="863" y="54" text-anchor="middle">WeLevel</text>
+      <text class="vf-label" x="863" y="72" text-anchor="middle">Confirmation to players</text>
+
+      <line class="vf-arrow" x1="948" y1="65" x2="978" y2="65" marker-end="url(#ah2)"/>
+
+      <rect class="vf-pl" x="980" y="40" width="140" height="50" rx="8"/>
+      <text class="vf-sys-label" x="1050" y="54" text-anchor="middle">PL-MVP admin</text>
+      <text class="vf-label" x="1050" y="72" text-anchor="middle">Export Roster</text>
+
+      <!-- Roster handoff, dashed gray to Puttshack (manual email) -->
+      <line class="vf-arrow" x1="1050" y1="90" x2="1050" y2="135" stroke-dasharray="5 4" marker-end="url(#ah2)"/>
+      <text class="vf-sublabel" x="1060" y="112" text-anchor="start">Email (manual)</text>
+      <rect class="vf-puttshack" x="960" y="137" width="180" height="50" rx="8"/>
+      <text class="vf-sys-label" x="1050" y="151" text-anchor="middle">Puttshack</text>
+      <text class="vf-label" x="1050" y="169" text-anchor="middle">Kiosk loaded with roster</text>
+
+      <!-- Admin independent roster -->
+      <rect class="vf-pl" x="10" y="137" width="280" height="50" rx="8"/>
+      <text class="vf-sys-label" x="150" y="151" text-anchor="middle">PL-MVP admin (on-site)</text>
+      <text class="vf-label" x="150" y="169" text-anchor="middle">Independent roster on phone + PDF export</text>
+    </svg>
+  </div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">Group assignment, admin flow</div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP admin</div>
+      <div class="step-content">
+        <div class="step-num">2.1</div>
+        <div><div class="step-desc">Admin opens play.puttersleague.com/admin and clicks "Assign Groups"</div>
+        <div class="step-detail">Same Next.js app as the player experience, role-gated via Supabase Auth. No separate deployment.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP</div>
+      <div class="step-content">
+        <div class="step-num">2.2</div>
+        <div><div class="step-desc">System generates groups of 2-6 from the registered player list</div>
+        <div class="step-detail">Honors partner requests captured at profile completion, assigns tee times in the 6:30-7:00 window, assigns Course 1 / Course 2 order.</div></div>
+      </div>
+    </div>
+
+    <div class="open-question">
+      <div class="oq-icon">?</div>
+      <div class="oq-text"><strong>Group Composition.</strong> Two sub-questions tied to this step: (a) When two people register together as partners, should they play as a 2-person group or be placed in a larger group (up to 6) with the partner request honored? (b) Solo player edge case: on odd attendance with locked pairings, a group of 1 can be valid. Their score counts normally; coordinator ensures a good experience.
+        <span class="oq-rec">Recommended (a): Larger groups for MVP, honor partner requests within them. Up to ~17 groups at 100 players. Revisit based on player feedback. Recommended (b): Allow group of 1 when it's the only clean solution.</span>
+      </div>
+    </div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP admin</div>
+      <div class="step-content">
+        <div class="step-num">2.3</div>
+        <div><div class="step-desc">Admin reviews the generated groups on screen and makes manual adjustments</div>
+        <div class="step-detail">Drag players between groups if needed. Admin has full override.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP admin</div>
+      <div class="step-content">
+        <div class="step-num">2.4</div>
+        <div><div class="step-desc">Admin clicks "Publish"</div>
+        <div class="step-detail">Every player sees their group and tee time in PL-MVP immediately. WeLevel fires a confirmation email or SMS.</div></div>
+      </div>
+    </div>
+
+    <div class="open-question">
+      <div class="oq-icon">?</div>
+      <div class="oq-text"><strong>Group Assignment Timing.</strong> Should group assignments go out 48 hours or 24 hours before league night? Earlier means more prep for players; later means more late registrations are included.
+        <span class="oq-rec">Recommended: Split it. Tee times at 48 hours so players know when to arrive; group assignments at 24 hours to include everyone who registered.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-divider"><div class="divider-line"></div><div class="divider-label">Roster handoff to Puttshack (manual, email)</div><div class="divider-line"></div></div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">Puttshack roster export</div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP admin</div>
+      <div class="step-content">
+        <div class="step-num">2.5</div>
+        <div><div class="step-desc">Admin clicks "Export Roster" in the admin dashboard</div>
+        <div class="step-detail">Generates a formatted roster: names, group assignments, courses, tee times.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step puttshack">
+      <div class="step-system"><div class="sys-dot"></div>Puttshack</div>
+      <div class="step-content">
+        <div class="step-num">2.6</div>
+        <div><div class="step-desc">Admin emails the roster to Puttshack; Puttshack loads it into the venue kiosk</div>
+        <div class="step-detail">Manual handoff, no API integration. Puttshack has verbally confirmed email satisfies their registration requirements.</div></div>
+      </div>
+    </div>
+
+    <div class="open-question">
+      <div class="oq-icon">?</div>
+      <div class="oq-text"><strong>Registration Cutoff + Walk-Up Policy.</strong> When does registration close? And if someone shows up the night of, what happens? Options range from hard close at 24 hours (no walk-ups) to rolling registration up to event time.
+        <span class="oq-rec">Recommended: Hard close at 24 hours for clean group assignment, but allow walk-ups on the night as same-day additions to groups with open spots.</span>
+      </div>
+    </div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP admin</div>
+      <div class="step-content">
+        <div class="step-num">2.7</div>
+        <div><div class="step-desc">Admin carries an independent roster on league night</div>
+        <div class="step-detail">Admin dashboard on phone or tablet, plus a PDF export. Not dependent on Puttshack's kiosk.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-note">
+      <div class="note-icon">i</div>
+      100-player cap per league night for MVP. Tee-time window is 6:30-7:00. Groups of 2-6, max 6 per Puttshack hole.
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-card">
+    <h3>Tab 2 Summary, Systems by Step</h3>
+    <table>
+      <tr><th>Step</th><th>System</th><th>Action</th></tr>
+      <tr><td>Open admin</td><td>PL-MVP admin</td><td>play.puttersleague.com/admin, role-gated via Supabase Auth</td></tr>
+      <tr><td>Assign Groups</td><td>PL-MVP</td><td>Auto-pair groups of 2-6, tee times, course assignments</td></tr>
+      <tr><td>Review &amp; adjust</td><td>PL-MVP admin</td><td>Drag players between groups; manual override</td></tr>
+      <tr><td>Publish</td><td>PL-MVP + WeLevel</td><td>Assignments visible to players; WeLevel sends confirmation</td></tr>
+      <tr><td>Export Roster</td><td>PL-MVP admin</td><td>Names, groups, courses, tee times; admin emails to Puttshack</td></tr>
+      <tr><td>Kiosk load</td><td>Puttshack</td><td>Manual, email-driven handoff</td></tr>
+      <tr><td>Independent roster</td><td>PL-MVP admin</td><td>Admin dashboard on mobile + PDF; not kiosk-dependent</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- TAB 3: LEAGUE NIGHT -->
+<!-- ============================================ -->
+<div class="tab-content" id="tab-leagueNight">
+
+  <div class="visual-flow">
+    <div class="visual-flow-title">Visual flow, League Night timeline</div>
+    <svg viewBox="0 0 1200 340" width="1200" height="340">
+      <defs>
+        <marker id="ah3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" class="vf-arrowhead"/></marker>
+      </defs>
+
+      <!-- Row 1: Pre-play -->
+      <rect class="vf-welevel" x="10" y="40" width="160" height="50" rx="8"/>
+      <text class="vf-sys-label" x="90" y="54" text-anchor="middle">WeLevel</text>
+      <text class="vf-label" x="90" y="68" text-anchor="middle">SMS reminder</text>
+      <text class="vf-sublabel" x="90" y="82" text-anchor="middle">30-60 min before</text>
+
+      <line class="vf-arrow" x1="170" y1="65" x2="200" y2="65" marker-end="url(#ah3)"/>
+
+      <rect class="vf-pl" x="202" y="40" width="170" height="50" rx="8"/>
+      <text class="vf-sys-label" x="287" y="54" text-anchor="middle">PL-MVP</text>
+      <text class="vf-label" x="287" y="68" text-anchor="middle">Player taps "I'm Here"</text>
+      <text class="vf-sublabel" x="287" y="82" text-anchor="middle">group + tee time shown</text>
+
+      <line class="vf-arrow" x1="372" y1="65" x2="402" y2="65" marker-end="url(#ah3)"/>
+
+      <rect class="vf-puttshack" x="404" y="40" width="180" height="50" rx="8"/>
+      <text class="vf-sys-label" x="494" y="54" text-anchor="middle">Puttshack kiosk</text>
+      <text class="vf-label" x="494" y="68" text-anchor="middle">Check-in, RFID ball</text>
+      <text class="vf-sublabel" x="494" y="82" text-anchor="middle">separate, venue-side</text>
+
+      <line class="vf-arrow" x1="584" y1="65" x2="614" y2="65" marker-end="url(#ah3)"/>
+
+      <rect class="vf-puttshack" x="616" y="40" width="170" height="50" rx="8"/>
+      <text class="vf-sys-label" x="701" y="54" text-anchor="middle">Puttshack</text>
+      <text class="vf-label" x="701" y="68" text-anchor="middle">Play Course 1</text>
+      <text class="vf-sublabel" x="701" y="82" text-anchor="middle">9 holes, Trackaball</text>
+
+      <line class="vf-arrow" x1="786" y1="65" x2="816" y2="65" marker-end="url(#ah3)"/>
+
+      <rect class="vf-pl" x="818" y="40" width="180" height="50" rx="8"/>
+      <text class="vf-sys-label" x="908" y="54" text-anchor="middle">PL-MVP</text>
+      <text class="vf-label" x="908" y="68" text-anchor="middle">Score entry, Course 1</text>
+      <text class="vf-sublabel" x="908" y="82" text-anchor="middle">partner verifies within 30 min</text>
+
+      <!-- Constraint: scoreboard reset -->
+      <rect class="vf-constraint" x="1010" y="40" width="180" height="50" rx="8"/>
+      <text class="vf-sys-label" x="1100" y="54" text-anchor="middle" fill="#fbbf24">CONSTRAINT</text>
+      <text class="vf-label" x="1100" y="68" text-anchor="middle" fill="#fbbf24">Scoreboard resets</text>
+      <text class="vf-sublabel" x="1100" y="82" text-anchor="middle">capture before Course 2</text>
+
+      <!-- Row 2: Course 2 -->
+      <line class="vf-arrow" x1="908" y1="90" x2="908" y2="140" marker-end="url(#ah3)"/>
+
+      <rect class="vf-puttshack" x="818" y="142" width="180" height="50" rx="8"/>
+      <text class="vf-sys-label" x="908" y="156" text-anchor="middle">Puttshack</text>
+      <text class="vf-label" x="908" y="170" text-anchor="middle">Play Course 2</text>
+      <text class="vf-sublabel" x="908" y="184" text-anchor="middle">9 holes, Trackaball</text>
+
+      <line class="vf-arrow" x1="818" y1="167" x2="788" y2="167" marker-end="url(#ah3)"/>
+
+      <rect class="vf-pl" x="608" y="142" width="180" height="50" rx="8"/>
+      <text class="vf-sys-label" x="698" y="156" text-anchor="middle">PL-MVP</text>
+      <text class="vf-label" x="698" y="170" text-anchor="middle">Score entry, Course 2</text>
+      <text class="vf-sublabel" x="698" y="184" text-anchor="middle">Session total auto-computed</text>
+
+      <line class="vf-arrow" x1="608" y1="167" x2="578" y2="167" marker-end="url(#ah3)"/>
+
+      <rect class="vf-pl" x="398" y="142" width="180" height="50" rx="8"/>
+      <text class="vf-sys-label" x="488" y="156" text-anchor="middle">PL Database</text>
+      <text class="vf-label" x="488" y="170" text-anchor="middle">Supabase Realtime</text>
+      <text class="vf-sublabel" x="488" y="184" text-anchor="middle">leaderboard pushes live</text>
+
+      <line class="vf-arrow" x1="398" y1="167" x2="368" y2="167" marker-end="url(#ah3)"/>
+
+      <rect class="vf-pl" x="188" y="142" width="180" height="50" rx="8"/>
+      <text class="vf-sys-label" x="278" y="156" text-anchor="middle">PL-MVP</text>
+      <text class="vf-label" x="278" y="170" text-anchor="middle">Leaderboard updates</text>
+      <text class="vf-sublabel" x="278" y="184" text-anchor="middle">all players, all devices</text>
+
+      <!-- Row 3: On-site coordinator -->
+      <line class="vf-arrow" x1="278" y1="192" x2="278" y2="240" marker-end="url(#ah3)"/>
+
+      <rect class="vf-pl" x="188" y="242" width="360" height="50" rx="8"/>
+      <text class="vf-sys-label" x="368" y="256" text-anchor="middle">PL-MVP admin (on-site: Amanda + Bryan)</text>
+      <text class="vf-label" x="368" y="274" text-anchor="middle">Group assembly, no-shows, walk-ups, dispute queue</text>
+
+      <line class="vf-arrow" x1="548" y1="267" x2="578" y2="267" marker-end="url(#ah3)"/>
+
+      <rect class="vf-pl" x="580" y="242" width="210" height="50" rx="8"/>
+      <text class="vf-sys-label" x="685" y="256" text-anchor="middle">PL-MVP admin</text>
+      <text class="vf-label" x="685" y="274" text-anchor="middle">Accept original / Override</text>
+    </svg>
+  </div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">Check-in, 30-60 minutes before tee time</div>
+
+    <div class="flow-step welevel">
+      <div class="step-system"><div class="sys-dot"></div>WeLevel</div>
+      <div class="step-content">
+        <div class="step-num">3.1</div>
+        <div><div class="step-desc">Sends SMS reminder linking to PL-MVP</div>
+        <div class="step-detail">Player can also open PL-MVP directly without clicking the SMS link.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step player">
+      <div class="step-system"><div class="sys-dot"></div>Player</div>
+      <div class="step-content">
+        <div class="step-num">3.2</div>
+        <div><div class="step-desc">Taps "I'm Here" in PL-MVP</div>
+        <div class="step-detail">PL-MVP shows the player's group, tee time, and course assignment.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step puttshack">
+      <div class="step-system"><div class="sys-dot"></div>Puttshack</div>
+      <div class="step-content">
+        <div class="step-num">3.3</div>
+        <div><div class="step-desc">Player checks in at the Puttshack kiosk and receives an RFID ball</div>
+        <div class="step-detail">Separate, venue-side process. Kiosk is preloaded with PL's emailed roster (names, groups, courses, tee times).</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-divider"><div class="divider-line"></div><div class="divider-label">Course 1, play and score entry</div><div class="divider-line"></div></div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">Course 1, 9 holes</div>
+
+    <div class="flow-step puttshack">
+      <div class="step-system"><div class="sys-dot"></div>Puttshack</div>
+      <div class="step-content">
+        <div class="step-num">3.4</div>
+        <div><div class="step-desc">Group plays Course 1, 9 holes</div>
+        <div class="step-detail">Puttshack Trackaball captures scores on the venue scoreboard via RFID. Points-based scoring: HIO=50, 2=40, 3=35, 4=30, 5=25, 6=20, 7=18, 8=16, 9+=15, plus supertube bonuses. Higher total wins.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP</div>
+      <div class="step-content">
+        <div class="step-num">3.5</div>
+        <div><div class="step-desc">One group member opens PL-MVP and enters the group's Course 1 scores</div>
+        <div class="step-detail">Others confirm or flag within 30 minutes (auto-accept after 30 min). Photo of the Puttshack scoreboard is optional verification. Scores write to PL Database; the <code>scores</code> table stores <code>course_number</code>.</div></div>
+      </div>
+    </div>
+
+    <div class="constraint-callout">
+      <div class="cc-icon">&#9888;</div>
+      <div class="cc-text">Puttshack scoreboard resets between courses.
+        <span>Scores must be captured in PL-MVP before Course 2 starts. This is a hard constraint, not a preference. Drives the per-course entry flow and the on-site coordinator's course-rotation responsibility.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-divider"><div class="divider-line"></div><div class="divider-label">Course 2, play and score entry</div><div class="divider-line"></div></div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">Course 2, 9 holes</div>
+
+    <div class="flow-step puttshack">
+      <div class="step-system"><div class="sys-dot"></div>Puttshack</div>
+      <div class="step-content">
+        <div class="step-num">3.6</div>
+        <div><div class="step-desc">Same group plays Course 2, 9 holes</div>
+        <div class="step-detail">Same partners persist across both rounds within a league night (locked for the season).</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP</div>
+      <div class="step-content">
+        <div class="step-num">3.7</div>
+        <div><div class="step-desc">Group enters Course 2 scores; session total auto-computed (Course 1 + Course 2)</div>
+        <div class="step-detail">Partner verification rules identical to Course 1.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-note">
+      <div class="note-icon">i</div>
+      Partner verification: 30-min no-response auto-accepts. Conflicts route to the admin dispute queue. Partner unavailable: player flags, score routes to admin queue. With authenticated identities, there is no ambiguity about who submitted what.
+    </div>
+  </div>
+
+  <div class="flow-divider"><div class="divider-line"></div><div class="divider-label">Leaderboard, live updates</div><div class="divider-line"></div></div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">Real-time leaderboard</div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL Database</div>
+      <div class="step-content">
+        <div class="step-num">3.8</div>
+        <div><div class="step-desc">Supabase Realtime pushes standings to every open PL-MVP session as scores submit</div>
+        <div class="step-detail">No next-day delays. No manual refresh. Leaderboard tiers: per-night, per-league, per-location, national.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step player">
+      <div class="step-system"><div class="sys-dot"></div>Player</div>
+      <div class="step-content">
+        <div class="step-num">3.9</div>
+        <div><div class="step-desc">Sees the live leaderboard update throughout the evening</div>
+        <div class="step-detail">Players with PL-MVP open see new scores appear without reloading.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-divider"><div class="divider-line"></div><div class="divider-label">On-site coordinator &amp; disputes</div><div class="divider-line"></div></div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">On-site operations, Amanda + Bryan</div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP admin</div>
+      <div class="step-content">
+        <div class="step-num">3.10</div>
+        <div><div class="step-desc">Amanda + Bryan manage the floor: group assembly, no-show handling, walk-up additions (if policy allows), course rotation logistics, issue escalation</div>
+        <div class="step-detail">At 100 players in ~17 groups, the Course 1 to Course 2 transition needs physical coordination, preventing bottlenecks and ensuring scores are captured before the scoreboard resets.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP admin</div>
+      <div class="step-content">
+        <div class="step-num">3.11</div>
+        <div><div class="step-desc">Flagged scores appear in the admin dispute queue</div>
+        <div class="step-detail">Admin reviews the submitted photo evidence, clicks "Accept Original" or "Override" with a corrected score. Reason logged.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-card">
+    <h3>Tab 3 Summary, Systems by Step</h3>
+    <table>
+      <tr><th>Step</th><th>System</th><th>Action</th></tr>
+      <tr><td>SMS reminder</td><td>WeLevel</td><td>30-60 min before, links to PL-MVP</td></tr>
+      <tr><td>Check-in</td><td>PL-MVP</td><td>Player taps "I'm Here," sees group and tee time</td></tr>
+      <tr><td>Kiosk check-in</td><td>Puttshack</td><td>Venue-side, RFID ball, preloaded roster</td></tr>
+      <tr><td>Play</td><td>Puttshack</td><td>9 holes per course, Trackaball captures scores, points-based</td></tr>
+      <tr><td>Score entry (per course)</td><td>PL-MVP &rarr; PL Database</td><td>One member enters, others verify within 30 min</td></tr>
+      <tr><td>Scoreboard reset</td><td>Puttshack (constraint)</td><td>Scores must be captured before Course 2 starts</td></tr>
+      <tr><td>Live leaderboard</td><td>PL Database (Realtime) &rarr; PL-MVP</td><td>Pushes to all open sessions, no refresh</td></tr>
+      <tr><td>On-site coordinator</td><td>PL-MVP admin</td><td>Amanda + Bryan, group assembly + course rotation + disputes</td></tr>
+      <tr><td>Disputes</td><td>PL-MVP admin</td><td>Queue, photo review, accept or override with reason</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- TAB 4: RE-ENGAGEMENT -->
+<!-- ============================================ -->
+<div class="tab-content" id="tab-reEngage">
+
+  <div class="visual-flow">
+    <div class="visual-flow-title">Visual flow, Re-Engagement</div>
+    <svg viewBox="0 0 1200 220" width="1200" height="220">
+      <defs>
+        <marker id="ah4" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" class="vf-arrowhead"/></marker>
+      </defs>
+
+      <!-- Between sessions loop -->
+      <rect class="vf-pl" x="10" y="40" width="200" height="50" rx="8"/>
+      <text class="vf-sys-label" x="110" y="54" text-anchor="middle">PL-MVP</text>
+      <text class="vf-label" x="110" y="68" text-anchor="middle">Player opens anytime</text>
+      <text class="vf-sublabel" x="110" y="82" text-anchor="middle">standings, scores, next week</text>
+
+      <line class="vf-arrow" x1="210" y1="65" x2="240" y2="65" marker-end="url(#ah4)"/>
+
+      <rect class="vf-welevel" x="242" y="40" width="200" height="50" rx="8"/>
+      <text class="vf-sys-label" x="342" y="54" text-anchor="middle">WeLevel</text>
+      <text class="vf-label" x="342" y="68" text-anchor="middle">Post-night recap email</text>
+      <text class="vf-sublabel" x="342" y="82" text-anchor="middle">links to live leaderboard</text>
+
+      <line class="vf-arrow" x1="442" y1="65" x2="472" y2="65" marker-end="url(#ah4)"/>
+
+      <rect class="vf-pl" x="474" y="40" width="200" height="50" rx="8"/>
+      <text class="vf-sys-label" x="574" y="54" text-anchor="middle">PL-MVP</text>
+      <text class="vf-label" x="574" y="68" text-anchor="middle">Live leaderboard</text>
+      <text class="vf-sublabel" x="574" y="82" text-anchor="middle">never embedded in email</text>
+
+      <line class="vf-arrow" x1="674" y1="65" x2="704" y2="65" marker-end="url(#ah4)"/>
+
+      <rect class="vf-welevel" x="706" y="40" width="200" height="50" rx="8"/>
+      <text class="vf-sys-label" x="806" y="54" text-anchor="middle">WeLevel</text>
+      <text class="vf-label" x="806" y="68" text-anchor="middle">Weekly reminders</text>
+      <text class="vf-sublabel" x="806" y="82" text-anchor="middle">through 4-week season</text>
+
+      <line class="vf-arrow" x1="906" y1="65" x2="936" y2="65" marker-end="url(#ah4)"/>
+
+      <rect class="vf-welevel" x="938" y="40" width="220" height="50" rx="8"/>
+      <text class="vf-sys-label" x="1048" y="54" text-anchor="middle">WeLevel</text>
+      <text class="vf-label" x="1048" y="68" text-anchor="middle">End-of-season results +</text>
+      <text class="vf-label" x="1048" y="82" text-anchor="middle">re-enrollment link</text>
+
+      <!-- Phase 2 Stripe-direct -->
+      <line class="vf-arrow" x1="1048" y1="90" x2="1048" y2="135" marker-end="url(#ah4)" stroke-dasharray="5 4"/>
+      <rect class="vf-constraint" x="870" y="137" width="330" height="50" rx="8"/>
+      <text class="vf-sys-label" x="1035" y="151" text-anchor="middle" fill="#fbbf24">PHASE 2</text>
+      <text class="vf-label" x="1035" y="165" text-anchor="middle" fill="#fbbf24">Stripe-direct re-enrollment</text>
+      <text class="vf-sublabel" x="1035" y="179" text-anchor="middle">bypass Fever 30% on renewals (contract-dependent)</text>
+
+      <!-- Competitive pipeline -->
+      <rect class="vf-pl" x="10" y="137" width="420" height="50" rx="8"/>
+      <text class="vf-sys-label" x="220" y="151" text-anchor="middle">PL tournaments (Stripe)</text>
+      <text class="vf-label" x="220" y="169" text-anchor="middle">Top league finishers invited into the competitive pipeline</text>
+    </svg>
+  </div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">Between sessions, standings access</div>
+
+    <div class="flow-step player">
+      <div class="step-system"><div class="sys-dot"></div>Player</div>
+      <div class="step-content">
+        <div class="step-num">4.1</div>
+        <div><div class="step-desc">Opens PL-MVP anytime for season standings, personal scores, and next week's details</div>
+        <div class="step-detail">PL Database is the source of truth. Standings are always live.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step welevel">
+      <div class="step-system"><div class="sys-dot"></div>WeLevel</div>
+      <div class="step-content">
+        <div class="step-num">4.2</div>
+        <div><div class="step-desc">Sends post-night recap email linking to the live leaderboard in PL-MVP</div>
+        <div class="step-detail">Standings are never embedded in the email. Players always click through to the latest data.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step welevel">
+      <div class="step-system"><div class="sys-dot"></div>WeLevel</div>
+      <div class="step-content">
+        <div class="step-num">4.3</div>
+        <div><div class="step-desc">Sends weekly reminders through the 4-week season</div>
+        <div class="step-detail">Workflow authored in WeLevel's builder (not in PL-MVP admin). PL Database pushes contact updates; bounces and unsubscribes sync back.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-divider"><div class="divider-line"></div><div class="divider-label">End of season, re-enrollment</div><div class="divider-line"></div></div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">Season wrap and re-enrollment</div>
+
+    <div class="flow-step welevel">
+      <div class="step-system"><div class="sys-dot"></div>WeLevel</div>
+      <div class="step-content">
+        <div class="step-num">4.4</div>
+        <div><div class="step-desc">Sends end-of-season results email with a re-enrollment link</div>
+        <div class="step-detail">Link drives back to Fever for next-season ticket purchase (MVP default).</div></div>
+      </div>
+    </div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP</div>
+      <div class="step-content">
+        <div class="step-num">4.5</div>
+        <div><div class="step-desc">Player's account carries forward, no re-registration needed</div>
+        <div class="step-detail">Profile, partner preferences, historical scores, standings all persist. Account-purchase linking happens on email match.</div></div>
+      </div>
+    </div>
+
+    <div class="flow-note">
+      <div class="note-icon">i</div>
+      <div>
+        <strong>Phase 2 path, Stripe-direct re-enrollment.</strong> Once authenticated in PL-MVP, returning players can re-enroll via Stripe checkout and bypass the 30% Fever fee on renewals. Fever continues for new player acquisition. Contingent on Fever contract review.
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-divider"><div class="divider-line"></div><div class="divider-label">Competitive pipeline</div><div class="divider-line"></div></div>
+
+  <div class="swim-section">
+    <div class="swim-section-title">League to tournaments</div>
+
+    <div class="flow-step pl">
+      <div class="step-system"><div class="sys-dot"></div>PL-MVP</div>
+      <div class="step-content">
+        <div class="step-num">4.6</div>
+        <div><div class="step-desc">Top league finishers are invited into PL tournaments</div>
+        <div class="step-detail">League is the "farm system" for competitive play. Tournament registration happens via PL direct (Stripe), separate from Fever.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-card">
+    <h3>Tab 4 Summary, Systems by Step</h3>
+    <table>
+      <tr><th>Step</th><th>System</th><th>Action</th></tr>
+      <tr><td>Standings access</td><td>PL-MVP (PL Database)</td><td>Player opens anytime, live data</td></tr>
+      <tr><td>Post-night recap</td><td>WeLevel</td><td>Email links to live leaderboard, never embedded</td></tr>
+      <tr><td>Weekly reminders</td><td>WeLevel</td><td>Authored in WeLevel; contact sync from PL Database</td></tr>
+      <tr><td>Season wrap</td><td>WeLevel</td><td>Results email + re-enrollment link</td></tr>
+      <tr><td>Account continuity</td><td>PL-MVP</td><td>Profile, history, and preferences persist across seasons</td></tr>
+      <tr><td>Re-enrollment (MVP)</td><td>Fever &rarr; PL Database</td><td>Same primary path as new registration</td></tr>
+      <tr><td>Re-enrollment (Phase 2)</td><td>PL-MVP + Stripe</td><td>Bypasses Fever 30% on renewals (contract-dependent)</td></tr>
+      <tr><td>Tournament pipeline</td><td>PL-MVP + Stripe</td><td>Top league finishers invited, separate from Fever</td></tr>
+    </table>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('visible'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('visible');
+  if (btn) btn.classList.add('active');
+  window.scrollTo({ top: 280, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

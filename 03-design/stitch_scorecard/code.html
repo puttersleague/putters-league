@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Putters League | League Leaderboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Lexend', sans-serif;
+        }
+        .font-headline {
+            font-family: 'Lexend', sans-serif;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "outline": "#6e7b66",
+                        "primary-fixed": "#84fe58",
+                        "on-background": "#181d17",
+                        "primary-fixed-dim": "#69e03e",
+                        "surface-container-low": "#ebefe6",
+                        "on-tertiary-fixed-variant": "#30486a",
+                        "secondary-fixed": "#ffe171",
+                        "secondary-container": "#fdd404",
+                        "surface-container-highest": "#dce4d3",
+                        "surface-container-high": "#e2e9d9",
+                        "error": "#ba1a1a",
+                        "background": "#f7fbf1",
+                        "tertiary": "#485f83",
+                        "secondary": "#705d00",
+                        "error-container": "#ffdad6",
+                        "on-primary": "#ffffff",
+                        "on-tertiary-container": "#193252",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-container": "#6f5c00",
+                        "tertiary-container": "#839ac1",
+                        "on-tertiary-fixed": "#001c3b",
+                        "surface-bright": "#f7fbf1",
+                        "on-tertiary": "#ffffff",
+                        "inverse-primary": "#69e03e",
+                        "on-surface-variant": "#41493d",
+                        "inverse-on-surface": "#ecf3e4",
+                        "on-error": "#ffffff",
+                        "on-primary-fixed-variant": "#165200",
+                        "on-primary-fixed": "#052100",
+                        "surface-variant": "#dee5d5",
+                        "primary": "#38b000",
+                        "surface-dim": "#d7ded1",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed-dim": "#e9c400",
+                        "inverse-surface": "#2d322c",
+                        "surface-container": "#e7efe0",
+                        "surface": "#f7fbf1",
+                        "on-error-container": "#93000a",
+                        "on-secondary-fixed-variant": "#554600",
+                        "tertiary-fixed": "#d5e3ff",
+                        "on-primary-container": "#0d3a00",
+                        "tertiary-fixed-dim": "#b0c8f0",
+                        "primary-container": "#38b000",
+                        "on-secondary-fixed": "#221b00",
+                        "surface-tint": "#38b000",
+                        "outline-variant": "#c2c9bc",
+                        "on-surface": "#181d17"
+                    },
+                    fontFamily: {
+                        "headline": ["Lexend"],
+                        "body": ["Lexend"],
+                        "label": ["Plus Jakarta Sans"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+</head>
+<body class="text-[#181d17] min-h-screen pb-32 bg-[#f6f8f5]">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky z-50 dark:bg-stone-950 border-b border-[#ebefe6] dark:border-stone-900 bg-[#f6f8f5]">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#38b000] dark:text-[#4ade80]" data-icon="menu">menu</span>
+<h1 class="font-['Lexend'] font-black tracking-tighter italic text-2xl uppercase text-[#206d00] dark:text-[#38b000]">PUTTERS LEAGUE</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#ebefe6]/50 dark:hover:bg-stone-800 transition-colors active:scale-95 duration-200">
+<span class="material-symbols-outlined text-[#181d17] dark:text-stone-400" data-icon="notifications">notifications</span>
+</button>
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-[#38b000]">
+<img alt="player profile avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHM1tLb67vZO_JmiJew_sbpGhb2-2uQRdDBOk7EPNBWk0UFkjixm2zpiVscq4XHOasf6KiSEZ4OtyeagrBnjFXR3Fbl6EFLzyto9BkLNJXyBlpRVm8PvGw3PQiV57PZaw0ErWH7OPB6tpMbax92w727qSGoCpSRQHmJRs736xwP9mOnZqXMSSBqb_1zQoXA_zLYIoYPZUnCM_c2HiZCO1RSgcQRsj9fGF_bWiuYF253epQHuTNbMZ8zMpJbed0GA0Kugj_amDV1Anz"/>
+</div>
+</div>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-6 py-8">
+<!-- Header Section -->
+<div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div class="max-w-2xl">
+<span class="font-label text-secondary font-bold tracking-[0.2em] uppercase text-xs mb-3 block">Season 4 Championship</span>
+<h2 class="text-6xl font-headline font-black tracking-tighter text-on-background leading-none">League Leaderboard</h2>
+<p class="mt-4 text-on-surface-variant max-w-lg font-medium">Tracking the momentum of our finest putters. Based on average strokes per hole and total season points.</p>
+</div>
+<div class="flex gap-3">
+<div class="bg-surface-container-low px-6 py-4 rounded-xl border-l-4 border-primary shadow-sm">
+<span class="block text-[10px] font-black text-secondary uppercase tracking-widest">Current Leader</span>
+<span class="text-xl font-headline font-bold">Marcus "Ace" Thorne</span>
+</div>
+</div>
+</div>
+<!-- Podium / Top 3 Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+<!-- Rank 2 -->
+<div class="order-2 md:order-1 bg-surface-container-low p-8 rounded-xl flex flex-col items-center justify-center relative overflow-hidden group border border-outline-variant/10">
+<div class="absolute -top-4 -right-4 w-24 h-24 bg-surface-container-highest rounded-full opacity-30 group-hover:scale-110 transition-transform"></div>
+<div class="relative mb-6">
+<div class="w-24 h-24 rounded-full border-4 border-white shadow-md p-1">
+<img alt="Sarah Miller" class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7cujw5LrN4SKE9bYPxonzBA0MYxjGgOcBnj7hwZ9R8474ZE3g086SLhg9J91ddMYVTLjrAilwnLSYbhx3gF3l9sWy7t-rG5fA5guBGXeSPErPz2rZ_XUcs0vBjL6HuN1UircA-r4aArziOaxfDPVgnwOGVHFVVJjHYP_vukEBaTVzy13d0RvEOQ2Wih5URX8Z7mBMwfbSG3cT-VultYa3w-pCj2XvaqmBxTLoK1iJLqDNhuFDdNxKqcEryF5lIFSY7IdmPpqPQYnY"/>
+</div>
+<div class="absolute -bottom-2 -right-2 bg-surface-container-highest text-on-surface p-2 rounded-full shadow-sm flex items-center justify-center font-bold">
+                        2
+                    </div>
+</div>
+<h3 class="text-2xl font-headline font-bold text-center">Sarah Miller</h3>
+<div class="mt-4 flex gap-6 text-center">
+<div>
+<span class="block text-[10px] font-black text-secondary uppercase tracking-tighter">Avg Score</span>
+<span class="text-lg font-headline font-bold">34.2</span>
+</div>
+<div>
+<span class="block text-[10px] font-black text-secondary uppercase tracking-tighter">Points</span>
+<span class="text-lg font-headline font-bold">1,120</span>
+</div>
+</div>
+<button class="mt-8 w-full py-3 bg-surface-container-highest text-on-surface font-bold rounded-lg hover:scale-[1.02] active:scale-[0.98] transition-all">View Details</button>
+</div>
+<!-- Rank 1 -->
+<div class="order-1 md:order-2 bg-[#38b000] text-on-primary p-10 rounded-xl flex flex-col items-center justify-center relative overflow-hidden transform md:scale-105 z-10 shadow-2xl">
+<div class="absolute inset-0 bg-gradient-to-br from-[#38b000] to-[#206d00] opacity-90"></div>
+<div class="relative mb-6">
+<div class="w-32 h-32 rounded-full border-4 border-[#84fe58] shadow-lg p-1">
+<img alt="Marcus Thorne" class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAR7dTwz6oedvOkTBzZDwMZeW5uORv3y1uGauxYHbb-VPlLIdFSMRMovZBvL7Q2Y3TSA3gHj4cV245CuUsN04p9kMBLaXnDUNR_rJJ1mCSqsr8CrwT-OBCEAN6a8TPY2CSbSQr-REmQmPDbswGCx47TZhwtArLc7Cz539DiT1AbSowap-je6EQyorcBAH2bfy5mHRrVaOR7BsNvG6ZW77vck3mSNvqTHVoWdfFXD-USkfrJMKMQC3dT-tKC_J_wb10cU74J11jOOhPr"/>
+</div>
+<div class="absolute -bottom-3 -right-3 bg-[#fdd404] text-[#6f5c00] p-3 rounded-full shadow-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl" data-icon="workspace_premium" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+</div>
+</div>
+<div class="relative text-center">
+<span class="font-label text-xs font-black uppercase tracking-[0.3em] opacity-80 mb-2 block">Season Leader</span>
+<h3 class="text-3xl font-headline font-black">Marcus Thorne</h3>
+<div class="mt-6 flex gap-8 justify-center">
+<div>
+<span class="block text-[10px] font-black uppercase tracking-tighter opacity-70">Avg Score</span>
+<span class="text-2xl font-headline font-black">32.8</span>
+</div>
+<div class="w-px h-10 bg-on-primary/20 self-center"></div>
+<div>
+<span class="block text-[10px] font-black uppercase tracking-tighter opacity-70">Points</span>
+<span class="text-2xl font-headline font-black">1,450</span>
+</div>
+</div>
+</div>
+<button class="relative mt-10 w-full py-4 bg-white text-[#206d00] font-black rounded-lg hover:scale-[1.02] active:scale-[0.98] transition-all shadow-md uppercase tracking-wider text-sm">Full Statistics</button>
+</div>
+<!-- Rank 3 -->
+<div class="order-3 bg-surface-container-low p-8 rounded-xl flex flex-col items-center justify-center relative overflow-hidden group border border-outline-variant/10">
+<div class="absolute -top-4 -right-4 w-24 h-24 bg-surface-container-highest rounded-full opacity-30 group-hover:scale-110 transition-transform"></div>
+<div class="relative mb-6">
+<div class="w-24 h-24 rounded-full border-4 border-white shadow-md p-1">
+<img alt="Leo Chen" class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8AJwk_I-iYA32DkB86VSxfgbCqS-zS2QqxbR41-pW4CysJvSq8n-G7pQ67qIBpqWJB-R6UBUvwpRvIq1SO89My_qQcFseTEs34wCEb83KXx0XZGRAqIf_nrD6FJlMNH10aHvHVp6kQtZFRNm9Z7EnoCUZ9dXvH1lA6Kq_uTN_XLdYWHnXH_NWpR1LN4OidJVavz3grPvmMkGcnKjegWBHoienw6UF8ppTl-ST4wt494IWOioTTBAA_tDDEYfFYuqmKBDxgXI0471P"/>
+</div>
+<div class="absolute -bottom-2 -right-2 bg-surface-container-highest text-on-surface p-2 rounded-full shadow-sm flex items-center justify-center font-bold">
+                        3
+                    </div>
+</div>
+<h3 class="text-2xl font-headline font-bold text-center">Leo Chen</h3>
+<div class="mt-4 flex gap-6 text-center">
+<div>
+<span class="block text-[10px] font-black text-secondary uppercase tracking-tighter">Avg Score</span>
+<span class="text-lg font-headline font-bold">35.1</span>
+</div>
+<div>
+<span class="block text-[10px] font-black text-secondary uppercase tracking-tighter">Points</span>
+<span class="text-lg font-headline font-bold">985</span>
+</div>
+</div>
+<button class="mt-8 w-full py-3 bg-surface-container-highest text-on-surface font-bold rounded-lg hover:scale-[1.02] active:scale-[0.98] transition-all">View Details</button>
+</div>
+</div>
+<!-- Full List -->
+<div class="bg-surface-container-lowest rounded-xl p-4 md:p-8 border border-outline-variant/20 shadow-sm">
+<div class="flex items-center justify-between mb-8 px-4">
+<h4 class="text-xl font-headline font-black uppercase tracking-tight">Ranking Details</h4>
+<div class="flex gap-2 p-1 bg-surface-container-low rounded-lg">
+<button class="px-5 py-2 bg-primary text-white rounded-md text-xs font-black uppercase tracking-wider">Points</button>
+<button class="px-5 py-2 text-on-surface-variant text-xs font-black uppercase tracking-wider">Avg Score</button>
+</div>
+</div>
+<div class="space-y-4">
+<!-- Player 4 -->
+<div class="flex items-center gap-4 p-5 bg-surface-container-low hover:bg-surface-container transition-colors rounded-xl group border border-transparent hover:border-primary/20">
+<span class="w-8 font-headline font-black text-outline opacity-30 text-xl italic">04</span>
+<div class="w-14 h-14 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-sm">
+<img alt="Player 4" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQiJZi3lfsdDm8HixwRo5VZQXOdGp4ytoN10kbaDOcjUKfuCi6zECvPmKRrgaxhhuxQB4n-Uz8BaPSHddGMA7MN-bH2UXWhVCfYGw2sl01HBKHJNYOAhdafuFI7GtbeFx4m33nMeXQ3B47xhh497L-bRhHFW1eTfThfZOeQZuszRIcfl6XH5C9uPlBbwg5hjS5zR7MTFJKnZbL5UcxDWPXuu5wcqr-oovkQ90FPuOFTOCgijD714ewDoOdir3H3llG6vfIG9MF3ZXI"/>
+</div>
+<div class="flex-grow">
+<h5 class="font-black text-on-surface text-lg leading-tight">Elena Rodriguez</h5>
+<span class="text-[10px] text-on-surface-variant font-bold uppercase tracking-widest">8 tournaments played</span>
+</div>
+<div class="hidden sm:flex flex-col items-end mr-8">
+<span class="text-[10px] font-black text-secondary uppercase tracking-tighter">Avg Score</span>
+<span class="font-headline font-black text-lg">36.4</span>
+</div>
+<div class="flex flex-col items-end mr-4 md:mr-12">
+<span class="text-[10px] font-black text-secondary uppercase tracking-tighter">Points</span>
+<span class="font-headline font-black text-2xl text-primary">840</span>
+</div>
+<button class="w-10 h-10 rounded-full bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+<span class="material-symbols-outlined text-primary" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<!-- Player 5 -->
+<div class="flex items-center gap-4 p-5 bg-surface-container-low hover:bg-surface-container transition-colors rounded-xl group border border-transparent hover:border-primary/20">
+<span class="w-8 font-headline font-black text-outline opacity-30 text-xl italic">05</span>
+<div class="w-14 h-14 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-sm">
+<img alt="Player 5" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVFsgaycCV0Y14AL3222WytWFHcyrQOP6kIUiBBl7A-3rrQ7aEHpVYsyjxdWwrqffrLCAno9bIJYpHKV1odwQMlPQoeZ4onIwMkC6V6GuXbzB--2MoiyAGx8sUP_mIDITbxISy-WvZf5VPRZIyPAh5yYoMKWIK_fue1kYpDiMAaHURXzs9YloVjeoujsJwLJ3s8rKIVPhWI5eUZQeiy6CnL6gUxKcqoC_sW63An03GEjnfJALouNP17boIC1qMsvO7RjbpF9Xi8qLL"/>
+</div>
+<div class="flex-grow">
+<h5 class="font-black text-on-surface text-lg leading-tight">David "The Putter" Wu</h5>
+<span class="text-[10px] text-on-surface-variant font-bold uppercase tracking-widest">12 tournaments played</span>
+</div>
+<div class="hidden sm:flex flex-col items-end mr-8">
+<span class="text-[10px] font-black text-secondary uppercase tracking-tighter">Avg Score</span>
+<span class="font-headline font-black text-lg">37.1</span>
+</div>
+<div class="flex flex-col items-end mr-4 md:mr-12">
+<span class="text-[10px] font-black text-secondary uppercase tracking-tighter">Points</span>
+<span class="font-headline font-black text-2xl text-primary">795</span>
+</div>
+<button class="w-10 h-10 rounded-full bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+<span class="material-symbols-outlined text-primary" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<!-- Player 6 -->
+<div class="flex items-center gap-4 p-5 bg-surface-container-low hover:bg-surface-container transition-colors rounded-xl group border border-transparent hover:border-primary/20">
+<span class="w-8 font-headline font-black text-outline opacity-30 text-xl italic">06</span>
+<div class="w-14 h-14 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-sm">
+<img alt="Player 6" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHpcROcTLX52PXyzk22XbIGZN_EDQw1JgSzIap3KIrwmMIPfbC98AoJ_1tf9obvJNqw_m83ed2ros0aVZxLNqnLBIMx6EqhEyaVZ6532Wa5AXhnMeO_vtYafyF0ypbX3b5hDhTWHsSrX_pDPsuhj0QZOTj623Lfx90ZxB995IEYo1juGmzmWmtyZI-NwdAQyZEjmzk5axZrWEaCgXQsVAwqqmycjLyMf9nH61W70J5J_qeC6vA2DXasxatck2cVjD17pDsYvKkyyhY"/>
+</div>
+<div class="flex-grow">
+<h5 class="font-black text-on-surface text-lg leading-tight">Jessica Vance</h5>
+<span class="text-[10px] text-on-surface-variant font-bold uppercase tracking-widest">6 tournaments played</span>
+</div>
+<div class="hidden sm:flex flex-col items-end mr-8">
+<span class="text-[10px] font-black text-secondary uppercase tracking-tighter">Avg Score</span>
+<span class="font-headline font-black text-lg">37.8</span>
+</div>
+<div class="flex flex-col items-end mr-4 md:mr-12">
+<span class="text-[10px] font-black text-secondary uppercase tracking-tighter">Points</span>
+<span class="font-headline font-black text-2xl text-primary">612</span>
+</div>
+<button class="w-10 h-10 rounded-full bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+<span class="material-symbols-outlined text-primary" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+<div class="mt-8 text-center">
+<button class="px-10 py-4 bg-surface-container-low text-primary font-black text-xs uppercase tracking-[0.2em] hover:bg-primary hover:text-white rounded-lg transition-all duration-300">Load More Players</button>
+</div>
+</div>
+<!-- Hole Progress Ribbon -->
+<div class="mt-16 bg-white p-10 rounded-xl relative overflow-hidden border border-outline-variant/20 shadow-sm">
+<h4 class="text-xl font-headline font-black uppercase tracking-tight mb-8">Current League Progress</h4>
+<div class="relative h-6 bg-surface-container-low rounded-full p-1 overflow-hidden">
+<div class="h-full w-[72%] bg-gradient-to-r from-[#38b000] to-[#206d00] rounded-full transition-all duration-1000"></div>
+</div>
+<div class="flex justify-between mt-5">
+<span class="text-[10px] font-black text-secondary uppercase tracking-widest">Week 1</span>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="text-[10px] font-black text-primary uppercase tracking-widest">Ongoing: Week 13</span>
+</div>
+<span class="text-[10px] font-black text-secondary uppercase tracking-widest">Week 18</span>
+</div>
+<div class="absolute right-0 top-0 h-full flex items-center pr-8 opacity-5">
+<span class="material-symbols-outlined text-[160px]" data-icon="flag">flag</span>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-2 dark:bg-stone-950/80 backdrop-blur-xl shadow-[0_-4px_24px_rgba(24,29,23,0.06)] bg-[#f6f8f5]/80">
+<a class="flex flex-col items-center justify-center text-[#181d17] dark:text-stone-400 px-4 py-2 hover:text-[#206d00] dark:hover:text-white active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="flag_circle">flag_circle</span>
+<span class="font-['Plus_Jakarta_Sans'] font-semibold text-[11px] tracking-wide uppercase mt-1">Course</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-[#38b000] text-white rounded-full px-5 py-2 transition-all duration-300 transform scale-105 active:scale-90" href="#">
+<span class="material-symbols-outlined" data-icon="leaderboard" style="font-variation-settings: 'FILL' 1;">leaderboard</span>
+<span class="font-['Plus_Jakarta_Sans'] font-semibold text-[11px] tracking-wide uppercase mt-1">Leaderboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#181d17] dark:text-stone-400 px-4 py-2 hover:text-[#206d00] dark:hover:text-white active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="edit_note">edit_note</span>
+<span class="font-['Plus_Jakarta_Sans'] font-semibold text-[11px] tracking-wide uppercase mt-1">Scorecard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#181d17] dark:text-stone-400 px-4 py-2 hover:text-[#206d00] dark:hover:text-white active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-['Plus_Jakarta_Sans'] font-semibold text-[11px] tracking-wide uppercase mt-1">Profile</span>
+</a>
+</nav>
+</body></html>

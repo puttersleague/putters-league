@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Putters League Admin — Dispute Queue</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Admin neutral gray surfaces */
+    --surface: #eeeeee;
+    --surface-container: #e4e4e4;
+    --surface-container-low: #e9e9e9;
+    --surface-container-lowest: #ffffff;
+    --surface-container-highest: #d8d8d8;
+    --surface-dim: #cececd;
+    --primary: #206d00;
+    --primary-container: #38b000;
+    --on-primary: #ffffff;
+    --on-surface: #181d17;
+    --on-surface-variant: #42493e;
+    --outline-variant: #becbb3;
+    --tertiary: #b21673;
+    --tertiary-raised: #d04099;
+    --tertiary-tint: rgba(178, 22, 115, 0.08);
+    --tertiary-tint-strong: rgba(178, 22, 115, 0.16);
+    --shadow-ambient: rgba(24, 29, 23, 0.06);
+
+    /* Admin chrome */
+    --admin-chrome: #0f1410;
+    --admin-chrome-raised: #181d17;
+    --admin-chrome-border: rgba(255, 255, 255, 0.06);
+    --admin-on-chrome: #e6ebe3;
+    --admin-on-chrome-muted: #8d958a;
+
+    /* Status */
+    --status-healthy: #38b000;
+    --status-marginal: #d98e00;
+    --status-degraded: #b21673;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--surface);
+    color: var(--on-surface);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .device-frame {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100dvh;
+    position: relative;
+    padding-bottom: 112px;
+  }
+
+  .ambient-shape {
+    position: fixed;
+    top: -120px;
+    right: -100px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, var(--tertiary), transparent 70%);
+    opacity: 0.05;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ============ ADMIN CHROME ============ */
+  .admin-chrome {
+    position: relative;
+    background: var(--admin-chrome);
+    color: var(--admin-on-chrome);
+    padding: 1.75rem 1.25rem 1rem;
+    overflow: hidden;
+  }
+
+  .admin-chrome::after {
+    content: '';
+    position: absolute;
+    top: -80px; left: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--tertiary), transparent 70%);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  .chrome-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  .admin-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .admin-badge {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--tertiary);
+    padding: 0.25rem 0.5rem;
+    background: rgba(178, 22, 115, 0.14);
+    border-radius: 4px;
+  }
+
+  .admin-product {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--admin-on-chrome);
+  }
+
+  .chrome-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--admin-on-chrome-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .chrome-refresh .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--status-degraded);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  .chrome-breadcrumb {
+    position: relative;
+    z-index: 1;
+    margin-top: 1rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--admin-on-chrome-muted);
+  }
+
+  .chrome-breadcrumb .sep {
+    margin: 0 0.375rem;
+    opacity: 0.5;
+  }
+
+  .chrome-breadcrumb .here {
+    color: var(--admin-on-chrome);
+  }
+
+  .chrome-page {
+    position: relative;
+    z-index: 1;
+    margin-top: 0.375rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .page-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--admin-on-chrome);
+  }
+
+  .state-pill {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.3125rem 0.625rem;
+    border-radius: 9999px;
+    background: rgba(178, 22, 115, 0.18);
+    color: var(--tertiary-raised);
+    white-space: nowrap;
+  }
+
+  .state-pill .state-dot {
+    display: inline-block;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--tertiary);
+    margin-right: 0.4rem;
+    vertical-align: middle;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  .chrome-session {
+    position: relative;
+    z-index: 1;
+    margin-top: 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--admin-on-chrome-muted);
+  }
+
+  .chrome-session strong {
+    color: var(--admin-on-chrome);
+    font-weight: 600;
+  }
+
+  /* Summary strip in chrome */
+  .summary-strip {
+    position: relative;
+    z-index: 1;
+    margin-top: 1.125rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--admin-chrome-raised);
+    border-radius: 10px;
+    padding: 0.625rem 0.125rem;
+  }
+
+  .summary-cell {
+    text-align: center;
+    padding: 0 0.375rem;
+    position: relative;
+  }
+
+  .summary-cell + .summary-cell::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 16%; bottom: 16%;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .summary-num {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--admin-on-chrome);
+    line-height: 1;
+  }
+
+  .summary-num.alert { color: var(--tertiary-raised); }
+  .summary-num.healthy { color: var(--status-healthy); }
+  .summary-num.warn { color: var(--status-marginal); }
+
+  .summary-cap {
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--admin-on-chrome-muted);
+    margin-top: 0.375rem;
+    display: block;
+  }
+
+  /* ============ CONTENT ============ */
+  .content {
+    position: relative;
+    z-index: 1;
+    padding: 1.5rem 1.25rem 2rem;
+  }
+
+  /* Hero */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+  }
+
+  .hero-line {
+    font-family: 'Lexend', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--on-surface);
+  }
+
+  .hero-line .accent { color: var(--tertiary); }
+
+  .hero-sub {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--on-surface-variant);
+    line-height: 1.45;
+  }
+
+  /* Section header */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 1.75rem 0 0.75rem;
+  }
+
+  .section-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+  }
+
+  .section-meta {
+    font-size: 0.75rem;
+    color: var(--on-surface-variant);
+    font-weight: 600;
+  }
+
+  /* Yardage Card — base */
+  .yardage-card {
+    position: relative;
+    background: var(--surface-container-lowest);
+    border-radius: 16px;
+    padding: 1rem 1rem 1rem 1.125rem;
+    box-shadow: 0 32px 48px -32px var(--shadow-ambient);
+    overflow: hidden;
+  }
+
+  .yardage-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--status-degraded);
+  }
+
+  .yardage-card.muted::before { background: var(--surface-dim); }
+  .yardage-card.healthy::before { background: var(--status-healthy); }
+
+  /* ====== FOCUSED DISPUTE ====== */
+  .focus-card {
+    padding: 0;
+    margin-bottom: 0.875rem;
+  }
+
+  .focus-head {
+    padding: 1rem 1rem 0.75rem 1.125rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  .focus-meta-block {
+    min-width: 0;
+  }
+
+  .focus-eyebrow {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--tertiary);
+  }
+
+  .focus-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--on-surface);
+    margin-top: 0.25rem;
+    line-height: 1.2;
+  }
+
+  .focus-subtitle {
+    font-size: 0.75rem;
+    color: var(--on-surface-variant);
+    margin-top: 0.3125rem;
+    font-weight: 500;
+  }
+
+  .focus-subtitle strong {
+    color: var(--on-surface);
+    font-weight: 600;
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.5625rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.3125rem 0.5rem;
+    border-radius: 9999px;
+    white-space: nowrap;
+    background: var(--tertiary-tint-strong);
+    color: var(--tertiary-raised);
+  }
+
+  .status-chip.pending { background: var(--tertiary-tint-strong); color: var(--tertiary-raised); }
+  .status-chip.pending .chip-dot {
+    background: var(--tertiary);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  .status-chip.confirmed {
+    background: rgba(56, 176, 0, 0.14);
+    color: var(--primary);
+  }
+  .status-chip.confirmed .chip-dot { background: var(--status-healthy); }
+
+  .status-chip.override {
+    background: rgba(24, 29, 23, 0.08);
+    color: var(--on-surface);
+  }
+  .status-chip.override .chip-dot { background: var(--on-surface-variant); }
+
+  .chip-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+  }
+
+  /* Photo */
+  .evidence {
+    padding: 0.875rem 1rem 0.25rem 1.125rem;
+  }
+
+  .evidence-label {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.5625rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    margin-bottom: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .evidence-zoom {
+    color: var(--tertiary);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  .photo-frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    background: #1a1f1c;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+
+  /* Faux scoreboard — a Puttshack-style screen photo */
+  .photo-frame .glare {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent 40%);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .scoreboard-photo {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 85% 12%, rgba(255,255,255,0.06), transparent 40%),
+      linear-gradient(170deg, #0a2a05, #0e1b10);
+    padding: 0.75rem 0.875rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .sb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #c8ffa8;
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.5625rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .sb-head-logo {
+    color: #b3ff80;
+    font-size: 0.6875rem;
+    font-weight: 800;
+  }
+
+  .sb-grid {
+    display: grid;
+    grid-template-columns: 1.2fr repeat(4, 1fr) 1.1fr;
+    gap: 0.2rem 0.3rem;
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.625rem;
+    color: #7de04a;
+  }
+
+  .sb-grid .h {
+    color: #c8ffa8;
+    font-size: 0.5625rem;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .sb-grid .name {
+    color: #e8ffd4;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 0.6875rem;
+  }
+
+  .sb-grid .tot {
+    color: #b3ff80;
+    font-weight: 800;
+  }
+
+  .sb-row-disputed {
+    color: #ff9ed0 !important;
+  }
+
+  .zoom-hint {
+    position: absolute;
+    bottom: 0.625rem; right: 0.625rem;
+    z-index: 4;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.82);
+    background: rgba(0,0,0,0.42);
+    backdrop-filter: blur(6px);
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Scores comparison */
+  .compare-block {
+    padding: 1rem 1rem 0.5rem 1.125rem;
+  }
+
+  .compare-label {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.5625rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    margin-bottom: 0.625rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .delta-chip {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: none;
+    padding: 0.1875rem 0.5rem;
+    background: var(--tertiary-tint);
+    color: var(--tertiary-raised);
+    border-radius: 9999px;
+  }
+
+  .compare-table {
+    display: grid;
+    grid-template-columns: 44px 1fr 1fr;
+    background: var(--surface-container-low);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .compare-head {
+    display: contents;
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.5625rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+  }
+
+  .compare-head > div {
+    padding: 0.5rem 0.625rem;
+    background: var(--surface-container);
+  }
+
+  .compare-head .col-hole { font-weight: 800; }
+
+  .compare-row {
+    display: contents;
+  }
+
+  .compare-row > div {
+    padding: 0.4375rem 0.625rem;
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    border-top: 1px solid var(--surface-container);
+    display: flex;
+    align-items: center;
+  }
+
+  .compare-row .col-hole {
+    font-size: 0.6875rem;
+    color: var(--on-surface-variant);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .compare-row.diff .col-a,
+  .compare-row.diff .col-b {
+    background: var(--tertiary-tint);
+    color: var(--tertiary-raised);
+  }
+
+  .compare-row.total > div {
+    background: var(--surface-container);
+    font-weight: 800;
+    font-size: 0.9375rem;
+    border-top: 2px solid var(--outline-variant);
+  }
+
+  .compare-row.total .col-hole {
+    font-size: 0.625rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    font-weight: 800;
+  }
+
+  .compare-row.total.diff .col-a,
+  .compare-row.total.diff .col-b {
+    background: var(--tertiary-tint-strong);
+    color: var(--tertiary-raised);
+  }
+
+  .compare-party {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    line-height: 1.1;
+  }
+
+  .compare-party .who {
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    font-family: 'Lexend', sans-serif;
+  }
+
+  .compare-party .who.original { color: var(--on-surface); }
+  .compare-party .who.challenger { color: var(--tertiary); }
+
+  /* Decision actions */
+  .decision {
+    padding: 0.875rem 1rem 1rem 1.125rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+  }
+
+  .btn {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    padding: 0.75rem 0.875rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn-accept {
+    background: var(--status-healthy);
+    color: #0c2200;
+  }
+  .btn-accept:hover { background: #2f9500; }
+
+  .btn-override {
+    background: var(--surface-container-highest);
+    color: var(--on-surface);
+  }
+  .btn-override:hover { background: var(--surface-dim); }
+
+  .btn-more {
+    margin: 0 1.125rem 1rem;
+    font-size: 0.75rem;
+    color: var(--on-surface-variant);
+    background: transparent;
+    border: none;
+    padding: 0.5rem 0;
+    cursor: pointer;
+    font-weight: 600;
+    text-align: left;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    text-decoration: underline;
+    text-decoration-color: var(--outline-variant);
+    text-underline-offset: 3px;
+  }
+
+  .btn-more:hover { color: var(--on-surface); }
+
+  /* Queued dispute — compact card */
+  .queue-card {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem 0.75rem 1.125rem;
+    margin-bottom: 0.625rem;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  .queue-card:hover { transform: translateY(-1px); }
+
+  .queue-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    background:
+      radial-gradient(circle at 70% 20%, rgba(255,255,255,0.08), transparent 40%),
+      linear-gradient(160deg, #0a2a05, #0e1b10);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .queue-thumb::after {
+    content: 'SCORE';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #7de04a;
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    opacity: 0.6;
+  }
+
+  .queue-body { min-width: 0; }
+
+  .queue-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--on-surface);
+    line-height: 1.2;
+  }
+
+  .queue-sub {
+    font-size: 0.6875rem;
+    color: var(--on-surface-variant);
+    margin-top: 0.1875rem;
+    line-height: 1.2;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .queue-sub .bullet {
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: var(--on-surface-variant);
+    opacity: 0.5;
+  }
+
+  .queue-sub .hot {
+    color: var(--tertiary-raised);
+    font-weight: 700;
+  }
+
+  .queue-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.375rem;
+  }
+
+  .queue-delta {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.625rem;
+    font-weight: 800;
+    color: var(--tertiary-raised);
+    letter-spacing: 0.06em;
+  }
+
+  .queue-ttl {
+    font-size: 0.625rem;
+    color: var(--on-surface-variant);
+    font-weight: 600;
+  }
+
+  /* Resolved */
+  .resolved-card {
+    padding: 0.75rem 1rem 0.75rem 1.125rem;
+    margin-bottom: 0.5rem;
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .resolved-ring {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(56, 176, 0, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    font-family: 'Lexend', sans-serif;
+    font-weight: 800;
+    font-size: 0.75rem;
+  }
+
+  .resolved-ring.override {
+    background: rgba(24, 29, 23, 0.08);
+    color: var(--on-surface);
+  }
+
+  .resolved-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--on-surface);
+    line-height: 1.25;
+  }
+
+  .resolved-sub {
+    font-size: 0.6875rem;
+    color: var(--on-surface-variant);
+    margin-top: 0.125rem;
+    font-weight: 500;
+  }
+
+  .resolved-time {
+    font-size: 0.6875rem;
+    color: var(--on-surface-variant);
+    font-weight: 600;
+  }
+
+  /* ============ FOOTER ============ */
+  .glass-footer {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background: rgba(238, 238, 238, 0.82);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-top: 1px solid rgba(24, 29, 23, 0.06);
+    padding: 0.75rem 1.125rem 1.125rem;
+    z-index: 20;
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    justify-content: space-between;
+  }
+
+  .footer-meta {
+    font-size: 0.6875rem;
+    color: var(--on-surface-variant);
+    font-weight: 600;
+    line-height: 1.3;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+
+  .footer-meta strong {
+    color: var(--on-surface);
+    font-weight: 700;
+  }
+
+  .footer-meta .tick {
+    color: var(--status-marginal);
+    font-weight: 700;
+  }
+
+  .footer-cta {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    padding: 0.625rem 0.875rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    background: var(--surface-container-highest);
+    color: var(--on-surface);
+    white-space: nowrap;
+  }
+
+  .footer-cta:hover { background: var(--surface-dim); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: var(--admin-chrome);
+    color: var(--admin-on-chrome);
+    padding: 0.625rem 0.875rem;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    box-shadow: 0 24px 48px -16px rgba(0,0,0,0.32);
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 30;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .toast .toast-tick {
+    color: var(--status-healthy);
+    margin-right: 0.375rem;
+    font-weight: 800;
+  }
+
+  .toast.override .toast-tick { color: var(--admin-on-chrome-muted); }
+
+  /* Zoom modal */
+  .zoom-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 14, 11, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 40;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .zoom-modal.show { display: flex; }
+
+  .zoom-frame {
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 48px 96px -24px rgba(0,0,0,0.6);
+  }
+
+  .zoom-close {
+    position: absolute;
+    top: -44px; right: 0;
+    background: transparent;
+    border: none;
+    color: var(--admin-on-chrome);
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 0.5rem;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(0.82); }
+  }
+
+  .fade-out {
+    opacity: 0 !important;
+    transform: translateY(-8px) !important;
+    transition: opacity 0.28s ease, transform 0.28s ease, max-height 0.32s ease, margin 0.32s ease, padding 0.32s ease;
+    max-height: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+  }
+</style>
+</head>
+<body>
+<div class="device-frame">
+  <div class="ambient-shape"></div>
+
+  <!-- ============ ADMIN CHROME ============ -->
+  <header class="admin-chrome">
+    <div class="chrome-topline">
+      <div class="admin-mark">
+        <span class="admin-badge">Admin</span>
+        <span class="admin-product">Putters League</span>
+      </div>
+      <div class="chrome-refresh">
+        <span class="dot"></span>
+        <span>Live queue</span>
+      </div>
+    </div>
+
+    <div class="chrome-breadcrumb">
+      Home<span class="sep">/</span>Sessions<span class="sep">/</span><span class="here">Disputes</span>
+    </div>
+
+    <div class="chrome-page">
+      <h1 class="page-title">Dispute Queue</h1>
+      <span class="state-pill"><span class="state-dot"></span>4 Pending</span>
+    </div>
+
+    <div class="chrome-session">
+      Week 3 · Apr 16 · <strong>Puttshack West Loop</strong>
+    </div>
+
+    <div class="summary-strip">
+      <div class="summary-cell">
+        <span class="summary-num alert">4</span>
+        <span class="summary-cap">Pending</span>
+      </div>
+      <div class="summary-cell">
+        <span class="summary-num warn">1</span>
+        <span class="summary-cap">Auto in &lt;5m</span>
+      </div>
+      <div class="summary-cell">
+        <span class="summary-num healthy">12</span>
+        <span class="summary-cap">Resolved</span>
+      </div>
+      <div class="summary-cell">
+        <span class="summary-num">2m</span>
+        <span class="summary-cap">Avg time</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ CONTENT ============ -->
+  <main class="content">
+
+    <!-- Hero -->
+    <section class="hero">
+      <span class="hero-eyebrow">Needs a decision</span>
+      <h2 class="hero-line">4 need <span class="accent">your call.</span></h2>
+      <p class="hero-sub">Review the scoreboard photo against each player's submission. Accept the original score or override with the correct total.</p>
+    </section>
+
+    <!-- ============ FOCUSED DISPUTE ============ -->
+    <div class="section-head">
+      <span class="section-title">Next up</span>
+      <span class="section-meta">#DSP-0412 · 2m ago</span>
+    </div>
+
+    <article class="yardage-card focus-card" id="focus-card">
+      <!-- Head -->
+      <div class="focus-head">
+        <div class="focus-meta-block">
+          <div class="focus-eyebrow">Dispute</div>
+          <h3 class="focus-title">Group 08 · Course 1</h3>
+          <div class="focus-subtitle">
+            Submitted by <strong>Maya Chen</strong> · disputed by <strong>Jordan Reeves</strong>
+          </div>
+        </div>
+        <span class="status-chip pending"><span class="chip-dot"></span>Pending</span>
+      </div>
+
+      <!-- Evidence (photo) -->
+      <div class="evidence">
+        <div class="evidence-label">
+          <span>Scoreboard Photo</span>
+          <span class="evidence-zoom" onclick="openZoom()">Tap to zoom ↗</span>
+        </div>
+        <div class="photo-frame" onclick="openZoom()">
+          <div class="scoreboard-photo">
+            <div class="sb-head">
+              <span>Electric · Course 1</span>
+              <span class="sb-head-logo">PUTTSHACK</span>
+            </div>
+            <div class="sb-grid">
+              <div class="h">PLAYER</div>
+              <div class="h">H4</div>
+              <div class="h">H5</div>
+              <div class="h">H6</div>
+              <div class="h">H7</div>
+              <div class="h">TOTAL</div>
+
+              <div class="name">M. Chen</div>
+              <div>3</div><div>2</div><div>4</div><div>3</div>
+              <div class="tot">27</div>
+
+              <div class="name">J. Reeves</div>
+              <div>2</div><div class="sb-row-disputed">4</div><div>3</div><div>2</div>
+              <div class="tot sb-row-disputed">31</div>
+
+              <div class="name">S. Patel</div>
+              <div>3</div><div>3</div><div>3</div><div>4</div>
+              <div class="tot">26</div>
+
+              <div class="name">D. Ahmadi</div>
+              <div>2</div><div>3</div><div>4</div><div>3</div>
+              <div class="tot">29</div>
+            </div>
+          </div>
+          <div class="glare"></div>
+          <div class="zoom-hint">⤢ Zoom</div>
+        </div>
+      </div>
+
+      <!-- Scores comparison -->
+      <div class="compare-block">
+        <div class="compare-label">
+          <span>Submitted Scores · Jordan Reeves</span>
+          <span class="delta-chip">Δ 3 strokes · 1 hole</span>
+        </div>
+        <div class="compare-table">
+          <div class="compare-head">
+            <div class="col-hole">H</div>
+            <div>
+              <div class="compare-party">
+                <span class="who original">Maya entered</span>
+              </div>
+            </div>
+            <div>
+              <div class="compare-party">
+                <span class="who challenger">Jordan claims</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="compare-row">
+            <div class="col-hole">4</div>
+            <div class="col-a">2</div>
+            <div class="col-b">2</div>
+          </div>
+          <div class="compare-row diff">
+            <div class="col-hole">5</div>
+            <div class="col-a">1</div>
+            <div class="col-b">4</div>
+          </div>
+          <div class="compare-row">
+            <div class="col-hole">6</div>
+            <div class="col-a">3</div>
+            <div class="col-b">3</div>
+          </div>
+          <div class="compare-row">
+            <div class="col-hole">7</div>
+            <div class="col-a">2</div>
+            <div class="col-b">2</div>
+          </div>
+          <div class="compare-row total diff">
+            <div class="col-hole">Total</div>
+            <div class="col-a">28</div>
+            <div class="col-b">31</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Decision -->
+      <div class="decision">
+        <button class="btn btn-accept" onclick="decide('accept')">Accept Original</button>
+        <button class="btn btn-override" onclick="decide('override')">Override →</button>
+      </div>
+
+      <button class="btn-more">Message group · View full session →</button>
+    </article>
+
+    <!-- ============ PENDING QUEUE ============ -->
+    <div class="section-head">
+      <span class="section-title">Also Pending</span>
+      <span class="section-meta">3 more</span>
+    </div>
+
+    <article class="yardage-card queue-card" onclick="loadNext(this)">
+      <div class="queue-thumb"></div>
+      <div class="queue-body">
+        <div class="queue-title">Group 03 · Course 2</div>
+        <div class="queue-sub">
+          <span>Diego Ruiz</span>
+          <span class="bullet"></span>
+          <span>H3</span>
+          <span class="bullet"></span>
+          <span class="hot">Δ 1 stroke</span>
+        </div>
+      </div>
+      <div class="queue-meta">
+        <span class="queue-delta">8m</span>
+        <span class="queue-ttl">auto in 22m</span>
+      </div>
+    </article>
+
+    <article class="yardage-card queue-card" onclick="loadNext(this)">
+      <div class="queue-thumb"></div>
+      <div class="queue-body">
+        <div class="queue-title">Group 11 · Course 1</div>
+        <div class="queue-sub">
+          <span>Asha Patel</span>
+          <span class="bullet"></span>
+          <span>H8, H9</span>
+          <span class="bullet"></span>
+          <span class="hot">Δ 2 strokes</span>
+        </div>
+      </div>
+      <div class="queue-meta">
+        <span class="queue-delta">11m</span>
+        <span class="queue-ttl">auto in 19m</span>
+      </div>
+    </article>
+
+    <article class="yardage-card queue-card" onclick="loadNext(this)">
+      <div class="queue-thumb"></div>
+      <div class="queue-body">
+        <div class="queue-title">Group 15 · Course 2</div>
+        <div class="queue-sub">
+          <span>Theo Nguyen</span>
+          <span class="bullet"></span>
+          <span>H6</span>
+          <span class="bullet"></span>
+          <span class="hot">Δ 1 stroke</span>
+        </div>
+      </div>
+      <div class="queue-meta">
+        <span class="queue-delta" style="color: var(--status-marginal)">27m</span>
+        <span class="queue-ttl">auto in 3m</span>
+      </div>
+    </article>
+
+    <!-- ============ RESOLVED ============ -->
+    <div class="section-head">
+      <span class="section-title">Resolved Today</span>
+      <span class="section-meta">12 total</span>
+    </div>
+
+    <article class="yardage-card healthy resolved-card">
+      <div class="resolved-ring">✓</div>
+      <div>
+        <div class="resolved-title">Group 07 · Course 1 · Accepted</div>
+        <div class="resolved-sub">Dispute withdrawn · 3 confirmed</div>
+      </div>
+      <div class="resolved-time">14m</div>
+    </article>
+
+    <article class="yardage-card muted resolved-card">
+      <div class="resolved-ring override">⇄</div>
+      <div>
+        <div class="resolved-title">Group 04 · Course 2 · Admin Override</div>
+        <div class="resolved-sub">H6 corrected · 2 → 3 strokes</div>
+      </div>
+      <div class="resolved-time">38m</div>
+    </article>
+
+    <article class="yardage-card healthy resolved-card">
+      <div class="resolved-ring">✓</div>
+      <div>
+        <div class="resolved-title">Group 09 · Course 1 · Accepted</div>
+        <div class="resolved-sub">Original score confirmed by all</div>
+      </div>
+      <div class="resolved-time">52m</div>
+    </article>
+
+    <button class="btn-more">View all resolved disputes →</button>
+
+  </main>
+
+  <!-- Footer -->
+  <div class="glass-footer">
+    <div class="footer-inner">
+      <div class="footer-meta">
+        <strong>1 auto-accept</strong> in <span class="tick">3m</span>
+      </div>
+      <button class="footer-cta">Bulk review →</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"><span class="toast-tick">✓</span><span id="toast-text">Accepted original score</span></div>
+
+  <!-- Zoom modal -->
+  <div class="zoom-modal" id="zoom-modal" onclick="closeZoom()">
+    <div class="zoom-frame" onclick="event.stopPropagation()">
+      <button class="zoom-close" onclick="closeZoom()">Close ✕</button>
+      <div class="scoreboard-photo" style="position:absolute;inset:0;padding:1.5rem;">
+        <div class="sb-head" style="font-size:0.75rem;">
+          <span>Electric · Course 1</span>
+          <span class="sb-head-logo" style="font-size:0.9375rem;">PUTTSHACK</span>
+        </div>
+        <div class="sb-grid" style="font-size:1rem;gap:0.5rem 0.75rem;margin-top:1rem;">
+          <div class="h" style="font-size:0.75rem;">PLAYER</div>
+          <div class="h" style="font-size:0.75rem;">H4</div>
+          <div class="h" style="font-size:0.75rem;">H5</div>
+          <div class="h" style="font-size:0.75rem;">H6</div>
+          <div class="h" style="font-size:0.75rem;">H7</div>
+          <div class="h" style="font-size:0.75rem;">TOTAL</div>
+
+          <div class="name" style="font-size:1rem;">M. Chen</div>
+          <div>3</div><div>2</div><div>4</div><div>3</div>
+          <div class="tot">27</div>
+
+          <div class="name" style="font-size:1rem;">J. Reeves</div>
+          <div>2</div><div class="sb-row-disputed">4</div><div>3</div><div>2</div>
+          <div class="tot sb-row-disputed">31</div>
+
+          <div class="name" style="font-size:1rem;">S. Patel</div>
+          <div>3</div><div>3</div><div>3</div><div>4</div>
+          <div class="tot">26</div>
+
+          <div class="name" style="font-size:1rem;">D. Ahmadi</div>
+          <div>2</div><div>3</div><div>4</div><div>3</div>
+          <div class="tot">29</div>
+        </div>
+      </div>
+      <div class="glare"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toast-text');
+  const zoomModal = document.getElementById('zoom-modal');
+
+  function showToast(msg, isOverride) {
+    toastText.textContent = msg;
+    toast.classList.toggle('override', !!isOverride);
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function decide(kind) {
+    const focus = document.getElementById('focus-card');
+    if (!focus) return;
+    if (kind === 'accept') {
+      showToast('Accepted original · 3 players notified', false);
+    } else {
+      showToast('Override queued · awaiting correction', true);
+    }
+    focus.classList.add('fade-out');
+  }
+
+  function loadNext(card) {
+    const title = card.querySelector('.queue-title').textContent;
+    showToast('Loading ' + title + '…');
+  }
+
+  function openZoom() { zoomModal.classList.add('show'); }
+  function closeZoom() { zoomModal.classList.remove('show'); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeZoom();
+  });
+</script>
+</body>
+</html>

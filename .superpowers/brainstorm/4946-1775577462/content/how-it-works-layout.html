@@ -1,0 +1,71 @@
+<h2>Artifact 2: "How It Works" Page</h2>
+<p class="subtitle">Layout direction for the tech stack + system overview Amanda, Bryan & Veronica will see</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Platform Cards + Flow Arrows</h3>
+      <p>Each platform (Fever, GHL, Google Sheets, Vercel) gets a card showing what it does in plain language. Arrows between cards show how data flows. Below the diagram: a simple cost table and a "What We Need to Build vs. What Already Exists" summary.</p>
+      <div style="margin-top: 12px; padding: 16px; background: #1a1a2e; border-radius: 8px; font-family: monospace; font-size: 13px; color: #8888aa; text-align: center; line-height: 2;">
+        <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+          <div style="border: 2px solid #ff6b6b; border-radius: 8px; padding: 10px 16px; min-width: 120px;">
+            <div style="color: #ff6b6b; font-weight: bold;">Fever</div>
+            <div style="font-size: 11px;">Tickets &amp; Payments</div>
+          </div>
+          <div style="color: #555; align-self: center;">&rarr;</div>
+          <div style="border: 2px solid #4ecdc4; border-radius: 8px; padding: 10px 16px; min-width: 120px;">
+            <div style="color: #4ecdc4; font-weight: bold;">Google Sheets</div>
+            <div style="font-size: 11px;">Data &amp; Logic</div>
+          </div>
+          <div style="color: #555; align-self: center;">&rarr;</div>
+          <div style="border: 2px solid #ffe66d; border-radius: 8px; padding: 10px 16px; min-width: 120px;">
+            <div style="color: #ffe66d; font-weight: bold;">GHL</div>
+            <div style="font-size: 11px;">Emails &amp; SMS</div>
+          </div>
+        </div>
+        <div style="margin-top: 8px; color: #555;">&darr;</div>
+        <div style="border: 2px solid #c792ea; border-radius: 8px; padding: 10px 16px; display: inline-block;">
+          <div style="color: #c792ea; font-weight: bold;">Vercel</div>
+          <div style="font-size: 11px;">Leaderboard &amp; Score Entry</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Layered Stack Diagram</h3>
+      <p>A horizontal layered view: top layer is what players see (website, leaderboard, SMS), middle layer is the brain (Google Sheets + logic), bottom layer is the services (Fever, GHL). Emphasizes that the player never sees the complexity -- they just get emails, texts, and a leaderboard. Below: cost table and build vs. configure breakdown.</p>
+      <div style="margin-top: 12px; padding: 16px; background: #1a1a2e; border-radius: 8px; font-family: monospace; font-size: 13px; color: #8888aa;">
+        <div style="border: 1px solid #c792ea; border-radius: 6px; padding: 8px; text-align: center; margin-bottom: 6px;">
+          <span style="color: #c792ea;">PLAYERS SEE:</span> Leaderboard &bull; Score Entry &bull; Check-in &bull; Emails &bull; SMS
+        </div>
+        <div style="text-align: center; color: #444; font-size: 10px;">&#9660; &#9660; &#9660;</div>
+        <div style="border: 1px solid #4ecdc4; border-radius: 6px; padding: 8px; text-align: center; margin-bottom: 6px;">
+          <span style="color: #4ecdc4;">THE BRAIN:</span> Google Sheets + Apps Script (pairings, standings, sync)
+        </div>
+        <div style="text-align: center; color: #444; font-size: 10px;">&#9660; &#9660; &#9660;</div>
+        <div style="border: 1px solid #ffe66d; border-radius: 6px; padding: 8px; text-align: center;">
+          <span style="color: #ffe66d;">SERVICES:</span> Fever (payments) &bull; GHL (CRM &amp; comms) &bull; Vercel (web pages)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Journey-Mapped: "Follow the Data"</h3>
+      <p>Instead of showing platforms, follow a single player's data as it moves through the system. "You buy a ticket &rarr; your info goes to Sheets &rarr; you get a welcome email from GHL &rarr; your group shows up on the leaderboard via Vercel." Each hop is a step, each step names the platform. Ties directly to the Player Experience page but adds the "how" layer.</p>
+      <div style="margin-top: 12px; padding: 16px; background: #1a1a2e; border-radius: 8px; font-family: monospace; font-size: 13px; color: #8888aa; line-height: 2;">
+        <div><span style="color: #ff6b6b;">1.</span> You buy on <span style="color: #ff6b6b;">Fever</span> &rarr; payment processed</div>
+        <div><span style="color: #4ecdc4;">2.</span> Your info imported to <span style="color: #4ecdc4;">Google Sheets</span></div>
+        <div><span style="color: #ffe66d;">3.</span> <span style="color: #ffe66d;">GHL</span> sends you a welcome email</div>
+        <div><span style="color: #4ecdc4;">4.</span> <span style="color: #4ecdc4;">Sheets</span> pairs you into a group</div>
+        <div><span style="color: #c792ea;">5.</span> You see standings on <span style="color: #c792ea;">Vercel</span> leaderboard</div>
+      </div>
+    </div>
+  </div>
+</div>

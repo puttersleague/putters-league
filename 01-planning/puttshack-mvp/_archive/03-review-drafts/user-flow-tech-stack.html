@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Putters League — MVP Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #1a3a2a;
+    --green-mid: #2d5e3f;
+    --green-light: #4a8c5e;
+    --green-bright: #6bbd7a;
+    --green-pale: #c8e6c9;
+    --cream: #f5f0e8;
+    --cream-dark: #e8dfd2;
+    --sand: #d4c9b0;
+    --ink: #1a1a18;
+    --ink-light: #4a4a42;
+    --white: #fefdfb;
+    --coral: #e07a5f;
+    --gold: #c9a227;
+    --blue: #457b9d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--green-deep);
+    color: var(--cream);
+    padding: 40px 48px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, var(--green-bright) 0, var(--green-bright) 8px, transparent 8px, transparent 16px);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+  .logo span { color: var(--green-bright); }
+  .badge {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    background: rgba(107,189,122,0.15);
+    border: 1px solid rgba(107,189,122,0.3);
+    padding: 4px 12px;
+    border-radius: 2px;
+    color: var(--green-bright);
+  }
+  .subtitle {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 15px;
+    color: var(--green-pale);
+    opacity: 0.7;
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--green-mid);
+    margin-bottom: 16px;
+    padding-top: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--sand);
+  }
+
+  /* TECH STACK */
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--sand);
+    border: 1px solid var(--sand);
+    margin-bottom: 8px;
+  }
+  .stack-card {
+    background: var(--white);
+    padding: 24px;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .stack-card:hover { background: #faf8f4; }
+  .stack-card-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--ink-light);
+    margin-bottom: 8px;
+  }
+  .stack-card-tech {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    color: var(--green-deep);
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+  .stack-card-role {
+    color: var(--ink-light);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .stack-card-cost {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    font-size: 11px;
+    color: var(--green-light);
+    font-weight: 500;
+  }
+  .stack-card-cost.paid { color: var(--coral); }
+
+  .stack-note {
+    font-size: 11px;
+    color: var(--ink-light);
+    text-align: right;
+    padding: 8px 0 0;
+  }
+
+  /* USER FLOW */
+  .flow-container {
+    margin-top: 16px;
+    position: relative;
+  }
+
+  .phase {
+    margin-bottom: 2px;
+    position: relative;
+  }
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 24px;
+    background: var(--green-deep);
+    color: var(--cream);
+    cursor: default;
+  }
+  .phase-number {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: var(--green-bright);
+    width: 32px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .phase-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 16px;
+    flex: 1;
+  }
+  .phase-timing {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    opacity: 0.5;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background: var(--cream-dark);
+    border-left: 1px solid var(--sand);
+    border-right: 1px solid var(--sand);
+  }
+  .step {
+    background: var(--white);
+    display: grid;
+    grid-template-columns: 48px 1fr auto auto;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 24px;
+    transition: background 0.15s;
+  }
+  .step:hover { background: #faf8f4; }
+  .step-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .step-icon.player { background: rgba(107,189,122,0.15); }
+  .step-icon.system { background: rgba(69,123,157,0.12); }
+  .step-icon.admin { background: rgba(224,122,95,0.12); }
+  .step-icon.venue { background: rgba(201,162,39,0.12); }
+
+  .step-text {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .step-text strong {
+    font-weight: 500;
+    color: var(--green-deep);
+  }
+  .step-actor {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 3px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .step-actor.player { color: var(--green-mid); background: rgba(107,189,122,0.1); }
+  .step-actor.system { color: var(--blue); background: rgba(69,123,157,0.08); }
+  .step-actor.admin { color: var(--coral); background: rgba(224,122,95,0.08); }
+  .step-actor.venue { color: var(--gold); background: rgba(201,162,39,0.08); }
+
+  .step-tech {
+    font-size: 11px;
+    color: var(--ink-light);
+    text-align: right;
+    min-width: 100px;
+  }
+
+  /* CONNECTOR */
+  .connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 0;
+    color: var(--sand);
+    font-size: 16px;
+    letter-spacing: 4px;
+  }
+
+  /* DATA FLOW */
+  .data-flow {
+    margin-top: 16px;
+    border: 1px solid var(--sand);
+    background: var(--white);
+    padding: 32px;
+    position: relative;
+  }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: nowrap;
+    margin-bottom: 20px;
+  }
+  .flow-row:last-child { margin-bottom: 0; }
+
+  .flow-node {
+    padding: 10px 18px;
+    text-align: center;
+    border: 1.5px solid var(--sand);
+    background: var(--white);
+    min-width: 120px;
+    position: relative;
+  }
+  .flow-node.primary {
+    border-color: var(--green-mid);
+    background: rgba(107,189,122,0.06);
+  }
+  .flow-node.external {
+    border-color: var(--sand);
+    border-style: dashed;
+  }
+  .flow-node-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--green-deep);
+  }
+  .flow-node-detail {
+    font-size: 10px;
+    color: var(--ink-light);
+    margin-top: 2px;
+  }
+  .flow-arrow {
+    padding: 0 10px;
+    color: var(--green-light);
+    font-size: 13px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .flow-arrow-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink-light);
+    display: block;
+    text-align: center;
+    margin-bottom: 2px;
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 24px;
+    padding: 16px 0 48px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--ink-light);
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .legend-dot.player { background: var(--green-light); }
+  .legend-dot.system { background: var(--blue); }
+  .legend-dot.admin { background: var(--coral); }
+  .legend-dot.venue { background: var(--gold); }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--sand);
+    padding: 24px 0;
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-light);
+  }
+
+  @media (max-width: 768px) {
+    .container { padding: 0 20px; }
+    .header { padding: 28px 20px 24px; }
+    .stack-grid { grid-template-columns: 1fr; }
+    .step { grid-template-columns: 40px 1fr; gap: 10px; padding: 12px 16px; }
+    .step-actor, .step-tech { display: none; }
+    .flow-row { flex-wrap: wrap; justify-content: center; }
+    .legend { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="logo">Putters<span>League</span></div>
+      <div class="subtitle">MVP Architecture & Player Flow</div>
+    </div>
+    <div class="badge">Pre-Development</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TECH STACK -->
+  <div class="section-label">Recommended Tech Stack</div>
+  <div class="stack-grid">
+    <div class="stack-card">
+      <div class="stack-card-cost">$0</div>
+      <div class="stack-card-label">Frontend</div>
+      <div class="stack-card-tech">Next.js + Vercel</div>
+      <div class="stack-card-role">Player pages, admin dashboard, leaderboard, score entry, check-in</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-card-cost">$0</div>
+      <div class="stack-card-label">Backend & Database</div>
+      <div class="stack-card-tech">Supabase</div>
+      <div class="stack-card-role">PostgreSQL, auth, real-time subscriptions, file storage (photos)</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-card-cost paid">$1,500/mo</div>
+      <div class="stack-card-label">CRM & Comms</div>
+      <div class="stack-card-tech">WeLevel / GHL</div>
+      <div class="stack-card-role">Contacts, email/SMS workflows, website, community groups</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-card-cost paid">20-30%</div>
+      <div class="stack-card-label">Discovery & Payments</div>
+      <div class="stack-card-tech">Fever</div>
+      <div class="stack-card-role">Marketplace listing, season pass sales, payment processing</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-card-cost">~3%</div>
+      <div class="stack-card-label">Payments (Fallback + Tournaments)</div>
+      <div class="stack-card-tech">Stripe</div>
+      <div class="stack-card-role">Tournament registration, Fever fallback via WeLevel</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-card-cost">$0</div>
+      <div class="stack-card-label">API Layer</div>
+      <div class="stack-card-tech">Next.js API Routes</div>
+      <div class="stack-card-role">Business logic: pairing, scoring, standings, GHL sync</div>
+    </div>
+  </div>
+  <div class="stack-note">Incremental infrastructure cost: $0 &mdash; only existing WeLevel subscription</div>
+
+  <!-- USER FLOW -->
+  <div class="section-label">Player Journey — Weekly Cycle</div>
+  <div class="flow-container">
+
+    <!-- PHASE 1: DISCOVERY -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-number">1</div>
+        <div class="phase-title">Discovery & Purchase</div>
+        <div class="phase-timing">One-time</div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-icon player">🔍</div>
+          <div class="step-text"><strong>Player discovers league</strong> on Fever marketplace or PL website</div>
+          <div class="step-actor player">Player</div>
+          <div class="step-tech">Fever / GHL</div>
+        </div>
+        <div class="step">
+          <div class="step-icon player">💳</div>
+          <div class="step-text"><strong>Purchases season pass</strong> — $75 for 4-week league</div>
+          <div class="step-actor player">Player</div>
+          <div class="step-tech">Fever checkout</div>
+        </div>
+        <div class="step">
+          <div class="step-icon system">📧</div>
+          <div class="step-text"><strong>Purchase confirmation</strong> sent automatically by Fever</div>
+          <div class="step-actor system">System</div>
+          <div class="step-tech">Fever</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector">▾</div>
+
+    <!-- PHASE 2: REGISTRATION -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-number">2</div>
+        <div class="phase-title">Registration & Onboarding</div>
+        <div class="phase-timing">Post-purchase</div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-icon admin">📋</div>
+          <div class="step-text"><strong>Admin imports Fever CSV</strong> via drag-and-drop on admin dashboard</div>
+          <div class="step-actor admin">Admin</div>
+          <div class="step-tech">Vercel → Supabase</div>
+        </div>
+        <div class="step">
+          <div class="step-icon system">⚡</div>
+          <div class="step-text"><strong>GHL contact created</strong> automatically — triggers welcome workflow</div>
+          <div class="step-actor system">System</div>
+          <div class="step-tech">API → GHL</div>
+        </div>
+        <div class="step">
+          <div class="step-icon player">📝</div>
+          <div class="step-text"><strong>Player completes profile</strong> — display name, skill level, partner preference</div>
+          <div class="step-actor player">Player</div>
+          <div class="step-tech">GHL form</div>
+        </div>
+        <div class="step">
+          <div class="step-icon system">👋</div>
+          <div class="step-text"><strong>Welcome sequence</strong> — community invite + "Your First Session" guide</div>
+          <div class="step-actor system">System</div>
+          <div class="step-tech">GHL workflows</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector">▾</div>
+
+    <!-- PHASE 3: WEEKLY PLAY -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-number">3</div>
+        <div class="phase-title">Weekly Play Cycle</div>
+        <div class="phase-timing">Repeats × 4 weeks</div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-icon admin">🎲</div>
+          <div class="step-text"><strong>Admin generates pairings</strong> — honors partner requests, balances groups</div>
+          <div class="step-actor admin">Admin</div>
+          <div class="step-tech">Vercel admin</div>
+        </div>
+        <div class="step">
+          <div class="step-icon system">📧</div>
+          <div class="step-text"><strong>Group assignment email</strong> — 48h before: group, course, partner names</div>
+          <div class="step-actor system">System</div>
+          <div class="step-tech">GHL workflow</div>
+        </div>
+        <div class="step">
+          <div class="step-icon system">📱</div>
+          <div class="step-text"><strong>SMS reminder + check-in link</strong> — 4h before league night</div>
+          <div class="step-actor system">System</div>
+          <div class="step-tech">GHL workflow</div>
+        </div>
+        <div class="step">
+          <div class="step-icon player">✅</div>
+          <div class="step-text"><strong>Player taps "I'm Here"</strong> — gets group + course confirmation</div>
+          <div class="step-actor player">Player</div>
+          <div class="step-tech">Vercel → Supabase</div>
+        </div>
+        <div class="step">
+          <div class="step-icon venue">⛳</div>
+          <div class="step-text"><strong>Play at Puttshack</strong> — Trackaball scores on venue screens</div>
+          <div class="step-actor venue">Venue</div>
+          <div class="step-tech">Puttshack</div>
+        </div>
+        <div class="step">
+          <div class="step-icon player">📸</div>
+          <div class="step-text"><strong>Photograph scoreboard</strong> — one player captures final scores</div>
+          <div class="step-actor player">Player</div>
+          <div class="step-tech">Phone camera</div>
+        </div>
+        <div class="step">
+          <div class="step-icon player">🏆</div>
+          <div class="step-text"><strong>Submit scores + photo</strong> via mobile web page</div>
+          <div class="step-actor player">Player</div>
+          <div class="step-tech">Vercel → Supabase</div>
+        </div>
+        <div class="step">
+          <div class="step-icon system">📱</div>
+          <div class="step-text"><strong>Group members confirm or flag</strong> — SMS with confirm/flag links</div>
+          <div class="step-actor system">System</div>
+          <div class="step-tech">GHL + Vercel</div>
+        </div>
+        <div class="step">
+          <div class="step-icon system">⏱️</div>
+          <div class="step-text"><strong>Auto-accept after 30 min</strong> if no flags — standings recalculate</div>
+          <div class="step-actor system">System</div>
+          <div class="step-tech">Supabase + Cron</div>
+        </div>
+        <div class="step">
+          <div class="step-icon player">📊</div>
+          <div class="step-text"><strong>View live leaderboard</strong> — rank, points, movement arrows</div>
+          <div class="step-actor player">Player</div>
+          <div class="step-tech">Vercel (public)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector">▾</div>
+
+    <!-- PHASE 4: SEASON END -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-number">4</div>
+        <div class="phase-title">Season End & Renewal</div>
+        <div class="phase-timing">Post-season</div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-icon system">🏅</div>
+          <div class="step-text"><strong>Final standings email</strong> — winner announcement, personal stats</div>
+          <div class="step-actor system">System</div>
+          <div class="step-tech">GHL workflow</div>
+        </div>
+        <div class="step">
+          <div class="step-icon system">🔄</div>
+          <div class="step-text"><strong>Renewal offer</strong> — early bird pricing for returning players</div>
+          <div class="step-actor system">System</div>
+          <div class="step-tech">GHL → Fever</div>
+        </div>
+        <div class="step">
+          <div class="step-icon system">📱</div>
+          <div class="step-text"><strong>Re-engagement</strong> — email + SMS if no renewal after 7 days</div>
+          <div class="step-actor system">System</div>
+          <div class="step-tech">GHL workflow</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA FLOW -->
+  <div class="section-label">Data Flow — System of Record</div>
+  <div class="data-flow">
+    <div class="flow-row">
+      <div class="flow-node external">
+        <div class="flow-node-name">Fever</div>
+        <div class="flow-node-detail">Purchase data</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="flow-arrow-label">CSV import</div>
+        →
+      </div>
+      <div class="flow-node primary">
+        <div class="flow-node-name">Supabase</div>
+        <div class="flow-node-detail">System of record</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="flow-arrow-label">API sync</div>
+        →
+      </div>
+      <div class="flow-node external">
+        <div class="flow-node-name">GHL</div>
+        <div class="flow-node-detail">CRM + comms</div>
+      </div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-node external">
+        <div class="flow-node-name">Player</div>
+        <div class="flow-node-detail">Scores + photos</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="flow-arrow-label">Mobile web</div>
+        →
+      </div>
+      <div class="flow-node primary">
+        <div class="flow-node-name">Vercel</div>
+        <div class="flow-node-detail">API + frontend</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="flow-arrow-label">Client SDK</div>
+        ↔
+      </div>
+      <div class="flow-node primary">
+        <div class="flow-node-name">Supabase</div>
+        <div class="flow-node-detail">DB + storage + realtime</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot player"></div> Player action</div>
+    <div class="legend-item"><div class="legend-dot system"></div> Automated system</div>
+    <div class="legend-item"><div class="legend-dot admin"></div> Admin (founders)</div>
+    <div class="legend-item"><div class="legend-dot venue"></div> Venue (Puttshack)</div>
+  </div>
+
+  <div class="footer">
+    <span>Putters League — MVP Architecture Assessment</span>
+    <span>April 2026 · Pre-development</span>
+  </div>
+
+</div>
+
+</body>
+</html>

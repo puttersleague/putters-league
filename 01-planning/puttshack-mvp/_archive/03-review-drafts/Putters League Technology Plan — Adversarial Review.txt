@@ -1,0 +1,126 @@
+Putters League Technology Plan — Adversarial Review
+                                                                                                                       
+  Assumption Challenges                                         
+                                                                                                                       
+  "Players in a social mini golf league will self-organize effectively with strong digital communications."
+
+  This is the load-bearing assumption of the entire plan, and it's the most likely to be wrong. Scoreholio works       
+  because cornhole players bring their own boards to a park and are already self-organized before the app exists. Mini
+  golf at Puttshack is a commercial venue with other customers, staff, assigned lanes, and a proprietary scoring       
+  system. The player doesn't control the environment. When a group member doesn't show up, the remaining players can't
+  just grab someone — they're on a specific course with a specific setup. Self-organization requires environmental
+  control. PL has none.
+
+  "Photo evidence resolves 95%+ of score disputes without on-site arbitration."
+
+  The Puttshack scoreboard shows cumulative points with Trackaball bonuses (Supertubes). A single photo of the final   
+  screen doesn't show how a player scored — just totals. If someone claims the Supertubes bonus was misattributed, the
+  photo is useless. And you're asking one player per group to take this photo. What's the incentive? What if they      
+  forget? What if the photo is blurry? What if the screen cycles before they capture it? This is a process that works
+  80% of the time and creates a nightmare the other 20%.
+
+  "Apps Script Web App is reliable enough to serve as a real-time API backend for Vercel."
+
+  Apps Script Web Apps have cold start latency of 2-8 seconds. They have a 6-minute execution timeout. They have a     
+  90-second request timeout for UrlFetch. They have daily quotas (20,000 calls for consumer accounts, 100,000 for
+  Workspace). More critically: Apps Script Web Apps do not support CORS properly out of the box — you'll need to return
+   JSONP or use redirect hacks. Every time a player opens the leaderboard or score entry page, they'll hit a cold
+  start. On a league night with 48 players all submitting scores within a 30-minute window, you'll hit concurrency
+  limits. Apps Script does NOT handle concurrent writes to the same spreadsheet safely — you will get data corruption
+  or lost writes.
+
+  "Google Sheets has years of headroom before migration is needed."
+
+  Cell count isn't the constraint. The constraint is concurrent access, formula recalculation time, and Apps Script    
+  execution time on large sheets. With 9 interconnected sheets and an algorithm that recalculates standings after every
+   score submission, you're going to see recalculation times that grow non-linearly. At 3 locations running            
+  simultaneously, the "canonical database" becomes a bottleneck on league night.
+
+  "The Scoreholio model transfers to mini golf at a commercial venue."
+
+  Scoreholio players: own their equipment, control their space, play a game with simple and unambiguous scoring (bags  
+  in/on the board), and are already part of an organized competitive community. PL players: are in a commercial
+  entertainment venue they don't control, playing a game with a proprietary scoring system they can't export from,     
+  surrounded by birthday parties and casual walk-ins, with scoring that requires interpreting a digital screen with
+  bonuses. These are fundamentally different contexts. The only thing they share is "no on-site admin."
+
+  "Open access means PL can use available courses without competing for tee time walk-ins."
+
+  This is a verbal agreement. On a random Tuesday that happens to be spring break, Puttshack fills up with walk-ins.   
+  What happens to your 48 league players who showed up expecting reserved capacity? Verbal agreements don't hold when a
+   venue GM is staring at a full house of paying walk-ins and a group of league players waving their phones. You need a
+   written capacity guarantee or an escalation path, and you have neither.
+
+  Hidden Complexity                                                                                                    
+   
+  The Fever CSV manual import is not "manual" — it's a brittle human process. Someone has to log into FeverZone after  
+  registration closes, download the CSV, open Google Sheets, run the import, verify it processed correctly, check for
+  duplicates, and confirm GHL sync worked. That's 15-20 minutes of skilled technical work. The founders can't do it.   
+  You haven't hired anyone yet. If the CSV format changes (Fever updates their export), the import breaks silently.
+
+  The 30-minute auto-accept window creates a real-time system requirement from what you've described as a batch system.
+   You need a timer that fires 30 minutes after score submission and auto-accepts if no flags. Apps Script has no
+  native cron at that granularity — you'd use time-driven triggers, which have a minimum granularity of 1 minute and   
+  are unreliable for precise timing. You're building an event-driven system on top of a spreadsheet.
+
+  The GHL↔Sheets sync is bidirectional in practice, even though you've drawn it as one-directional. When a player      
+  updates their profile in GHL (display name, skill level, partner preference), that data needs to flow back to Sheets.
+   When Sheets updates standings, that needs to flow to GHL for comms. You have a distributed data problem with no     
+  event bus and no conflict resolution strategy.                
+
+  SMS confirmation flow requires a real-time notification pipeline. "Other group members receive SMS notification →    
+  confirm or flag scores within 30 minutes." This means: score submitted → Apps Script detects it → triggers GHL
+  workflow via API → GHL sends SMS to 3-5 players → players respond → response routes back to... where? GHL can receive
+   SMS responses, but routing that response back to Sheets to update a score status is another integration point that
+  isn't shown in the architecture.
+
+  Operational Risks
+
+  The admin gap is not a risk — it's a current blocker being treated as a future problem. The plan lists it as an open 
+  question. It's not open. Without someone who can operate the Sheets backend, run CSV imports, handle disputes, adjust
+   pairings for no-shows, and troubleshoot the GHL→SMS pipeline on league night, there is no league. The founders have 
+  acknowledged they can't do it. A "$50-75/week part-time remote ops person" who can operate a custom Apps Script +
+  Sheets + GHL + Vercel stack does not exist at that price point.
+
+  Walk-up players on league night. Not addressed. Someone shows up at Puttshack, sees a league happening, wants to     
+  join. Your system has no path for this. Worse: Puttshack staff may direct walk-ins to "that group over there" because
+   they don't understand the pairing structure.                                                                        
+                                                                
+  ---                                                                                                                  
+  Top 5 Risks — Ordered by Likelihood of Killing the Pilot
+                                                                                                                       
+  1. No one can operate the system on Day 1.                    
+  The founders can't run the admin tools. You haven't hired anyone. The system requires a technically skilled operator 
+  for CSV imports, pairing review, dispute resolution, and troubleshooting. This isn't a Phase 2 problem — if this     
+  isn't solved before Season 1 launches, the league doesn't function. Likelihood: near-certain unless addressed before 
+  launch.                                                                                                              
+                                                                
+  2. Apps Script as an API backend fails under real league-night load.                                                 
+  Cold starts, concurrency limits, no safe concurrent writes to Sheets, unreliable timing for the 30-minute
+  auto-accept, and CORS issues with Vercel. The first league night with 48 players submitting scores simultaneously    
+  will expose this. Score submissions will fail, leaderboard will show stale data, and player trust evaporates
+  immediately. Likelihood: high. This is a known limitation of the platform, not a theoretical concern.                
+                                                                
+  3. Self-organization breaks down without environmental control.                                                      
+  A no-show collapses a group. A group can't find their assigned course. Puttshack staff don't know about league
+  pairings. Two groups show up at the same time for the same course. The "League Captain" volunteer has no authority   
+  and no tools. The first night that isn't perfectly smooth will feel chaotic to players who paid for a structured
+  experience. Likelihood: high for the first 2-3 sessions until operational patterns stabilize — if they stabilize.    
+                                                                
+  4. Puttshack capacity conflict with no written agreement.                                                            
+  A verbal "use our slow nights" agreement has no enforcement mechanism. The first time a venue is busier than expected
+   on a league night, PL has no recourse. Players who paid for a season and can't play will demand refunds from...     
+  Fever? PL? The refund ownership question is literally listed as open. Likelihood: moderate per-night, but cumulative 
+  across a season it approaches certainty at least once.                                                               
+                                                                
+  5. Fever deal doesn't close or doesn't support the league model.
+  The contract isn't signed. The season pass product may not map to a multi-week league. Player data export rights are
+  unclear. The fallback (GHL + Stripe) is viable but eliminates the entire discovery/marketplace benefit that Fever    
+  provides. Without Fever's audience, PL is marketing a cold-start league to nobody. Likelihood: moderate, but the 
+  consequences are existential for the launch timeline.                                                                
+                                                                
+  ---
+  Bottom line: The biggest risk isn't any single technical choice — it's that this plan requires a skilled operator who
+   doesn't exist yet, running a real-time system built on a batch-processing platform, in a venue you don't control,   
+  with a partner agreement that isn't signed. Any one of those could be managed. All four simultaneously is what kills
+  the pilot.     

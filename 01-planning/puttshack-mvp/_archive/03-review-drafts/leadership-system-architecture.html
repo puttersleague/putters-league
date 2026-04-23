@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Putters League Puttshack MVP — System Architecture</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #fafafa;
+            --surface: #ffffff;
+            --border: #e2e2e2;
+            --text: #1a1a1a;
+            --text-light: #666;
+            --text-muted: #999;
+            --accent: #2563eb;
+            --accent-light: #eff6ff;
+            --green: #16a34a;
+            --green-light: #f0fdf4;
+            --amber: #d97706;
+            --amber-light: #fffbeb;
+            --red: #dc2626;
+            --red-light: #fef2f2;
+            --purple: #7c3aed;
+            --purple-light: #f5f3ff;
+            --cyan: #0891b2;
+            --cyan-light: #ecfeff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        header { margin-bottom: 40px; }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* Reviewer bar */
+        .reviewer-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        .reviewer-bar label { font-weight: 600; color: var(--text-light); white-space: nowrap; }
+
+        .reviewer-bar input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            max-width: 200px;
+        }
+
+        .reviewer-bar input:focus { outline: none; border-color: var(--accent); }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 32px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab {
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-light);
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.15s, border-color 0.15s;
+        }
+
+        .tab:hover { color: var(--text); }
+        .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Section intro */
+        .section-intro {
+            font-size: 15px;
+            color: var(--text-light);
+            margin-bottom: 28px;
+            max-width: 720px;
+            line-height: 1.7;
+        }
+
+        /* System cards */
+        .system-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--border);
+            cursor: pointer;
+            transition: box-shadow 0.15s;
+        }
+
+        .system-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+        .system-card.pl { border-left-color: var(--accent); }
+        .system-card.fever { border-left-color: var(--amber); }
+        .system-card.welevel { border-left-color: var(--purple); }
+        .system-card.puttshack { border-left-color: var(--cyan); }
+        .system-card.stripe { border-left-color: var(--green); }
+
+        .system-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .system-card-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .system-card-role {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .system-badge {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .system-badge.owner { background: var(--accent-light); color: var(--accent); }
+        .system-badge.partner { background: var(--amber-light); color: var(--amber); }
+        .system-badge.downstream { background: var(--purple-light); color: var(--purple); }
+        .system-badge.venue { background: var(--cyan-light); color: var(--cyan); }
+
+        .system-detail {
+            display: block;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.7;
+        }
+
+        .system-card.collapsed .system-detail { display: none; }
+
+        .system-card:not(.collapsed) {
+            border-color: #ccc;
+            border-left-width: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .expand-icon {
+            font-size: 18px;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+            flex-shrink: 0;
+            line-height: 1;
+            transform: rotate(180deg);
+        }
+
+        .system-card.collapsed .expand-icon { transform: rotate(0deg); }
+
+        /* Detail table */
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .detail-table td {
+            padding: 6px 0;
+            vertical-align: top;
+        }
+
+        .detail-table td:first-child {
+            font-weight: 600;
+            color: var(--text);
+            width: 140px;
+            padding-right: 12px;
+        }
+
+        .detail-table tr + tr td {
+            border-top: 1px solid #f0f0f0;
+        }
+
+        /* Diagram */
+        .diagram-wrapper {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 28px 20px 20px;
+            margin-bottom: 32px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            position: relative;
+        }
+
+        .diagram-wrapper h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+        }
+
+        .diagram-flow {
+            display: flex;
+            align-items: flex-start;
+            gap: 0;
+            min-width: 780px;
+        }
+
+        .d-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+            width: 130px;
+        }
+
+        .d-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .d-icon.pl { background: var(--accent-light); color: var(--accent); }
+        .d-icon.fever { background: var(--amber-light); color: var(--amber); }
+        .d-icon.welevel { background: var(--purple-light); color: var(--purple); }
+        .d-icon.puttshack { background: var(--cyan-light); color: var(--cyan); }
+        .d-icon.stripe { background: var(--green-light); color: var(--green); }
+
+        .d-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            text-align: center;
+            line-height: 1.4;
+            max-width: 120px;
+        }
+
+        .d-sublabel {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 3px;
+            max-width: 120px;
+            line-height: 1.3;
+        }
+
+        .d-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 14px;
+            flex-shrink: 0;
+            width: 48px;
+        }
+
+        .d-arrow-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            margin-top: 4px;
+        }
+
+        /* Data flow list */
+        .data-flow-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .data-flow-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .data-flow-list li:last-child { border-bottom: none; }
+
+        .flow-direction {
+            font-size: 11px;
+            font-weight: 700;
+            color: white;
+            background: var(--text-muted);
+            padding: 2px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .flow-direction.inbound { background: var(--green); }
+        .flow-direction.outbound { background: var(--accent); }
+        .flow-direction.sync { background: var(--purple); }
+
+        /* Note */
+        .note {
+            background: var(--surface);
+            border-left: 3px solid var(--accent);
+            padding: 12px 16px;
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-light);
+            border-radius: 0 6px 6px 0;
+        }
+
+        .note strong { color: var(--text); }
+
+        /* Decision callout */
+        .decision {
+            background: var(--amber-light);
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .decision-label {
+            font-weight: 600;
+            color: var(--amber);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        /* Tech stack table */
+        .tech-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .tech-table th {
+            text-align: left;
+            font-weight: 600;
+            padding: 10px 12px;
+            border-bottom: 2px solid var(--border);
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .tech-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: top;
+        }
+
+        .tech-table td:first-child { font-weight: 600; }
+
+        .tech-table tr:last-child td { border-bottom: none; }
+
+        /* Comment fields */
+        .comment-area {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #ddd;
+        }
+
+        .comment-area textarea {
+            width: 100%;
+            min-height: 48px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text);
+            background: #fafafa;
+            resize: vertical;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .comment-area textarea:focus { outline: none; border-color: var(--accent); background: white; }
+        .comment-area textarea::placeholder { color: #bbb; }
+        .comment-area textarea.has-content { background: white; border-color: var(--accent); }
+
+        .comment-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        /* Export */
+        .export-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            z-index: 100;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+        }
+
+        .export-btn {
+            padding: 10px 28px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .export-btn:hover { background: #1d4ed8; }
+        .export-count { font-size: 13px; color: var(--text-light); }
+
+        .export-toast {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a1a;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 200;
+            pointer-events: none;
+        }
+
+        .export-toast.show { opacity: 1; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container { padding: 24px 16px 80px; }
+            header h1 { font-size: 22px; }
+            .tab { padding: 8px 14px; font-size: 13px; }
+            .system-card-header { flex-direction: column; gap: 6px; }
+            .reviewer-bar { flex-direction: column; align-items: flex-start; gap: 6px; }
+            .reviewer-bar input { max-width: 100%; }
+        }
+
+        @media print {
+            .tabs { display: none; }
+            .tab-panel { display: block !important; margin-bottom: 40px; }
+            .system-detail { display: block !important; }
+            .export-bar { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Putters League Puttshack MVP — System Architecture</h1>
+        </header>
+
+        <div class="reviewer-bar">
+            <label for="reviewer-name">Your name:</label>
+            <input type="text" id="reviewer-name" placeholder="e.g. Amanda" />
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('systems', this)">The Systems</button>
+            <button class="tab" onclick="switchTab('data-flow', this)">Data Flow</button>
+            <button class="tab" onclick="switchTab('tech-stack', this)">Tech Stack</button>
+            <button class="tab" onclick="switchTab('ownership', this)">Data Ownership</button>
+        </div>
+
+        <!-- TAB 1: THE SYSTEMS -->
+        <div id="tab-systems" class="tab-panel active">
+            <p class="section-intro">
+                Five systems work together to run the Puttshack MVP. Putters League owns all player data. Every other system has a defined, limited role.
+            </p>
+
+            <!-- Diagram -->
+            <div class="diagram-wrapper">
+                <h4>How the systems connect</h4>
+                <div style="position: relative; min-height: 260px; overflow-x: auto;">
+                    <!-- Top row: Fever → PL ——————————→ WeLevel (far right) -->
+                    <div style="display: flex; align-items: center; justify-content: flex-start; gap: 0; padding: 0 20px;">
+                        <!-- Fever -->
+                        <div class="d-node" style="flex-shrink: 0;">
+                            <div class="d-icon fever">
+                                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                            </div>
+                            <div class="d-label">Fever</div>
+                            <div class="d-sublabel">Discovery + ticket sales</div>
+                        </div>
+                        <!-- Arrow: Fever → PL -->
+                        <div class="d-arrow" style="flex-shrink: 0;">
+                            <svg width="36" height="20" viewBox="0 0 36 20"><line x1="0" y1="10" x2="28" y2="10" stroke="#ccc" stroke-width="2"/><polyline points="26,5 32,10 26,15" fill="none" stroke="#ccc" stroke-width="2"/></svg>
+                            <div class="d-arrow-label">API</div>
+                        </div>
+                        <!-- PL (center hub) -->
+                        <div class="d-node" style="flex-shrink: 0;">
+                            <div class="d-icon pl">
+                                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            </div>
+                            <div class="d-label" style="font-weight:700; color:var(--accent);">Putters League</div>
+                            <div class="d-sublabel">Database + Hub + Admin</div>
+                        </div>
+                        <!-- Long arrow: PL → WeLevel (wide gap) -->
+                        <div class="d-arrow" style="flex-shrink: 0; margin: 0 60px;">
+                            <svg width="80" height="20" viewBox="0 0 80 20"><line x1="0" y1="10" x2="72" y2="10" stroke="#ccc" stroke-width="2"/><polyline points="70,5 76,10 70,15" fill="none" stroke="#ccc" stroke-width="2"/></svg>
+                            <div class="d-arrow-label">push</div>
+                        </div>
+                        <!-- WeLevel (far right) -->
+                        <div class="d-node" style="flex-shrink: 0;">
+                            <div class="d-icon welevel">
+                                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            </div>
+                            <div class="d-label">GHL / WeLevel</div>
+                            <div class="d-sublabel">Email, SMS + marketing site</div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom row: Puttshack and Stripe branch down from PL -->
+                    <!-- Positioned to align with the PL node above (Fever ~100px + arrow ~60px = PL starts ~160px from left) -->
+                    <div style="margin-left: 140px; margin-top: 4px; width: 200px;">
+                        <div style="display: flex; gap: 40px; justify-content: center;">
+                            <div style="display: flex; flex-direction: column; align-items: center;">
+                                <svg width="40" height="28" viewBox="0 0 40 28"><line x1="20" y1="0" x2="10" y2="20" stroke="#ccc" stroke-width="2"/><polyline points="5,16 10,22 13,15" fill="none" stroke="#ccc" stroke-width="2"/></svg>
+                                <div style="font-size:10px; color:var(--text-muted); margin-bottom:6px;">email</div>
+                                <div class="d-icon puttshack" style="width:40px; height:40px; margin-bottom:6px;">
+                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                                </div>
+                                <div class="d-label" style="font-size:11px;">Puttshack</div>
+                                <div class="d-sublabel" style="font-size:10px;">Roster via email</div>
+                            </div>
+                            <div style="display: flex; flex-direction: column; align-items: center;">
+                                <svg width="40" height="28" viewBox="0 0 40 28"><line x1="20" y1="0" x2="30" y2="20" stroke="#ccc" stroke-width="2"/><polyline points="27,15 30,22 35,16" fill="none" stroke="#ccc" stroke-width="2"/></svg>
+                                <div style="font-size:10px; color:var(--text-muted); margin-bottom:6px;">payments</div>
+                                <div class="d-icon stripe" style="width:40px; height:40px; margin-bottom:6px;">
+                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                                </div>
+                                <div class="d-label" style="font-size:11px;">Stripe</div>
+                                <div class="d-sublabel" style="font-size:10px;">Tournaments only</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System cards -->
+            <div class="system-card pl" onclick="toggleCard(this)">
+                <div class="system-card-header">
+                    <div>
+                        <div class="system-card-title">Putters League (Supabase + Next.js)</div>
+                        <div class="system-card-role">Database, Player Hub, Admin Dashboard — the core product</div>
+                    </div>
+                    <span class="system-badge owner">Owner</span>
+                    <span class="expand-icon">▾</span>
+                </div>
+                <div class="system-detail">
+                    <table class="detail-table">
+                        <tr><td>What it is</td><td>PostgreSQL database (Supabase) + Next.js web app on Vercel. Player Hub at play.puttersleague.com. Admin dashboard at play.puttersleague.com/admin.</td></tr>
+                        <tr><td>What it owns</td><td>All player data — email, phone, scores, standings, group assignments, season history. This is the single source of truth. Every other system gets a copy from PL; none write back.</td></tr>
+                        <tr><td>What it does</td><td>Authentication (Google/Apple/Facebook), check-in, score entry + verification, real-time leaderboard, group assignment algorithm, roster export, dispute resolution, enrollment monitoring.</td></tr>
+                        <tr><td>Data portability</td><td>Standard PostgreSQL. Export to CSV, JSON, or connect to any tool. If PL moves away from any partner, the data stays with PL.</td></tr>
+                        <tr><td>Cost</td><td>$0-15/month at launch (Supabase free tier + Vercel free tier).</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="system-card fever" onclick="toggleCard(this)">
+                <div class="system-card-header">
+                    <div>
+                        <div class="system-card-title">Fever</div>
+                        <div class="system-card-role">Discovery, marketing, ticket sales, payment processing</div>
+                    </div>
+                    <span class="system-badge partner">Collection</span>
+                    <span class="expand-icon">▾</span>
+                </div>
+                <div class="system-detail">
+                    <table class="detail-table">
+                        <tr><td>What it does</td><td>Sells league passes ($75 MSRP). Competes in "things to do in [city]" search. Handles payment processing. Sells league enrollments only — not individual nights, not tournaments.</td></tr>
+                        <tr><td>Data it sends</td><td>Enrollment data (buyer email, enrollment count, purchase details) flows to PL automatically via Fever API. CSV import from partner portal is the fallback.</td></tr>
+                        <tr><td>Revenue</td><td>Two-part fee: (1) service fee on top of true ticket cost, (2) ~30% of true ticket cost. PL net: ~$45-49 per player on $75 MSRP.</td></tr>
+                        <tr><td>Status</td><td><strong style="color:var(--amber);">NOT YET SIGNED</strong> but "very likely." Amanda negotiating. API access is a contract requirement.</td></tr>
+                        <tr><td>Key constraint</td><td>Fever never receives player data back from PL. It's a one-way data source. PL retains full data export rights, direct contact rights, data retention on termination, no data resale.</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="system-card welevel" onclick="toggleCard(this)">
+                <div class="system-card-header">
+                    <div>
+                        <div class="system-card-title">GHL / WeLevel</div>
+                        <div class="system-card-role">Email campaigns, SMS notifications, CRM, marketing website</div>
+                    </div>
+                    <span class="system-badge downstream">Downstream</span>
+                    <span class="expand-icon">▾</span>
+                </div>
+                <div class="system-detail">
+                    <table class="detail-table">
+                        <tr><td>What it does</td><td>Sends all player communications: welcome emails, weekly reminders, post-night recaps, re-enrollment campaigns. Hosts puttersleague.com (marketing site). Built on GoHighLevel.</td></tr>
+                        <tr><td>Data it receives</td><td>PL pushes contact data to GHL for campaigns. GHL never writes player data back to PL. One exception: bounce/unsubscribe events sync back so PL knows if contact info is invalid.</td></tr>
+                        <tr><td>What it doesn't do</td><td>GHL is never the system of record. It doesn't store scores, standings, or group assignments. It just distributes messages that link back to the Hub.</td></tr>
+                        <tr><td>Status</td><td><strong style="color:var(--green);">SIGNED</strong> with "unlimited" services. Stripe connected. 44 contacts in CRM.</td></tr>
+                        <tr><td>Key rule</td><td>Standings in emails always link to the live leaderboard — never embed static snapshots.</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="system-card puttshack" onclick="toggleCard(this)">
+                <div class="system-card-header">
+                    <div>
+                        <div class="system-card-title">Puttshack</div>
+                        <div class="system-card-role">Venue operations, kiosk check-in, RFID scoring</div>
+                    </div>
+                    <span class="system-badge venue">Venue</span>
+                    <span class="expand-icon">▾</span>
+                </div>
+                <div class="system-detail">
+                    <table class="detail-table">
+                        <tr><td>What it does</td><td>Runs on-premise league night operations. Kiosk displays player names, groups, courses, tee times. Distributes RFID balls. Trackaball tracks scores on venue scoreboards.</td></tr>
+                        <tr><td>Data it receives</td><td>PL sends a formatted roster via email before each league night. Roster includes: player names, group assignments, courses, tee times. This is loaded into the kiosk.</td></tr>
+                        <tr><td>Integration</td><td>Email only. No API, no real-time connection. PL exports, emails, Puttshack loads manually. Verbally confirmed by Puttshack.</td></tr>
+                        <tr><td>Capacity</td><td>100 players max per league night (MVP). Tee time window: 6:30–7:00. Two 9-hole courses per session.</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="system-card stripe" onclick="toggleCard(this)">
+                <div class="system-card-header">
+                    <div>
+                        <div class="system-card-title">Stripe</div>
+                        <div class="system-card-role">Tournament payments (not leagues)</div>
+                    </div>
+                    <span class="system-badge partner">Payments</span>
+                    <span class="expand-icon">▾</span>
+                </div>
+                <div class="system-detail">
+                    <table class="detail-table">
+                        <tr><td>What it does</td><td>Handles payment for tournaments only. Leagues go through Fever. PL collects tournament revenue directly — no Fever cut.</td></tr>
+                        <tr><td>Future role</td><td>Once players have Hub accounts, Stripe can handle re-enrollment directly — bypassing Fever's 30% on returning players. Fever continues for new player acquisition.</td></tr>
+                        <tr><td>Status</td><td>Already connected in WeLevel. Ready to use.</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: DATA FLOW -->
+        <div id="tab-data-flow" class="tab-panel">
+            <p class="section-intro">
+                How data moves between systems. PL controls all data flow — nothing moves without PL initiating or receiving it. Every arrow has a defined direction.
+            </p>
+
+            <div class="diagram-wrapper">
+                <h4>Primary data flow — league registration</h4>
+                <div class="diagram-flow">
+                    <div class="d-node">
+                        <div class="d-icon fever">
+                            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        </div>
+                        <div class="d-label">Fever</div>
+                        <div class="d-sublabel">Player purchases pass</div>
+                    </div>
+                    <div class="d-arrow">
+                        <svg width="36" height="20" viewBox="0 0 36 20"><line x1="0" y1="10" x2="28" y2="10" stroke="#ccc" stroke-width="2"/><polyline points="26,5 32,10 26,15" fill="none" stroke="#ccc" stroke-width="2"/></svg>
+                        <div class="d-arrow-label">API</div>
+                    </div>
+                    <div class="d-node">
+                        <div class="d-icon pl">
+                            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                        </div>
+                        <div class="d-label" style="font-weight:700; color:var(--accent);">PL Database</div>
+                        <div class="d-sublabel">Creates player record</div>
+                    </div>
+                    <div class="d-arrow">
+                        <svg width="36" height="20" viewBox="0 0 36 20"><line x1="0" y1="10" x2="28" y2="10" stroke="#ccc" stroke-width="2"/><polyline points="26,5 32,10 26,15" fill="none" stroke="#ccc" stroke-width="2"/></svg>
+                        <div class="d-arrow-label">push</div>
+                    </div>
+                    <div class="d-node">
+                        <div class="d-icon welevel">
+                            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        </div>
+                        <div class="d-label">GHL</div>
+                        <div class="d-sublabel">Sends welcome email</div>
+                    </div>
+                    <div class="d-arrow">
+                        <svg width="36" height="20" viewBox="0 0 36 20"><line x1="0" y1="10" x2="28" y2="10" stroke="#ccc" stroke-width="2"/><polyline points="26,5 32,10 26,15" fill="none" stroke="#ccc" stroke-width="2"/></svg>
+                    </div>
+                    <div class="d-node">
+                        <div class="d-icon pl">
+                            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        <div class="d-label">Player Hub</div>
+                        <div class="d-sublabel">Sign in + profile</div>
+                    </div>
+                    <div class="d-arrow">
+                        <svg width="36" height="20" viewBox="0 0 36 20"><line x1="0" y1="10" x2="28" y2="10" stroke="#ccc" stroke-width="2"/><polyline points="26,5 32,10 26,15" fill="none" stroke="#ccc" stroke-width="2"/></svg>
+                        <div class="d-arrow-label">email</div>
+                    </div>
+                    <div class="d-node">
+                        <div class="d-icon puttshack">
+                            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                        </div>
+                        <div class="d-label">Puttshack</div>
+                        <div class="d-sublabel">Roster loaded to kiosk</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="font-size:16px; margin-bottom:16px; color:var(--text-light);">All Data Connections</h3>
+
+            <ul class="data-flow-list">
+                <li>
+                    <span class="flow-direction inbound">IN</span>
+                    <div><strong>Fever → PL</strong> — Enrollment data (buyer email, enrollment count, purchase details). Automated via Fever API. CSV fallback if API delayed. One-way — PL never sends data back to Fever.</div>
+                </li>
+                <li>
+                    <span class="flow-direction outbound">OUT</span>
+                    <div><strong>PL → GHL/WeLevel</strong> — Contact data pushed for email/SMS campaigns. PL initiates all pushes. GHL never writes back to PL database.</div>
+                </li>
+                <li>
+                    <span class="flow-direction sync">SYNC</span>
+                    <div><strong>GHL → PL (bounce/unsubscribe)</strong> — The one exception to "GHL never writes back." Automated sync for email bounces, SMS opt-outs, and unsubscribes so PL knows which contact info is invalid. Included in MVP scope (~0.5-1 day build).</div>
+                </li>
+                <li>
+                    <span class="flow-direction outbound">OUT</span>
+                    <div><strong>PL → Puttshack</strong> — Formatted roster emailed before each league night. Names, groups, tee times, courses. Puttshack loads into kiosk. No API — email only.</div>
+                </li>
+                <li>
+                    <span class="flow-direction outbound">OUT</span>
+                    <div><strong>PL → puttersleague.com</strong> — Live leaderboard embedded on the marketing site via iframe. No data sync required — the iframe loads directly from play.puttersleague.com.</div>
+                </li>
+                <li>
+                    <span class="flow-direction inbound">IN</span>
+                    <div><strong>Stripe → PL</strong> — Tournament payment confirmations. Not used for leagues (Fever handles league payments). Already connected in WeLevel.</div>
+                </li>
+            </ul>
+
+            <div class="note">
+                <strong>Key principle:</strong> PL's Supabase database is the canonical record for all player data. Every other system gets a copy. No system except PL can create, modify, or delete player records. Data is fully portable (standard PostgreSQL).
+            </div>
+        </div>
+
+        <!-- TAB 3: TECH STACK -->
+        <div id="tab-tech-stack" class="tab-panel">
+            <p class="section-intro">
+                The technology behind the Putters League MVP. All managed services, no servers to maintain. Infrastructure cost at launch: $0–15/month.
+            </p>
+
+            <div class="diagram-wrapper">
+                <h4>Stack layers</h4>
+                <div class="diagram-flow" style="min-width: 680px;">
+                    <div class="d-node" style="width: 150px;">
+                        <div class="d-icon pl">
+                            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                        </div>
+                        <div class="d-label">Player Hub (PWA)</div>
+                        <div class="d-sublabel">play.puttersleague.com</div>
+                    </div>
+                    <div class="d-arrow">
+                        <svg width="36" height="20" viewBox="0 0 36 20"><line x1="0" y1="10" x2="28" y2="10" stroke="#ccc" stroke-width="2"/><polyline points="26,5 32,10 26,15" fill="none" stroke="#ccc" stroke-width="2"/></svg>
+                    </div>
+                    <div class="d-node" style="width: 150px;">
+                        <div class="d-icon pl" style="background: #dbeafe;">
+                            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        </div>
+                        <div class="d-label">Next.js + Vercel</div>
+                        <div class="d-sublabel">Frontend + API routes</div>
+                    </div>
+                    <div class="d-arrow">
+                        <svg width="36" height="20" viewBox="0 0 36 20"><line x1="0" y1="10" x2="28" y2="10" stroke="#ccc" stroke-width="2"/><polyline points="26,5 32,10 26,15" fill="none" stroke="#ccc" stroke-width="2"/></svg>
+                    </div>
+                    <div class="d-node" style="width: 150px;">
+                        <div class="d-icon pl" style="background: #c7d2fe; color: #4338ca;">
+                            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                        </div>
+                        <div class="d-label">Supabase</div>
+                        <div class="d-sublabel">Database + Auth + Realtime</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                <table class="tech-table">
+                    <thead>
+                        <tr>
+                            <th>Layer</th>
+                            <th>Technology</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Player-facing app</td>
+                            <td>PWA at play.puttersleague.com</td>
+                            <td>Check-in, score entry, leaderboard, profile. Add-to-home-screen for native feel.</td>
+                        </tr>
+                        <tr>
+                            <td>Admin dashboard</td>
+                            <td>play.puttersleague.com/admin</td>
+                            <td>Group assignment, roster export, dispute queue, enrollment monitoring. Same app, role-gated.</td>
+                        </tr>
+                        <tr>
+                            <td>Frontend + API</td>
+                            <td>Next.js on Vercel</td>
+                            <td>Serves the Hub, handles API logic, serverless functions. Free tier sufficient for MVP.</td>
+                        </tr>
+                        <tr>
+                            <td>Database + Auth</td>
+                            <td>Supabase (PostgreSQL)</td>
+                            <td>System of record for all data. Google/Apple/Facebook sign-in. Realtime subscriptions for live leaderboard.</td>
+                        </tr>
+                        <tr>
+                            <td>Marketing comms</td>
+                            <td>GHL / WeLevel</td>
+                            <td>Email and SMS campaigns. Downstream only — receives data from PL, never writes back.</td>
+                        </tr>
+                        <tr>
+                            <td>Payments (tournaments)</td>
+                            <td>Stripe</td>
+                            <td>Tournament registration fees. Not used for leagues (Fever handles those).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="font-size:16px; margin-bottom:12px; color:var(--text-light);">Two Websites, Two Purposes</h3>
+            <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; font-size: 14px; color: var(--text-light); line-height: 1.7;">
+                <strong style="color:var(--text);">puttersleague.com</strong> (WeLevel) is the marketing site — attracts new players and links to Fever for purchase.<br><br>
+                <strong style="color:var(--text);">play.puttersleague.com</strong> (Vercel) is the player experience — check-in, scores, leaderboard, profile. The <code>/admin</code> path is the admin dashboard, role-gated with the same login.<br><br>
+                The public leaderboard embeds on the marketing site via iframe — no data sync needed.
+            </div>
+
+            <div class="note">
+                <strong>Infrastructure cost at launch:</strong> $0–15/month. Supabase free tier (50K monthly active users, 500MB database). Vercel free tier (100GB bandwidth). Primary cost is developer time, not infrastructure.
+            </div>
+        </div>
+
+        <!-- TAB 4: DATA OWNERSHIP -->
+        <div id="tab-ownership" class="tab-panel">
+            <p class="section-intro">
+                Who owns what, who can access what, and what happens if a partnership changes. The short version: PL owns everything.
+            </p>
+
+            <div class="system-card pl" onclick="toggleCard(this)">
+                <div class="system-card-header">
+                    <div>
+                        <div class="system-card-title">PL owns all player data</div>
+                        <div class="system-card-role">The Supabase database is the single source of truth</div>
+                    </div>
+                    <span class="expand-icon">▾</span>
+                </div>
+                <div class="system-detail">
+                    Every player field lives in PL's PostgreSQL database: email, phone, scores, standings, group assignments, season history, partner preferences. No other system creates or modifies player records. Data can be exported at any time to CSV, JSON, or connected to any tool. The database is standard PostgreSQL — zero vendor lock-in.
+                </div>
+            </div>
+
+            <div class="system-card fever" onclick="toggleCard(this)">
+                <div class="system-card-header">
+                    <div>
+                        <div class="system-card-title">If Fever changes or leaves</div>
+                        <div class="system-card-role">PL retains all data, switches to Stripe direct</div>
+                    </div>
+                    <span class="expand-icon">▾</span>
+                </div>
+                <div class="system-detail">
+                    Fever is a collection point, not a data store. All enrollment data is copied into PL's database on receipt. Contract requires: full data export rights, direct contact rights (PL can email players directly), data retention on termination, no data resale. If Fever leaves, PL switches to Stripe for direct payment — the Hub already supports authenticated users. PL loses Fever's discovery channel but keeps all player data and relationships.
+                </div>
+            </div>
+
+            <div class="system-card welevel" onclick="toggleCard(this)">
+                <div class="system-card-header">
+                    <div>
+                        <div class="system-card-title">If WeLevel changes or leaves</div>
+                        <div class="system-card-role">PL switches email/SMS provider, keeps all data</div>
+                    </div>
+                    <span class="expand-icon">▾</span>
+                </div>
+                <div class="system-detail">
+                    GHL/WeLevel only has copies of contact data that PL pushed to it. PL never depends on GHL as a data source. If WeLevel leaves, PL swaps in any email/SMS provider (SendGrid, Twilio, another GHL instance, etc.) and pushes the same contact data there. The marketing site (puttersleague.com) would need to move — but player data, scores, and standings are untouched.
+                </div>
+            </div>
+
+            <div class="system-card puttshack" onclick="toggleCard(this)">
+                <div class="system-card-header">
+                    <div>
+                        <div class="system-card-title">If Puttshack changes or PL adds venues</div>
+                        <div class="system-card-role">Adding a venue is a new row in the database, not a new system</div>
+                    </div>
+                    <span class="expand-icon">▾</span>
+                </div>
+                <div class="system-detail">
+                    Puttshack receives a roster email — that's the entire integration. No API, no shared database, no dependency. Adding a second Puttshack location or a completely different venue chain is a new Season row in PL's database. The roster export and kiosk process may differ per venue, but the core system doesn't change.
+                </div>
+            </div>
+
+            <div class="note">
+                <strong>Bottom line:</strong> PL can lose any single partner and continue operating. The only thing that changes is which service handles that partner's specific function (discovery, comms, venue). Player data, scores, and standings are always in PL's database.
+            </div>
+        </div>
+
+    </div>
+
+    <div class="export-bar">
+        <span class="export-count" id="comment-count">0 comments</span>
+        <button class="export-btn" onclick="exportFeedback()">Copy All Feedback</button>
+    </div>
+    <div class="export-toast" id="toast">Feedback copied to clipboard!</div>
+
+    <script>
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        function toggleCard(card) {
+            card.classList.toggle('collapsed');
+        }
+
+        // Add comment textareas to all expandable cards, notes, and decisions
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.system-card').forEach(function(card) {
+                var title = card.querySelector('.system-card-title').textContent;
+                var tab = card.closest('.tab-panel').id.replace('tab-', '');
+                var div = document.createElement('div');
+                div.className = 'comment-area';
+                div.innerHTML =
+                    '<div class="comment-label">Add a comment or question</div>' +
+                    '<textarea data-section="' + tab + '" data-step="' + title + '" placeholder="Type your feedback here..." oninput="onCommentChange(this)"></textarea>';
+                card.querySelector('.system-detail').appendChild(div);
+            });
+
+            document.querySelectorAll('.note').forEach(function(box) {
+                var tab = box.closest('.tab-panel').id.replace('tab-', '');
+                var div = document.createElement('div');
+                div.className = 'comment-area';
+                div.innerHTML =
+                    '<div class="comment-label">Add a comment or question</div>' +
+                    '<textarea data-section="' + tab + '" data-step="Note" placeholder="Type your feedback here..." oninput="onCommentChange(this)"></textarea>';
+                box.appendChild(div);
+            });
+
+            document.querySelectorAll('.decision').forEach(function(box) {
+                var label = box.querySelector('.decision-label').textContent;
+                var tab = box.closest('.tab-panel').id.replace('tab-', '');
+                var div = document.createElement('div');
+                div.className = 'comment-area';
+                div.innerHTML =
+                    '<div class="comment-label">Add a comment or question</div>' +
+                    '<textarea data-section="' + tab + '" data-step="' + label + '" placeholder="Type your feedback here..." oninput="onCommentChange(this)"></textarea>';
+                box.appendChild(div);
+            });
+        });
+
+        function onCommentChange(textarea) {
+            textarea.classList.toggle('has-content', !!textarea.value.trim());
+            updateCount();
+        }
+
+        function updateCount() {
+            var filled = document.querySelectorAll('textarea.has-content').length;
+            document.getElementById('comment-count').textContent = filled + ' comment' + (filled !== 1 ? 's' : '');
+        }
+
+        function exportFeedback() {
+            var name = document.getElementById('reviewer-name').value.trim() || 'Anonymous';
+            var textareas = document.querySelectorAll('textarea[data-section]');
+            var lines = [];
+            lines.push('FEEDBACK FROM: ' + name);
+            lines.push('Document: Putters League Puttshack MVP — System Architecture');
+            lines.push('Date: ' + new Date().toLocaleDateString());
+            lines.push('');
+
+            var currentSection = '';
+            textareas.forEach(function(ta) {
+                if (!ta.value.trim()) return;
+                var section = ta.dataset.section;
+                var step = ta.dataset.step;
+                if (section !== currentSection) {
+                    currentSection = section;
+                    var names = {
+                        'systems': 'The Systems',
+                        'data-flow': 'Data Flow',
+                        'tech-stack': 'Tech Stack',
+                        'ownership': 'Data Ownership'
+                    };
+                    lines.push('--- ' + (names[section] || section).toUpperCase() + ' ---');
+                    lines.push('');
+                }
+                lines.push('> ' + step);
+                lines.push(ta.value.trim());
+                lines.push('');
+            });
+
+            if (lines.length <= 4) {
+                showToast('No comments to export yet');
+                return;
+            }
+
+            var text = lines.join('\n');
+            navigator.clipboard.writeText(text).then(function() {
+                showToast('Feedback copied to clipboard!');
+            }).catch(function() {
+                var tmp = document.createElement('textarea');
+                tmp.value = text;
+                document.body.appendChild(tmp);
+                tmp.select();
+                document.execCommand('copy');
+                document.body.removeChild(tmp);
+                showToast('Feedback copied to clipboard!');
+            });
+        }
+
+        function showToast(msg) {
+            var toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(function() { toast.classList.remove('show'); }, 2500);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Putters League MVP — Wireframes</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #dde4d4;
+    --bg-raised: #e6ebdd;
+    --surface: #f7fbf1;
+    --ink: #181d17;
+    --ink-muted: #42493e;
+    --primary: #206d00;
+    --primary-container: #38b000;
+    --tertiary: #b21673;
+    --outline: #becbb3;
+    --bezel: #0a0d08;
+    --bezel-highlight: rgba(255, 255, 255, 0.08);
+    --shadow-ambient: rgba(24, 29, 23, 0.32);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    padding: 3.5rem 2rem 6rem;
+  }
+
+  /* ============ PAGE HEADER ============ */
+  .page-header {
+    max-width: 1600px;
+    margin: 0 auto 3rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .page-mark {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .page-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--primary-container);
+    box-shadow: 0 0 0 4px rgba(56, 176, 0, 0.16);
+  }
+
+  .page-eyebrow {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .page-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+    margin-top: 0.5rem;
+  }
+
+  .page-subtitle {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-top: 0.75rem;
+    max-width: 540px;
+    line-height: 1.5;
+  }
+
+  .page-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+    font-family: 'Lexend', sans-serif;
+  }
+
+  .meta-count {
+    font-size: 3rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .meta-label {
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  /* ============ SECTIONS ============ */
+  .section {
+    max-width: 1600px;
+    margin: 0 auto 5rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(24, 29, 23, 0.12);
+  }
+
+  .section-badge {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    padding: 0.3125rem 0.625rem;
+    border-radius: 4px;
+    background: var(--primary-container);
+    color: white;
+  }
+
+  .section-badge.admin {
+    background: var(--tertiary);
+  }
+
+  .section-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .section-meta {
+    margin-left: auto;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  /* ============ PHONE GRID ============ */
+  .phone-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(462px, 1fr));
+    gap: 3.5rem 2rem;
+    justify-items: center;
+  }
+
+  .phone-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  /* Phone frame */
+  .phone-frame {
+    position: relative;
+    width: 462px;
+    padding: 16px;
+    background: var(--bezel);
+    border-radius: 56px;
+    box-shadow:
+      inset 0 1px 0 var(--bezel-highlight),
+      inset 0 -2px 4px rgba(255, 255, 255, 0.04),
+      0 2px 0 rgba(0, 0, 0, 0.12),
+      0 40px 60px -24px var(--shadow-ambient);
+    flex-shrink: 0;
+  }
+
+  /* Outer bezel edge highlight (the glossy rim) */
+  .phone-frame::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 58px;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0) 35%,
+      rgba(255, 255, 255, 0) 65%,
+      rgba(255, 255, 255, 0.06) 100%
+    );
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Screen */
+  .phone-screen {
+    position: relative;
+    width: 430px;
+    height: 870px;
+    border-radius: 42px;
+    overflow: hidden;
+    background: white;
+  }
+
+  .phone-iframe {
+    width: 430px;
+    height: 870px;
+    border: 0;
+    display: block;
+    background: white;
+  }
+
+  /* Dynamic Island */
+  .dynamic-island {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 34px;
+    background: var(--bezel);
+    border-radius: 20px;
+    z-index: 10;
+    pointer-events: none;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.04);
+  }
+
+  /* Home Indicator */
+  .home-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 5px;
+    background: rgba(0, 0, 0, 0.75);
+    border-radius: 3px;
+    z-index: 11;
+    pointer-events: none;
+  }
+
+  /* Side buttons */
+  .side-btn {
+    position: absolute;
+    background: linear-gradient(90deg, #1a1f19, #0a0d08);
+    z-index: 2;
+  }
+
+  .side-btn.left { left: -3px; width: 4px; border-radius: 0 2px 2px 0; }
+  .side-btn.right { right: -3px; width: 4px; border-radius: 2px 0 0 2px; }
+
+  .btn-mute { top: 108px; height: 28px; }
+  .btn-vol-up { top: 156px; height: 64px; }
+  .btn-vol-down { top: 232px; height: 64px; }
+  .btn-power { top: 168px; height: 96px; }
+
+  /* Label beneath phone */
+  .phone-label {
+    width: 100%;
+    max-width: 462px;
+    padding: 0 0.5rem;
+  }
+
+  .label-topline {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .label-id {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    background: rgba(32, 109, 0, 0.12);
+    color: var(--primary);
+  }
+
+  .label-id.admin {
+    background: rgba(178, 22, 115, 0.12);
+    color: var(--tertiary);
+  }
+
+  .label-open {
+    margin-left: auto;
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-decoration: none;
+    padding: 0.375rem 0.625rem;
+    border-radius: 6px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .label-open:hover {
+    background: rgba(24, 29, 23, 0.06);
+    color: var(--ink);
+  }
+
+  .label-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .label-desc {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-top: 0.375rem;
+    line-height: 1.45;
+  }
+
+  /* Footer */
+  .page-footer {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(24, 29, 23, 0.12);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    font-weight: 500;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .page-footer strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  @media (max-width: 500px) {
+    body { padding: 2rem 1rem 4rem; }
+    .phone-frame { width: 100%; max-width: 462px; padding: 12px; border-radius: 48px; }
+    .phone-screen { width: 100%; height: auto; aspect-ratio: 430 / 870; border-radius: 36px; }
+    .phone-iframe { width: 100%; height: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div>
+    <div class="page-mark">
+      <span class="page-dot"></span>
+      <span class="page-eyebrow">Putters League · Puttshack MVP</span>
+    </div>
+    <h1 class="page-title">Screens at a Glance</h1>
+    <p class="page-subtitle">All shipped prototypes for the Puttshack pilot, rendered in-frame. Each screen is live — scroll inside the phone or tap "Open" to view full-size.</p>
+  </div>
+  <div class="page-meta">
+    <span class="meta-count">12</span>
+    <span class="meta-label">Prototypes</span>
+  </div>
+</header>
+
+<!-- ============ PLAYER SECTION ============ -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-badge">Player</span>
+    <h2 class="section-title">Player-Facing Screens</h2>
+    <span class="section-meta">play.puttersleague.com · 9 prototypes</span>
+  </div>
+
+  <div class="phone-grid">
+
+    <!-- P2 Walk-Up Landing -->
+    <div class="phone-card">
+      <div class="phone-frame">
+        <span class="side-btn left btn-mute"></span>
+        <span class="side-btn left btn-vol-up"></span>
+        <span class="side-btn left btn-vol-down"></span>
+        <span class="side-btn right btn-power"></span>
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+          <iframe class="phone-iframe" src="screens/07-walk-up-landing.html" loading="lazy" title="P2 Walk-Up Landing"></iframe>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="phone-label">
+        <div class="label-topline">
+          <span class="label-id">P2</span>
+          <a class="label-open" href="screens/07-walk-up-landing.html" target="_blank">Open ↗</a>
+        </div>
+        <div class="label-title">Walk-Up Landing</div>
+        <div class="label-desc">QR-code entry at the venue. Routes unknown visitors to registration, known players to check-in.</div>
+      </div>
+    </div>
+
+    <!-- P3 Profile Registration -->
+    <div class="phone-card">
+      <div class="phone-frame">
+        <span class="side-btn left btn-mute"></span>
+        <span class="side-btn left btn-vol-up"></span>
+        <span class="side-btn left btn-vol-down"></span>
+        <span class="side-btn right btn-power"></span>
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+          <iframe class="phone-iframe" src="screens/08-profile-registration.html" loading="lazy" title="P3 Profile Registration"></iframe>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="phone-label">
+        <div class="label-topline">
+          <span class="label-id">P3</span>
+          <a class="label-open" href="screens/08-profile-registration.html" target="_blank">Open ↗</a>
+        </div>
+        <div class="label-title">Profile Registration</div>
+        <div class="label-desc">First-time setup: display name, phone, skill level, partner preferences, home-screen install prompt.</div>
+      </div>
+    </div>
+
+    <!-- P4 Invite Registration -->
+    <div class="phone-card">
+      <div class="phone-frame">
+        <span class="side-btn left btn-mute"></span>
+        <span class="side-btn left btn-vol-up"></span>
+        <span class="side-btn left btn-vol-down"></span>
+        <span class="side-btn right btn-power"></span>
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+          <iframe class="phone-iframe" src="screens/05-invite-registration.html" loading="lazy" title="P4 Invite Registration"></iframe>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="phone-label">
+        <div class="label-topline">
+          <span class="label-id">P4</span>
+          <a class="label-open" href="screens/05-invite-registration.html" target="_blank">Open ↗</a>
+        </div>
+        <div class="label-title">Invite Registration</div>
+        <div class="label-desc">Flow used by friends of a multi-ticket buyer to claim their spot and create an account.</div>
+      </div>
+    </div>
+
+    <!-- P5 Invite Status -->
+    <div class="phone-card">
+      <div class="phone-frame">
+        <span class="side-btn left btn-mute"></span>
+        <span class="side-btn left btn-vol-up"></span>
+        <span class="side-btn left btn-vol-down"></span>
+        <span class="side-btn right btn-power"></span>
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+          <iframe class="phone-iframe" src="screens/06-invite-status.html" loading="lazy" title="P5 Invite Status"></iframe>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="phone-label">
+        <div class="label-topline">
+          <span class="label-id">P5</span>
+          <a class="label-open" href="screens/06-invite-status.html" target="_blank">Open ↗</a>
+        </div>
+        <div class="label-title">Invite Status (Buyer View)</div>
+        <div class="label-desc">Multi-ticket buyer sees who has claimed their invite, resends links, tracks open slots.</div>
+      </div>
+    </div>
+
+    <!-- P7 Check-In -->
+    <div class="phone-card">
+      <div class="phone-frame">
+        <span class="side-btn left btn-mute"></span>
+        <span class="side-btn left btn-vol-up"></span>
+        <span class="side-btn left btn-vol-down"></span>
+        <span class="side-btn right btn-power"></span>
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+          <iframe class="phone-iframe" src="screens/01-check-in.html" loading="lazy" title="P7 Check-In"></iframe>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="phone-label">
+        <div class="label-topline">
+          <span class="label-id">P7</span>
+          <a class="label-open" href="screens/01-check-in.html" target="_blank">Open ↗</a>
+        </div>
+        <div class="label-title">Check-In</div>
+        <div class="label-desc">One-tap "I'm Here" from SMS link or direct Hub visit. Confirms attendance; shows group + course.</div>
+      </div>
+    </div>
+
+    <!-- P8 Score Entry -->
+    <div class="phone-card">
+      <div class="phone-frame">
+        <span class="side-btn left btn-mute"></span>
+        <span class="side-btn left btn-vol-up"></span>
+        <span class="side-btn left btn-vol-down"></span>
+        <span class="side-btn right btn-power"></span>
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+          <iframe class="phone-iframe" src="screens/02-score-entry.html" loading="lazy" title="P8 Score Entry"></iframe>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="phone-label">
+        <div class="label-topline">
+          <span class="label-id">P8</span>
+          <a class="label-open" href="screens/02-score-entry.html" target="_blank">Open ↗</a>
+        </div>
+        <div class="label-title">Score Entry</div>
+        <div class="label-desc">Photo of Puttshack scoreboard + 9-hole total. Per-course submission with R2 forced-flush between courses.</div>
+      </div>
+    </div>
+
+    <!-- P9 Score Verification -->
+    <div class="phone-card">
+      <div class="phone-frame">
+        <span class="side-btn left btn-mute"></span>
+        <span class="side-btn left btn-vol-up"></span>
+        <span class="side-btn left btn-vol-down"></span>
+        <span class="side-btn right btn-power"></span>
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+          <iframe class="phone-iframe" src="screens/03-score-verification.html" loading="lazy" title="P9 Score Verification"></iframe>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="phone-label">
+        <div class="label-topline">
+          <span class="label-id">P9</span>
+          <a class="label-open" href="screens/03-score-verification.html" target="_blank">Open ↗</a>
+        </div>
+        <div class="label-title">Score Verification</div>
+        <div class="label-desc">Group members confirm or dispute submitted scores. SMS deep link lands here. 30-min auto-accept.</div>
+      </div>
+    </div>
+
+    <!-- P10 Leaderboard -->
+    <div class="phone-card">
+      <div class="phone-frame">
+        <span class="side-btn left btn-mute"></span>
+        <span class="side-btn left btn-vol-up"></span>
+        <span class="side-btn left btn-vol-down"></span>
+        <span class="side-btn right btn-power"></span>
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+          <iframe class="phone-iframe" src="screens/04-leaderboard.html" loading="lazy" title="P10 Leaderboard"></iframe>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="phone-label">
+        <div class="label-topline">
+          <span class="label-id">P10</span>
+          <a class="label-open" href="screens/04-leaderboard.html" target="_blank">Open ↗</a>
+        </div>
+        <div class="label-title">Leaderboard</div>
+        <div class="label-desc">Live per-night and season standings. Publicly shareable URL. Embeddable via iframe on marketing site.</div>
+      </div>
+    </div>
+
+    <!-- P11 Community Join -->
+    <div class="phone-card">
+      <div class="phone-frame">
+        <span class="side-btn left btn-mute"></span>
+        <span class="side-btn left btn-vol-up"></span>
+        <span class="side-btn left btn-vol-down"></span>
+        <span class="side-btn right btn-power"></span>
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+          <iframe class="phone-iframe" src="screens/09-community-join.html" loading="lazy" title="P11 Community Join"></iframe>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="phone-label">
+        <div class="label-topline">
+          <span class="label-id">P11</span>
+          <a class="label-open" href="screens/09-community-join.html" target="_blank">Open ↗</a>
+        </div>
+        <div class="label-title">Community Join</div>
+        <div class="label-desc">Post-registration step to connect with the broader PL community (Discord / group channel hand-off).</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ ADMIN SECTION ============ -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-badge admin">Admin</span>
+    <h2 class="section-title">Admin-Facing Screens</h2>
+    <span class="section-meta">play.puttersleague.com/admin · 3 prototypes</span>
+  </div>
+
+  <div class="phone-grid">
+
+    <!-- A2 Admin Home -->
+    <div class="phone-card">
+      <div class="phone-frame">
+        <span class="side-btn left btn-mute"></span>
+        <span class="side-btn left btn-vol-up"></span>
+        <span class="side-btn left btn-vol-down"></span>
+        <span class="side-btn right btn-power"></span>
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+          <iframe class="phone-iframe" src="screens/A2-admin-home.html" loading="lazy" title="A2 Admin Home"></iframe>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="phone-label">
+        <div class="label-topline">
+          <span class="label-id admin">A2</span>
+          <a class="label-open" href="screens/A2-admin-home.html" target="_blank">Open ↗</a>
+        </div>
+        <div class="label-title">Admin Home · League-Night Health</div>
+        <div class="label-desc">R3 single-pane dashboard: Fever sync lag, check-in rate, scores in last 10 min, Realtime connections, API error rate.</div>
+      </div>
+    </div>
+
+    <!-- A6 Group Assignment -->
+    <div class="phone-card">
+      <div class="phone-frame">
+        <span class="side-btn left btn-mute"></span>
+        <span class="side-btn left btn-vol-up"></span>
+        <span class="side-btn left btn-vol-down"></span>
+        <span class="side-btn right btn-power"></span>
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+          <iframe class="phone-iframe" src="screens/A6-group-assignment.html" loading="lazy" title="A6 Group Assignment"></iframe>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="phone-label">
+        <div class="label-topline">
+          <span class="label-id admin">A6</span>
+          <a class="label-open" href="screens/A6-group-assignment.html" target="_blank">Open ↗</a>
+        </div>
+        <div class="label-title">Group Assignment</div>
+        <div class="label-desc">Review generated pairings → drag-adjust → Publish. Triggers Hub + WL notifications to players.</div>
+      </div>
+    </div>
+
+    <!-- A8 Dispute Queue -->
+    <div class="phone-card">
+      <div class="phone-frame">
+        <span class="side-btn left btn-mute"></span>
+        <span class="side-btn left btn-vol-up"></span>
+        <span class="side-btn left btn-vol-down"></span>
+        <span class="side-btn right btn-power"></span>
+        <div class="phone-screen">
+          <div class="dynamic-island"></div>
+          <iframe class="phone-iframe" src="screens/A8-dispute-queue.html" loading="lazy" title="A8 Dispute Queue"></iframe>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+      <div class="phone-label">
+        <div class="label-topline">
+          <span class="label-id admin">A8</span>
+          <a class="label-open" href="screens/A8-dispute-queue.html" target="_blank">Open ↗</a>
+        </div>
+        <div class="label-title">Dispute Queue</div>
+        <div class="label-desc">Photo on left, submitted scores on right. Accept Original / Override decision pattern with 30-min auto-accept.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer class="page-footer">
+  <div>
+    <strong>Putters League · Puttshack MVP</strong> — Design system: The Kinetic Course
+  </div>
+  <div>
+    Updated April 17, 2026 · 12 of 21 screens shipped
+  </div>
+</footer>
+
+</body>
+</html>

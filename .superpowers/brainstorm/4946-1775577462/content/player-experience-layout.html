@@ -1,0 +1,76 @@
+<h2>Artifact 1: Player Experience Page</h2>
+<p class="subtitle">Layout direction for the visual walkthrough Amanda & Bryan will see</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Vertical Timeline</h3>
+      <p>A single scrollable page with a vertical timeline down the center. Each phase (Discovery, Onboarding, Weekly Play, Season End) is a color-coded section with icons and short descriptions. Feels like a story -- scroll down to follow the player's journey from start to finish.</p>
+      <div style="margin-top: 12px; padding: 16px; background: #1a1a2e; border-radius: 8px; font-family: monospace; font-size: 13px; color: #8888aa; line-height: 1.8;">
+        <div style="color: #4ecdc4;">&#9679; DISCOVERY &amp; PURCHASE</div>
+        <div style="margin-left: 12px; border-left: 2px solid #4ecdc4; padding-left: 16px;">
+          Find league on Fever &rarr; Buy season pass &rarr; Get confirmation<br>
+        </div>
+        <div style="margin-top: 8px; color: #ffe66d;">&#9679; ONBOARDING</div>
+        <div style="margin-left: 12px; border-left: 2px solid #ffe66d; padding-left: 16px;">
+          Welcome email &rarr; Profile form &rarr; Community invite &rarr; First session guide
+        </div>
+        <div style="margin-top: 8px; color: #ff6b6b;">&#9679; WEEKLY PLAY (x6)</div>
+        <div style="margin-left: 12px; border-left: 2px solid #ff6b6b; padding-left: 16px;">
+          Group assignment &rarr; SMS reminder &rarr; Check in &rarr; Play &rarr; Submit scores &rarr; Standings
+        </div>
+        <div style="margin-top: 8px; color: #c792ea;">&#9679; SEASON END</div>
+        <div style="margin-left: 12px; border-left: 2px solid #c792ea; padding-left: 16px;">
+          Final standings &rarr; Winner announcement &rarr; Renewal offer
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Card Carousel / Phases</h3>
+      <p>Four distinct sections, each presented as a full-width card with a header, visual diagram, and key details. Less like a story, more like a presentation deck viewed vertically. Each phase is self-contained -- good for jumping to a specific section.</p>
+      <div style="margin-top: 12px; padding: 16px; background: #1a1a2e; border-radius: 8px; font-family: monospace; font-size: 13px; color: #8888aa;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div style="border: 1px solid #4ecdc4; border-radius: 6px; padding: 10px; text-align: center;">
+            <div style="color: #4ecdc4; font-weight: bold;">Phase 1</div>
+            Discovery &amp; Purchase
+          </div>
+          <div style="border: 1px solid #ffe66d; border-radius: 6px; padding: 10px; text-align: center;">
+            <div style="color: #ffe66d; font-weight: bold;">Phase 2</div>
+            Onboarding
+          </div>
+          <div style="border: 1px solid #ff6b6b; border-radius: 6px; padding: 10px; text-align: center;">
+            <div style="color: #ff6b6b; font-weight: bold;">Phase 3</div>
+            Weekly Play Cycle
+          </div>
+          <div style="border: 1px solid #c792ea; border-radius: 6px; padding: 10px; text-align: center;">
+            <div style="color: #c792ea; font-weight: bold;">Phase 4</div>
+            Season End
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Hybrid: Timeline + Expandable Detail</h3>
+      <p>A clean vertical timeline as the spine, but each step can be clicked/tapped to expand and show more detail (what the player sees, what system sends it, what channel). Keeps the overview scannable while letting curious readers dig in. Best of both worlds but slightly more complex.</p>
+      <div style="margin-top: 12px; padding: 16px; background: #1a1a2e; border-radius: 8px; font-family: monospace; font-size: 13px; color: #8888aa;">
+        <div style="color: #4ecdc4;">&#9679; Buy season pass on Fever</div>
+        <div style="margin-left: 24px; padding: 8px; background: #252545; border-radius: 4px; margin-top: 4px; font-size: 12px; color: #6a6a8a;">
+          &#9660; Player finds league on Fever marketplace or PL website.<br>
+          &nbsp;&nbsp; One payment covers all 6 weeks. Fever sends confirmation.<br>
+          &nbsp;&nbsp; <span style="color: #4ecdc4;">Channel: Fever checkout &rarr; Email confirmation</span>
+        </div>
+        <div style="margin-top: 8px; color: #ffe66d;">&#9679; Complete your profile</div>
+        <div style="margin-left: 24px; color: #6a6a8a; font-size: 12px;">&#9654; Click to expand...</div>
+      </div>
+    </div>
+  </div>
+</div>

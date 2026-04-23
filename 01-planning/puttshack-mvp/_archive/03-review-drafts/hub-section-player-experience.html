@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Putters League: The Player Experience</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f0a;
+    --surface: #131914;
+    --surface-raised: #1a211b;
+    --border: rgba(190, 203, 179, 0.12);
+    --text: #e4e8df;
+    --text-muted: #8a9182;
+    --text-dim: #5e6658;
+    --green: #38b000;
+    --green-glow: rgba(56, 176, 0, 0.12);
+    --green-soft: #2d8a00;
+    --gold: #d4a843;
+    --gold-bg: rgba(212, 168, 67, 0.08);
+    --gold-border: rgba(212, 168, 67, 0.25);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .page {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .page { padding: 3rem 2.5rem 5rem; }
+  }
+
+  .masthead {
+    padding: 1.5rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+
+  .masthead-label {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .masthead-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+  }
+
+  .masthead-meta {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  .eyebrow {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: 'Lexend', sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.75rem, 4.5vw, 2.6rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+  }
+
+  .answer {
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2.5rem;
+    padding-left: 1rem;
+    border-left: 3px solid var(--green);
+  }
+
+  .answer em {
+    font-style: normal;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  figure.diagram {
+    margin: 0 0 2rem;
+    padding: 1.5rem;
+    background: #ffffff;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  figure.diagram img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figure.diagram figcaption {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 1rem;
+    text-align: center;
+  }
+
+  .walkthrough {
+    font-size: 1.02rem;
+    color: var(--text);
+    margin-bottom: 2rem;
+  }
+
+  .walkthrough p + p,
+  .walkthrough p + ul,
+  .walkthrough ul + p,
+  .walkthrough ul + h3,
+  .walkthrough h3 + p,
+  .walkthrough h3 + ul { margin-top: 1rem; }
+
+  .walkthrough strong { color: var(--text); font-weight: 700; }
+
+  .walkthrough h3 {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-top: 2rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .walkthrough h3 .sub {
+    color: var(--text-dim);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: none;
+    margin-left: 0.5rem;
+    font-size: 0.85em;
+  }
+
+  .walkthrough ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .walkthrough ul li {
+    position: relative;
+    padding-left: 1.25rem;
+    margin-top: 0.75rem;
+    line-height: 1.55;
+  }
+
+  .walkthrough ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  .walkthrough .warning {
+    display: block;
+    margin: 0.9rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--gold-bg);
+    border-left: 3px solid var(--gold);
+    border-radius: var(--radius-sm);
+    font-size: 0.98rem;
+  }
+
+  .walkthrough .warning strong {
+    color: var(--gold);
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+    font-family: 'Lexend', sans-serif;
+    font-weight: 700;
+  }
+
+  .footer {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+
+    <header class="masthead">
+      <div class="masthead-label">Proof of Concept · Section 2 of 4</div>
+      <div class="masthead-meta">Putters League · Puttshack MVP · April 16, 2026</div>
+    </header>
+
+    <div class="eyebrow">How it works · Player Experience</div>
+    <h1>What does a player actually do?</h1>
+
+    <p class="answer">
+      The player experience has three phases: <em>Registration</em> once before the season, <em>League Night</em> every week, and <em>Between Sessions</em> for standings and re-enrollment.
+    </p>
+
+    <figure class="diagram">
+      <img src="diagrams/player-experience-flow.png" alt="Three-phase player experience timeline showing Registration, League Night, and Between Sessions with color-coded steps.">
+      <figcaption>A player's journey from discovery to between-season standings.</figcaption>
+    </figure>
+
+    <div class="walkthrough">
+
+      <h3>Registration <span class="sub">one-time, before the season</span></h3>
+
+      <ul>
+        <li>Player discovers the league (online search, Fever, puttersleague.com, QR code at Puttshack) and purchases a league pass ($75) through Fever.</li>
+        <li>When a player purchases, Fever sends the enrollment data to the PL database automatically via API. The system creates the player record and triggers the welcome email within minutes, no manual step.</li>
+        <li>Player receives a welcome email with a link to the Putters League MVP. They sign in, complete their profile (display name, phone number, skill level, partner preferences), and are prompted to add the Putters League MVP to their home screen.</li>
+        <li>Multi-ticket buyers get an invite link to share with friends. Each friend creates their own Putters League account.</li>
+      </ul>
+
+      <h3>League Night <span class="sub">every week</span></h3>
+
+      <ul>
+        <li><strong>Group assignments published.</strong> The admin runs group assignment in the dashboard. Once published, every player sees their group and tee time in the Hub, GHL sends a confirmation message, and the Puttshack roster is ready to export.</li>
+        <li><strong>Check-in (30-60 min before).</strong> SMS reminder links to the Hub. Player taps "I'm Here." They can also just open the Hub URL directly.</li>
+        <li><strong>Puttshack kiosk.</strong> Player checks in at the venue kiosk and receives their RFID ball.</li>
+        <li><strong>Play Course 1 (9 holes).</strong> Puttshack Trackaball tracks scores on the venue scoreboard.</li>
+        <li><strong>Score entry for Course 1.</strong> One group member opens the Hub and enters the group's scores. Other members confirm or flag.</li>
+      </ul>
+
+      <div class="warning">
+        <strong>Operational constraint</strong>
+        The Puttshack scoreboard resets between courses, so scores must be captured in the Hub before moving to Course 2.
+      </div>
+
+      <ul>
+        <li><strong>Play Course 2 (9 holes) + score entry.</strong> Same flow. Both course scores are summed automatically.</li>
+        <li><strong>Leaderboard updates live.</strong> As scores come in throughout the evening, standings update in real time for everyone with the Hub open.</li>
+      </ul>
+
+      <h3>Between Sessions <span class="sub">week to week + post-season</span></h3>
+
+      <ul>
+        <li>Players check the Hub anytime for season standings, personal scores, and next week's details.</li>
+        <li>Post-night recap emails go out via the CRM (GHL) and link directly to the live leaderboard in the Hub. Standings are never embedded in the email itself, so players always click through to the latest data.</li>
+        <li>End-of-season results and re-enrollment links go out via the CRM (GHL).</li>
+        <li>Existing players can register for the next league through Putters League Stripe and bypass the 30% Fever fee. The Fever contract must be reviewed to confirm this approach.</li>
+      </ul>
+
+    </div>
+
+    <footer class="footer">
+      Sourced from hub-approach-summary.md (lines 38-60). Diagram: diagrams/player-experience-flow.excalidraw · Editable in Excalidraw.
+    </footer>
+
+  </div>
+</body>
+</html>

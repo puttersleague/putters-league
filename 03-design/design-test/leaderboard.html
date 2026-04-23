@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Putters League — Leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #206d00;
+    --primary-container: #38b000;
+    --primary-fixed: #84fe58;
+    --primary-fixed-dim: #69e03e;
+    --on-primary: #ffffff;
+    --on-primary-container: #0d3a00;
+    --secondary: #705d00;
+    --secondary-container: #fdd404;
+    --secondary-fixed: #ffe171;
+    --secondary-fixed-dim: #e9c400;
+    --on-secondary: #ffffff;
+    --on-secondary-container: #6f5c00;
+    --tertiary: #485f83;
+    --tertiary-container: #839ac1;
+    --tertiary-fixed: #d5e3ff;
+    --tertiary-fixed-dim: #b0c8f0;
+    --on-tertiary: #ffffff;
+    --on-tertiary-container: #193252;
+    --background: #f4fcea;
+    --surface: #f4fcea;
+    --surface-container-lowest: #ffffff;
+    --surface-container-low: #eef6e4;
+    --surface-container: #e9f1df;
+    --surface-container-high: #e3ebd9;
+    --surface-container-highest: #dde5d4;
+    --surface-dim: #d5ddcb;
+    --on-background: #171e13;
+    --on-surface: #171e13;
+    --on-surface-variant: #3f4a38;
+    --outline: #6e7b66;
+    --outline-variant: #becbb3;
+    --error: #ba1a1a;
+    --error-container: #ffdad6;
+    --on-error: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--background);
+    color: var(--on-background);
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    padding-bottom: 100px;
+  }
+
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .material-symbols-outlined.filled {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* ── Status bar ── */
+  .status-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 24px 4px;
+    font-size: 13px; font-weight: 600; color: var(--on-surface);
+  }
+  .status-bar-icons { display: flex; gap: 6px; align-items: center; }
+
+  /* ── Header ── */
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 20px 20px;
+  }
+  .page-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800; font-size: 28px; letter-spacing: -0.03em;
+    color: var(--on-surface);
+  }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--surface-container);
+    border: none; cursor: pointer;
+    display: grid; place-items: center;
+    color: var(--on-surface-variant);
+    transition: transform 0.15s, background 0.15s;
+  }
+  .icon-btn:hover { transform: scale(1.05); background: var(--surface-container-high); }
+  .icon-btn:active { transform: scale(0.95); }
+
+  /* ── Tier Tabs ── */
+  .tier-tabs {
+    display: flex; gap: 6px; padding: 0 20px; margin-bottom: 20px;
+  }
+  .tier-tab {
+    flex: 1; padding: 10px 8px; border-radius: 12px;
+    border: none; cursor: pointer;
+    font-family: 'Manrope', sans-serif;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-align: center;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .tier-tab:hover { transform: scale(1.03); }
+  .tier-tab.active {
+    background: var(--primary-fixed); color: var(--on-primary-container);
+  }
+  .tier-tab.inactive {
+    background: var(--surface-container-high); color: var(--on-surface-variant);
+  }
+
+  /* ── Division pills ── */
+  .division-row {
+    display: flex; gap: 8px; padding: 0 20px; margin-bottom: 20px;
+  }
+  .div-pill {
+    padding: 7px 14px; border-radius: 9999px;
+    font-size: 12px; font-weight: 600;
+    border: none; cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .div-pill:hover { transform: scale(1.05); }
+  .div-pill:active { transform: scale(0.95); }
+  .div-pill.active {
+    background: var(--secondary-container); color: var(--on-secondary-container); font-weight: 700;
+  }
+  .div-pill.inactive {
+    background: var(--surface-container); color: var(--on-surface-variant);
+  }
+
+  /* ── Podium ── */
+  .podium-section { padding: 0 20px; margin-bottom: 24px; }
+  .podium {
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 10px; padding: 20px 0 0;
+  }
+  .podium-card {
+    display: flex; flex-direction: column; align-items: center;
+    border-radius: 20px; padding: 16px 12px;
+    position: relative;
+    transition: transform 0.2s;
+    cursor: pointer;
+  }
+  .podium-card:hover { transform: scale(1.03); }
+  .podium-card.first {
+    background: linear-gradient(180deg, #fdd404 0%, #e9c400 100%);
+    width: 130px; padding-top: 20px; padding-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(253, 212, 4, 0.3);
+    order: 2;
+  }
+  .podium-card.second {
+    background: var(--surface-container-lowest);
+    width: 110px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    order: 1;
+  }
+  .podium-card.third {
+    background: var(--surface-container-lowest);
+    width: 110px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    order: 3;
+  }
+  .podium-rank {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800; font-size: 12px;
+    width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center;
+    margin-bottom: 10px;
+  }
+  .first .podium-rank {
+    background: rgba(255,255,255,0.5);
+    color: var(--on-secondary-container);
+  }
+  .second .podium-rank, .third .podium-rank {
+    background: var(--surface-container);
+    color: var(--on-surface-variant);
+  }
+  .podium-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    margin-bottom: 8px;
+    display: grid; place-items: center;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800; font-size: 18px;
+  }
+  .first .podium-avatar {
+    width: 56px; height: 56px; font-size: 20px;
+    background: rgba(255,255,255,0.5); color: var(--on-secondary-container);
+    border: 3px solid rgba(255,255,255,0.6);
+  }
+  .second .podium-avatar, .third .podium-avatar {
+    background: var(--surface-container); color: var(--on-surface-variant);
+    border: 2px solid var(--outline-variant);
+  }
+  .podium-name {
+    font-weight: 700; font-size: 13px;
+    text-align: center; margin-bottom: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .first .podium-name { color: var(--on-secondary-container); }
+  .second .podium-name, .third .podium-name { color: var(--on-surface); }
+  .podium-score {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800; font-size: 20px;
+  }
+  .first .podium-score { color: var(--on-secondary-container); }
+  .second .podium-score, .third .podium-score { color: var(--primary); }
+  .podium-unit {
+    font-size: 10px; font-weight: 600; color: var(--on-surface-variant);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .first .podium-unit { color: rgba(111, 92, 0, 0.7); }
+  .podium-trophy {
+    position: absolute; top: -10px;
+    background: var(--surface-container-lowest);
+    border-radius: 50%; width: 28px; height: 28px;
+    display: grid; place-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .podium-trophy .material-symbols-outlined {
+    font-size: 18px; color: var(--secondary-container);
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* ── League Progress ── */
+  .progress-section { padding: 0 20px; margin-bottom: 24px; }
+  .progress-card {
+    background: var(--surface-container-lowest);
+    border-radius: 16px; padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .progress-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .progress-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--secondary);
+  }
+  .progress-week {
+    font-size: 12px; font-weight: 600; color: var(--on-surface-variant);
+  }
+  .progress-bar-wrap { margin-bottom: 10px; }
+  .progress-track {
+    height: 12px; background: var(--tertiary-fixed-dim);
+    border-radius: 9999px; overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-fixed-dim) 100%);
+    border-radius: 9999px;
+    transition: width 0.8s ease;
+    position: relative;
+  }
+  .progress-fill::after {
+    content: ''; position: absolute;
+    right: 0; top: 50%; transform: translateY(-50%);
+    width: 8px; height: 8px; border-radius: 50%;
+    background: white; box-shadow: 0 0 4px rgba(0,0,0,0.15);
+  }
+  .progress-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; font-weight: 600; color: var(--on-surface-variant);
+  }
+
+  /* ── Rankings List ── */
+  .section-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--secondary);
+    padding: 0 20px; margin-bottom: 12px; display: block;
+  }
+  .rankings-list { padding: 0 20px; display: flex; flex-direction: column; gap: 6px; }
+
+  .rank-row {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface-container-lowest);
+    border-radius: 14px; padding: 12px 14px;
+    transition: transform 0.15s;
+    cursor: pointer;
+  }
+  .rank-row:hover { transform: scale(1.01); }
+  .rank-row.me {
+    background: rgba(132, 254, 88, 0.1);
+    border: 1.5px solid var(--primary-fixed-dim);
+  }
+  .rank-num {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800; font-size: 16px;
+    width: 28px; text-align: center;
+    color: var(--on-surface-variant);
+  }
+  .rank-row.me .rank-num { color: var(--primary); }
+  .rank-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--surface-container);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700; font-size: 14px;
+    color: var(--on-surface-variant);
+  }
+  .rank-info { flex: 1; min-width: 0; }
+  .rank-name {
+    font-weight: 700; font-size: 14px; color: var(--on-surface);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rank-detail {
+    font-size: 11px; font-weight: 500; color: var(--on-surface-variant);
+    margin-top: 1px;
+  }
+  .rank-score {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800; font-size: 18px;
+    color: var(--on-surface);
+    text-align: right;
+  }
+  .rank-row.me .rank-score { color: var(--primary); }
+  .rank-delta {
+    font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; gap: 2px;
+    justify-content: flex-end;
+  }
+  .rank-delta.up { color: var(--primary); }
+  .rank-delta.down { color: var(--error); }
+  .rank-delta.same { color: var(--on-surface-variant); }
+  .rank-delta .material-symbols-outlined { font-size: 14px; }
+
+  .rank-score-col { text-align: right; }
+
+  /* ── Bottom Nav ── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border-radius: 28px 28px 0 0;
+    padding: 10px 24px 28px;
+    display: flex; justify-content: space-around; align-items: center;
+    z-index: 100;
+    box-shadow: 0 -2px 20px rgba(0,0,0,0.06);
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    text-decoration: none; cursor: pointer;
+    transition: transform 0.15s;
+    padding: 4px 12px;
+    border-radius: 9999px;
+  }
+  .nav-item:hover { transform: scale(1.05); }
+  .nav-item:active { transform: scale(0.95); }
+  .nav-item.active .nav-icon-wrap {
+    background: var(--primary-fixed);
+    transform: scale(1.1);
+  }
+  .nav-icon-wrap {
+    width: 44px; height: 32px;
+    border-radius: 9999px;
+    display: grid; place-items: center;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .nav-item.active .material-symbols-outlined {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    color: var(--on-primary-container);
+  }
+  .nav-item:not(.active) .material-symbols-outlined { color: var(--secondary); }
+  .nav-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .nav-item.active .nav-label { color: var(--on-primary-container); }
+  .nav-item:not(.active) .nav-label { color: var(--secondary); }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .podium-card.second { animation: fadeUp 0.5s ease 0.05s both; }
+  .podium-card.first { animation: fadeUp 0.5s ease 0.12s both; }
+  .podium-card.third { animation: fadeUp 0.5s ease 0.08s both; }
+  .progress-card { animation: fadeUp 0.4s ease 0.2s both; }
+  .rank-row:nth-child(1) { animation: fadeUp 0.35s ease 0.25s both; }
+  .rank-row:nth-child(2) { animation: fadeUp 0.35s ease 0.3s both; }
+  .rank-row:nth-child(3) { animation: fadeUp 0.35s ease 0.35s both; }
+  .rank-row:nth-child(4) { animation: fadeUp 0.35s ease 0.4s both; }
+  .rank-row:nth-child(5) { animation: fadeUp 0.35s ease 0.45s both; }
+  .rank-row:nth-child(6) { animation: fadeUp 0.35s ease 0.5s both; }
+</style>
+</head>
+<body>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <span>9:41</span>
+  <div class="status-bar-icons">
+    <span class="material-symbols-outlined" style="font-size:16px">signal_cellular_alt</span>
+    <span class="material-symbols-outlined" style="font-size:16px">wifi</span>
+    <span class="material-symbols-outlined" style="font-size:16px">battery_full</span>
+  </div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <span class="page-title">Leaderboard</span>
+  <button class="icon-btn">
+    <span class="material-symbols-outlined">filter_list</span>
+  </button>
+</div>
+
+<!-- Tier Tabs -->
+<div class="tier-tabs">
+  <button class="tier-tab active">Tonight</button>
+  <button class="tier-tab inactive">League</button>
+  <button class="tier-tab inactive">Location</button>
+  <button class="tier-tab inactive">National</button>
+</div>
+
+<!-- Division Pills -->
+<div class="division-row">
+  <button class="div-pill active">Pro</button>
+  <button class="div-pill inactive">Amateur</button>
+  <button class="div-pill inactive">Women's</button>
+</div>
+
+<!-- Podium -->
+<div class="podium-section">
+  <div class="podium">
+    <div class="podium-card second">
+      <div class="podium-rank">2</div>
+      <div class="podium-avatar">MR</div>
+      <div class="podium-name">Mike R.</div>
+      <div class="podium-score">335</div>
+      <div class="podium-unit">pts</div>
+    </div>
+    <div class="podium-card first">
+      <div class="podium-trophy">
+        <span class="material-symbols-outlined">workspace_premium</span>
+      </div>
+      <div class="podium-rank">1</div>
+      <div class="podium-avatar">TJ</div>
+      <div class="podium-name">Tanya J.</div>
+      <div class="podium-score">352</div>
+      <div class="podium-unit">pts</div>
+    </div>
+    <div class="podium-card third">
+      <div class="podium-rank">3</div>
+      <div class="podium-avatar">DL</div>
+      <div class="podium-name">Derek L.</div>
+      <div class="podium-score">328</div>
+      <div class="podium-unit">pts</div>
+    </div>
+  </div>
+</div>
+
+<!-- League Progress -->
+<div class="progress-section">
+  <div class="progress-card">
+    <div class="progress-header">
+      <span class="progress-title">Season Progress</span>
+      <span class="progress-week">Week 3 of 4</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 75%"></div>
+      </div>
+    </div>
+    <div class="progress-labels">
+      <span>6 rounds played</span>
+      <span>2 remaining</span>
+    </div>
+  </div>
+</div>
+
+<!-- Rankings List -->
+<span class="section-label">Full Rankings</span>
+<div class="rankings-list">
+  <div class="rank-row">
+    <span class="rank-num">4</span>
+    <div class="rank-avatar">JS</div>
+    <div class="rank-info">
+      <div class="rank-name">Josh S.</div>
+      <div class="rank-detail">6 rounds • Avg 312</div>
+    </div>
+    <div class="rank-score-col">
+      <div class="rank-score">312</div>
+      <div class="rank-delta up">
+        <span class="material-symbols-outlined">arrow_upward</span> 2
+      </div>
+    </div>
+  </div>
+
+  <div class="rank-row me">
+    <span class="rank-num">5</span>
+    <div class="rank-avatar" style="background:var(--primary-fixed);color:var(--on-primary-container)">JS</div>
+    <div class="rank-info">
+      <div class="rank-name">You</div>
+      <div class="rank-detail">6 rounds • Avg 308</div>
+    </div>
+    <div class="rank-score-col">
+      <div class="rank-score">308</div>
+      <div class="rank-delta up">
+        <span class="material-symbols-outlined">arrow_upward</span> 1
+      </div>
+    </div>
+  </div>
+
+  <div class="rank-row">
+    <span class="rank-num">6</span>
+    <div class="rank-avatar">KW</div>
+    <div class="rank-info">
+      <div class="rank-name">Karen W.</div>
+      <div class="rank-detail">5 rounds • Avg 301</div>
+    </div>
+    <div class="rank-score-col">
+      <div class="rank-score">301</div>
+      <div class="rank-delta down">
+        <span class="material-symbols-outlined">arrow_downward</span> 1
+      </div>
+    </div>
+  </div>
+
+  <div class="rank-row">
+    <span class="rank-num">7</span>
+    <div class="rank-avatar">BT</div>
+    <div class="rank-info">
+      <div class="rank-name">Brandon T.</div>
+      <div class="rank-detail">6 rounds • Avg 295</div>
+    </div>
+    <div class="rank-score-col">
+      <div class="rank-score">295</div>
+      <div class="rank-delta same">
+        <span class="material-symbols-outlined">remove</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="rank-row">
+    <span class="rank-num">8</span>
+    <div class="rank-avatar">AL</div>
+    <div class="rank-info">
+      <div class="rank-name">Ashley L.</div>
+      <div class="rank-detail">6 rounds • Avg 289</div>
+    </div>
+    <div class="rank-score-col">
+      <div class="rank-score">289</div>
+      <div class="rank-delta up">
+        <span class="material-symbols-outlined">arrow_upward</span> 3
+      </div>
+    </div>
+  </div>
+
+  <div class="rank-row">
+    <span class="rank-num">9</span>
+    <div class="rank-avatar">RP</div>
+    <div class="rank-info">
+      <div class="rank-name">Rachel P.</div>
+      <div class="rank-detail">5 rounds • Avg 284</div>
+    </div>
+    <div class="rank-score-col">
+      <div class="rank-score">284</div>
+      <div class="rank-delta down">
+        <span class="material-symbols-outlined">arrow_downward</span> 2
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <a class="nav-item" href="events.html">
+    <div class="nav-icon-wrap">
+      <span class="material-symbols-outlined">sports_golf</span>
+    </div>
+    <span class="nav-label">Events</span>
+  </a>
+  <a class="nav-item active" href="leaderboard.html">
+    <div class="nav-icon-wrap">
+      <span class="material-symbols-outlined">leaderboard</span>
+    </div>
+    <span class="nav-label">Ranks</span>
+  </a>
+  <a class="nav-item" href="scorecard.html">
+    <div class="nav-icon-wrap">
+      <span class="material-symbols-outlined">edit_note</span>
+    </div>
+    <span class="nav-label">Score</span>
+  </a>
+  <a class="nav-item" href="profile.html">
+    <div class="nav-icon-wrap">
+      <span class="material-symbols-outlined">person</span>
+    </div>
+    <span class="nav-label">Profile</span>
+  </a>
+</nav>
+
+</body>
+</html>

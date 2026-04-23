@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Putters League — The Player Hub Approach</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f0a;
+    --surface: #131914;
+    --surface-raised: #1a211b;
+    --surface-high: #222b22;
+    --border: rgba(190, 203, 179, 0.1);
+    --border-active: rgba(56, 176, 0, 0.35);
+    --text: #e4e8df;
+    --text-muted: #8a9182;
+    --text-dim: #5e6658;
+    --green: #38b000;
+    --green-glow: rgba(56, 176, 0, 0.12);
+    --green-soft: #2d8a00;
+    --green-bright: #4cd616;
+    --gold: #d4a843;
+    --gold-bg: rgba(212, 168, 67, 0.08);
+    --gold-border: rgba(212, 168, 67, 0.25);
+    --coral: #e85d5d;
+    --coral-bg: rgba(232, 93, 93, 0.08);
+    --coral-border: rgba(232, 93, 93, 0.25);
+    --blue: #5b9cf5;
+    --blue-bg: rgba(91, 156, 245, 0.08);
+    --blue-border: rgba(91, 156, 245, 0.25);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* === NOISE TEXTURE === */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* === LAYOUT === */
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .page { padding: 2rem 2.5rem; }
+  }
+
+  /* === MASTHEAD === */
+  .masthead {
+    padding: 2.5rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2.5rem;
+  }
+
+  .masthead-label {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .masthead-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+  }
+
+  .masthead h1 {
+    font-family: 'Lexend', sans-serif;
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: #fff;
+    margin-bottom: 0.75rem;
+  }
+
+  .masthead .subtitle {
+    font-size: 1rem;
+    color: var(--text-muted);
+    max-width: 540px;
+    line-height: 1.6;
+  }
+
+  .masthead .meta {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  /* === NAVIGATION === */
+  .nav-strip {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(11, 15, 10, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    margin: 0 -1.25rem;
+    padding: 0 1.25rem;
+    overflow-x: auto;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .nav-strip::-webkit-scrollbar { display: none; }
+
+  @media (min-width: 768px) {
+    .nav-strip { margin: 0 -2.5rem; padding: 0 2.5rem; }
+  }
+
+  .nav-inner {
+    display: flex;
+    gap: 0;
+    min-width: max-content;
+  }
+
+  .nav-btn {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    background: none;
+    border: none;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    white-space: nowrap;
+    position: relative;
+    transition: color 0.2s;
+  }
+
+  .nav-btn:hover { color: var(--text-muted); }
+
+  .nav-btn.active {
+    color: var(--green-bright);
+  }
+
+  .nav-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 1rem;
+    right: 1rem;
+    height: 2px;
+    background: var(--green);
+    border-radius: 1px;
+  }
+
+  /* === SECTIONS === */
+  .section {
+    display: none;
+    animation: fadeUp 0.35s ease-out;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-intro {
+    padding: 2rem 0 1.5rem;
+  }
+
+  .section-intro h2 {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-intro p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    max-width: 560px;
+  }
+
+  /* === CARDS === */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: rgba(190, 203, 179, 0.18); }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .card-header h3 {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #fff;
+    flex: 1;
+  }
+
+  .card-toggle {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: var(--surface-raised);
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    transition: transform 0.25s, background 0.2s;
+  }
+
+  .card.open .card-toggle {
+    transform: rotate(180deg);
+    background: var(--green-glow);
+    color: var(--green);
+  }
+
+  .card-body {
+    display: none;
+    padding-top: 1rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p + p { margin-top: 0.75rem; }
+
+  .card-body strong { color: var(--text); font-weight: 600; }
+
+  /* === FLOW DIAGRAM === */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0.5rem 0;
+  }
+
+  .flow-step {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    position: relative;
+    padding-bottom: 1.5rem;
+  }
+
+  .flow-step:last-child { padding-bottom: 0; }
+
+  .flow-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 32px;
+  }
+
+  .flow-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--surface-high);
+    border: 2px solid var(--green-soft);
+    flex-shrink: 0;
+    z-index: 1;
+    margin-top: 5px;
+  }
+
+  .flow-step.highlight .flow-dot {
+    background: var(--green);
+    border-color: var(--green);
+    box-shadow: 0 0 10px var(--green-glow);
+  }
+
+  .flow-line {
+    width: 2px;
+    flex: 1;
+    background: rgba(56, 176, 0, 0.15);
+    margin-top: 4px;
+  }
+
+  .flow-step:last-child .flow-line { display: none; }
+
+  .flow-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .flow-label {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 0.2rem;
+  }
+
+  .flow-detail {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .flow-system {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    margin-top: 0.35rem;
+  }
+
+  .sys-fever { background: rgba(232, 150, 60, 0.12); color: #e8963c; }
+  .sys-hub { background: var(--green-glow); color: var(--green-bright); }
+  .sys-ghl { background: rgba(160, 130, 220, 0.12); color: #a082dc; }
+  .sys-puttshack { background: rgba(80, 180, 220, 0.12); color: #50b4dc; }
+  .sys-supabase { background: rgba(62, 207, 142, 0.12); color: #3ecf8e; }
+  .sys-admin { background: rgba(212, 168, 67, 0.12); color: var(--gold); }
+
+  /* === COMPARISON TABLE === */
+  .compare {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.82rem;
+    margin: 0.75rem 0;
+  }
+
+  .compare th {
+    font-family: 'Lexend', sans-serif;
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+
+  .compare tr:last-child td { border-bottom: none; }
+
+  .compare .new-col { color: var(--text); }
+
+  /* === BADGES & TAGS === */
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    margin-right: 0.35rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .tag-decision { background: var(--green-glow); color: var(--green-bright); border: 1px solid var(--border-active); }
+  .tag-open { background: var(--gold-bg); color: var(--gold); border: 1px solid var(--gold-border); }
+  .tag-info { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+  .tag-critical { background: var(--coral-bg); color: var(--coral); border: 1px solid var(--coral-border); }
+
+  /* === OPEN QUESTION CARD === */
+  .oq-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--gold-border);
+    border-left: 3px solid var(--gold);
+  }
+
+  .oq-card h4 {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .oq-card p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .oq-card .rec {
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    background: var(--surface-raised);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    color: var(--text);
+  }
+
+  .oq-card .rec::before {
+    content: 'Recommended: ';
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  /* === STACK DIAGRAM === */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 1rem 0;
+  }
+
+  .stack-layer {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--surface-raised);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+  }
+
+  .stack-layer:first-child { border-radius: var(--radius-sm) var(--radius-sm) 2px 2px; }
+  .stack-layer:last-child { border-radius: 2px 2px var(--radius-sm) var(--radius-sm); }
+
+  .stack-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .stack-name {
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .stack-desc {
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    display: none;
+  }
+
+  @media (min-width: 520px) {
+    .stack-desc { display: block; }
+  }
+
+  /* === EFFORT TABLE === */
+  .effort-grid {
+    display: grid;
+    gap: 2px;
+    margin: 1rem 0;
+  }
+
+  .effort-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--surface-raised);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    align-items: center;
+  }
+
+  .effort-row.total {
+    background: var(--green-glow);
+    border: 1px solid var(--border-active);
+    margin-top: 0.5rem;
+  }
+
+  .effort-item { color: var(--text); }
+  .effort-days {
+    font-family: 'Lexend', sans-serif;
+    font-weight: 600;
+    color: var(--green-bright);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .effort-row.total .effort-item { font-weight: 600; color: #fff; }
+
+  /* === CALLOUT === */
+  .callout {
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    margin: 1rem 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .callout-green { background: var(--green-glow); border: 1px solid var(--border-active); }
+  .callout-gold { background: var(--gold-bg); border: 1px solid var(--gold-border); }
+  .callout-coral { background: var(--coral-bg); border: 1px solid var(--coral-border); }
+
+  .callout strong { color: #fff; }
+
+  /* === FOOTER === */
+  .doc-footer {
+    margin-top: 3rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.75rem;
+  }
+
+  /* === SECTION DIVIDER === */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 2rem 0;
+  }
+
+  /* === UTILITIES === */
+  .mt-1 { margin-top: 0.75rem; }
+  .mt-2 { margin-top: 1.25rem; }
+  .mb-1 { margin-bottom: 0.75rem; }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="masthead-label">Putters League</div>
+    <h1>The Player Hub</h1>
+    <p class="subtitle">How the MVP works — from purchase to leaderboard. One URL, one login, every league function in one place.</p>
+    <div class="meta">
+      <span>April 17, 2026</span>
+      <span>For: Amanda, Bryan, Veronica, Josh</span>
+      <span>Status: Approved for build (architecture review conditions applied)</span>
+    </div>
+  </header>
+
+  <!-- NAV -->
+  <nav class="nav-strip">
+    <div class="nav-inner">
+      <button class="nav-btn active" onclick="showSection('overview', this)">Overview</button>
+      <button class="nav-btn" onclick="showSection('journey', this)">Player Journey</button>
+      <button class="nav-btn" onclick="showSection('systems', this)">How It Works</button>
+      <button class="nav-btn" onclick="showSection('admin', this)">Admin</button>
+      <button class="nav-btn" onclick="showSection('decisions', this)">Open Questions</button>
+      <button class="nav-btn" onclick="showSection('scope', this)">Build Scope</button>
+    </div>
+  </nav>
+
+  <!-- ==================== OVERVIEW ==================== -->
+  <div id="overview" class="section active">
+    <div class="section-intro">
+      <h2>What is the Player Hub?</h2>
+      <p>A single website at <strong style="color:#fff">play.puttersleague.com</strong> that replaces the collection of standalone pages players previously accessed via SMS links.</p>
+    </div>
+
+    <div class="card open">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>The problem it solves</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <p>In the previous plan, every player interaction was a separate, disconnected page linked from an SMS or email. Check-in was one URL, score entry another, the leaderboard another. Players had no single place to see "my league stuff" and depended on finding old texts to access anything.</p>
+        <p>The Hub puts everything behind one login. A player opens the URL (or taps it on their home screen) and sees their upcoming session, their group, any pending actions, and the live leaderboard. SMS messages still go out as reminders, but they link to the Hub rather than to isolated pages.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>What stays the same</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <p><strong>Fever</strong> still handles discovery and league pass sales. <strong>WeLevel/GHL</strong> still sends all emails and SMS. <strong>Puttshack</strong> still runs the kiosk, RFID balls, and on-site operations. The Player Hub changes how players access their league information and interact with the system — it doesn't change who does what.</p>
+        <p>Score entry is still player self-report (the Scoreholio model). Groups are still pre-assigned with tee times. Amanda and Bryan still coordinate on-site for MVP.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>What changes</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <table class="compare">
+          <thead><tr><th>Before</th><th>With Hub</th></tr></thead>
+          <tbody>
+            <tr><td>Welcome email links to a GHL profile form</td><td class="new-col">Welcome email links to Hub signup — player creates account, completes profile inside the Hub</td></tr>
+            <tr><td>Check-in via standalone SMS link</td><td class="new-col">Check-in is a button on the Hub home screen. SMS is a reminder, not the mechanism.</td></tr>
+            <tr><td>Score entry via standalone URL</td><td class="new-col">Score entry is a view inside the Hub, pre-loaded with the player's group</td></tr>
+            <tr><td>Leaderboard is a separate page</td><td class="new-col">Leaderboard is a tab within the Hub with live, real-time updates</td></tr>
+            <tr><td>No way to find league info without old SMS</td><td class="new-col">Player bookmarks the Hub or adds to home screen. Always accessible.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>The tech stack behind it</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <div class="stack">
+          <div class="stack-layer">
+            <div class="stack-icon" style="background:var(--green-glow); color:var(--green-bright);">PH</div>
+            <span class="stack-name">Player Hub (PWA)</span>
+            <span class="stack-desc">play.puttersleague.com</span>
+          </div>
+          <div class="stack-layer">
+            <div class="stack-icon" style="background:rgba(255,255,255,0.06); color:var(--text);">NX</div>
+            <span class="stack-name">Next.js on Vercel</span>
+            <span class="stack-desc">Frontend + API routes</span>
+          </div>
+          <div class="stack-layer">
+            <div class="stack-icon" style="background:rgba(62,207,142,0.12); color:#3ecf8e;">SB</div>
+            <span class="stack-name">Supabase</span>
+            <span class="stack-desc">Database + Auth + Realtime</span>
+          </div>
+          <div class="stack-layer">
+            <div class="stack-icon" style="background:rgba(160,130,220,0.12); color:#a082dc;">GL</div>
+            <span class="stack-name">GHL / WeLevel</span>
+            <span class="stack-desc">Email + SMS (downstream)</span>
+          </div>
+          <div class="stack-layer">
+            <div class="stack-icon" style="background:rgba(56,132,255,0.12); color:#3884ff;">ST</div>
+            <span class="stack-name">Stripe</span>
+            <span class="stack-desc">Tournaments (not leagues)</span>
+          </div>
+        </div>
+        <p class="mt-1"><strong>Putters League owns all player data.</strong> The Supabase database is the system of record. GHL receives synced copies for campaigns — it never writes back. Data is fully portable (standard PostgreSQL).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PLAYER JOURNEY ==================== -->
+  <div id="journey" class="section">
+    <div class="section-intro">
+      <h2>Player Journey</h2>
+      <p>What a player experiences from the moment they buy a league pass to the end of the season.</p>
+    </div>
+
+    <h3 style="font-family:'Lexend',sans-serif; font-size:0.8rem; font-weight:600; color:var(--text-dim); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:1rem;">Registration & Onboarding</h3>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Player discovers the league</div>
+          <div class="flow-detail">Via Fever marketplace ("things to do in Atlanta"), puttersleague.com, QR code at Puttshack, or word of mouth.</div>
+          <span class="flow-system sys-fever">Fever</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Purchases a league pass ($75)</div>
+          <div class="flow-detail">4-week season pass via Fever checkout. Can buy for themselves or for a group (multi-ticket). Fever collects name, email, payment.</div>
+          <span class="flow-system sys-fever">Fever</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Fever enrollment data flows in</div>
+          <div class="flow-detail">Next.js cron polls Fever's Reporting API every 30-60 minutes, reconciles new purchases into <code>fever_staging</code> with idempotency keys, then resolves into the Players table via R4 (phone primary, email secondary, admin manual-merge). CSV import from the FeverZone portal is runbook fallback only. GHL contact sync and welcome email trigger automatically.</div>
+          <span class="flow-system sys-supabase">Supabase</span>
+          <span class="flow-system sys-fever">Fever</span>
+        </div>
+      </div>
+      <div class="flow-step highlight">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Player receives welcome email</div>
+          <div class="flow-detail">Email from GHL with a link to <strong>play.puttersleague.com/join</strong>. Player signs in with Google, Apple, or Facebook — or creates an email + password account. This links their Fever purchase to their Hub identity.</div>
+          <span class="flow-system sys-ghl">GHL</span>
+          <span class="flow-system sys-hub">Player Hub</span>
+        </div>
+      </div>
+      <div class="flow-step highlight">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Completes profile in the Hub</div>
+          <div class="flow-detail">Display name, mobile number (required for SMS), skill level, partner/group preferences, Puttshack screen name. Prompted to add Hub to home screen (PWA).</div>
+          <span class="flow-system sys-hub">Player Hub</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Multi-ticket buyers invite their group</div>
+          <div class="flow-detail">If they bought passes for friends, they share an invite link from within the Hub. Each invitee creates their own Hub account at <strong>play.puttersleague.com/join?invite=TOKEN</strong>. Buyer sees invite status in their Hub.</div>
+          <span class="flow-system sys-hub">Player Hub</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3 style="font-family:'Lexend',sans-serif; font-size:0.8rem; font-weight:600; color:var(--text-dim); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:1rem;">League Night</h3>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Group assignments published</div>
+          <div class="flow-detail">Admin runs the group assignment algorithm. Players see their group and tee time in the Hub. GHL sends a confirmation email. Puttshack receives the roster via email.</div>
+          <span class="flow-system sys-admin">Admin</span>
+          <span class="flow-system sys-hub">Player Hub</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Check-in reminder (30-60 min before)</div>
+          <div class="flow-detail">SMS from GHL with a link to the Hub. Player can also just open the Hub themselves — the check-in button appears on the home screen. One tap: "I'm Here."</div>
+          <span class="flow-system sys-ghl">GHL</span>
+          <span class="flow-system sys-hub">Player Hub</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Puttshack kiosk check-in</div>
+          <div class="flow-detail">Player checks in at the Puttshack kiosk (displays name, group, course, tee time). Receives RFID ball. Amanda + Bryan on-site for coordination.</div>
+          <span class="flow-system sys-puttshack">Puttshack</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Play Course 1 (9 holes)</div>
+          <div class="flow-detail">Puttshack Trackaball tracks scores automatically. Scores display on the venue's digital scoreboard.</div>
+          <span class="flow-system sys-puttshack">Puttshack</span>
+        </div>
+      </div>
+      <div class="flow-step highlight">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Score entry — Course 1</div>
+          <div class="flow-detail">One player opens the Hub, enters/photographs the group's scores for Course 1. All group members get a notification in the Hub to confirm.</div>
+          <div class="callout callout-coral mt-1" style="padding:0.6rem 0.85rem; font-size:0.8rem;">
+            <strong>Critical:</strong> The Puttshack scoreboard resets between courses. Scores must be captured before moving to Course 2.
+          </div>
+          <span class="flow-system sys-hub">Player Hub</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Group confirms Course 1 scores</div>
+          <div class="flow-detail">Each group member taps Confirm or Flag in their Hub. 30-minute auto-accept window. Flagged scores go to admin queue.</div>
+          <span class="flow-system sys-hub">Player Hub</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Play Course 2 (9 holes) + Score entry</div>
+          <div class="flow-detail">Same flow repeats for Course 2. Enter scores, group confirms. Both course scores are summed automatically for the session total.</div>
+          <span class="flow-system sys-puttshack">Puttshack</span>
+          <span class="flow-system sys-hub">Player Hub</span>
+        </div>
+      </div>
+      <div class="flow-step highlight">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Leaderboard updates in real-time</div>
+          <div class="flow-detail">As scores are submitted and confirmed throughout the evening, the leaderboard in the Hub updates live. Scores show status: pending, disputed, or confirmed. All players with the Hub open see standings shift.</div>
+          <span class="flow-system sys-hub">Player Hub</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3 style="font-family:'Lexend',sans-serif; font-size:0.8rem; font-weight:600; color:var(--text-dim); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:1rem;">Between Sessions & Season End</h3>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Post-night email with leaderboard link</div>
+          <div class="flow-detail">GHL sends finalized results the next morning. Email contains a link to the live leaderboard — never embedded standings or static snapshots.</div>
+          <span class="flow-system sys-ghl">GHL</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Players check the Hub between sessions</div>
+          <div class="flow-detail">Season standings, personal scores, upcoming session details, group assignment for next week. All accessible anytime — no SMS needed.</div>
+          <span class="flow-system sys-hub">Player Hub</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <div class="flow-label">Season-end results + re-enrollment</div>
+          <div class="flow-detail">Final standings email with leaderboard link. Re-enrollment CTA links to Fever for next season (MVP). Post-MVP: Stripe direct for returning players, bypassing Fever's 30% on renewals.</div>
+          <span class="flow-system sys-ghl">GHL</span>
+          <span class="flow-system sys-fever">Fever</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SYSTEMS ==================== -->
+  <div id="systems" class="section">
+    <div class="section-intro">
+      <h2>How It Works</h2>
+      <p>The systems behind the Hub and how data flows between them.</p>
+    </div>
+
+    <div class="card open">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>Data ownership — PL is the system of record</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <p><strong>Putters League owns all player data.</strong> The Supabase database is the single source of truth. Every field — email, phone, display name, scores, standings, group assignments — lives in PL's database.</p>
+        <p><strong>Fever</strong> is a collection point. Purchase data is extracted and imported into Supabase.</p>
+        <p><strong>GHL/WeLevel</strong> is a distribution channel. PL pushes contact data to GHL for email and SMS campaigns. GHL never writes player data back. Bounce and unsubscribe events sync automatically from GHL back to Supabase so PL knows if a player's email is invalid or they've opted out of SMS.</p>
+        <p><strong>Data is fully portable.</strong> Supabase is standard PostgreSQL. Export to CSV, JSON, or connect any tool directly. If PL ever moves away from WeLevel/GHL, it's a query and a push to the replacement — zero lock-in.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>Data flow diagram</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <div class="flow">
+          <div class="flow-step">
+            <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+            <div class="flow-content">
+              <div class="flow-label">Fever sells league pass</div>
+              <div class="flow-detail">Collects name, email, payment. Exports CSV.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+            <div class="flow-content">
+              <div class="flow-label">Fever API → Supabase (automated)</div>
+              <div class="flow-detail">Player record created in PL's database automatically via Fever API (contract requirement). Manual CSV import is fallback only if API provisioning is delayed.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+            <div class="flow-content">
+              <div class="flow-label">Supabase → GHL sync (automated)</div>
+              <div class="flow-detail">New player data pushed to GHL. Triggers welcome email sequence. Bounce/unsubscribe events sync back.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+            <div class="flow-content">
+              <div class="flow-label">Player authenticates on the Hub</div>
+              <div class="flow-detail">Google/Apple/Facebook sign-in via Supabase Auth. Purchase linked by email match. Profile completed in Hub.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+            <div class="flow-content">
+              <div class="flow-label">All league activity flows through Hub → Supabase</div>
+              <div class="flow-detail">Check-in, score entry, confirmation, leaderboard views — all authenticated API calls to Supabase. Real-time updates via Supabase Realtime.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-rail"><div class="flow-dot"></div><div class="flow-line"></div></div>
+            <div class="flow-content">
+              <div class="flow-label">PL → Puttshack (roster via email)</div>
+              <div class="flow-detail">Admin generates roster from Supabase, emails to Puttshack. Names, groups, tee times, courses. Loaded into venue kiosk.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>Authentication — how players log in</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <p>Players sign in with <strong>Google, Apple, or Facebook</strong> (or email + password as a fallback). This is handled by Supabase Auth — a standard, production-grade authentication service.</p>
+        <p>Once authenticated, the Hub knows exactly who the player is. No more passing tokens in SMS links. Every action (check-in, score entry, confirmation) is tied to a verified identity. This makes score disputes clearer and eliminates ambiguity about who submitted what.</p>
+        <p>If a player's Fever purchase email doesn't match their social login email, the Hub can't auto-link. Admin resolves this manually — expected to be rare.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>Real-time leaderboard</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <p>Supabase Realtime enables live database subscriptions. The leaderboard in the Hub subscribes to score changes and updates automatically as scores are submitted and confirmed. No polling, no batch jobs, no next-day delays.</p>
+        <p>Scores show visible status indicators: <span class="tag tag-info">Pending</span> <span class="tag tag-critical">Disputed</span> <span class="tag tag-decision">Confirmed</span> — so players know what's finalized and what's still being verified.</p>
+        <p>The leaderboard is also embeddable on puttersleague.com (WeLevel site) via iframe, unchanged from the current plan.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>PWA — feels like a native app</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <p>The Hub is a <strong>Progressive Web App (PWA)</strong>. After creating their account, players are prompted to "Add to Home Screen." This puts a Putters League icon on their phone that opens the Hub in a full-screen browser view — no address bar, looks and feels like a native app.</p>
+        <p>This means no App Store approval, no download friction, no "search for our app" instructions. A player taps a link in an email and they're in.</p>
+        <p>When PL is ready for a native iOS/Android app (3+ venues, 150+ active players), the Hub's API routes and Supabase Auth carry forward directly. Players keep their accounts — zero re-registration.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>Desktop, tablet, and the WeLevel website</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <p>The Hub is a web app — it works on every screen size. A player on their laptop at home checking standings sees the same app as a player on their phone at Puttshack.</p>
+        <p><strong>play.puttersleague.com</strong> (the Hub) and <strong>puttersleague.com</strong> (the WeLevel marketing site) serve different purposes and stay separate:</p>
+        <table class="compare">
+          <thead><tr><th>puttersleague.com</th><th>play.puttersleague.com</th></tr></thead>
+          <tbody>
+            <tr><td>Marketing site (WeLevel)</td><td class="new-col">Product (Player Hub)</td></tr>
+            <tr><td>Attracts new players</td><td class="new-col">Serves existing players</td></tr>
+            <tr><td>Links to Fever for purchase</td><td class="new-col">Authenticated league functions</td></tr>
+            <tr><td>Embeds public leaderboard via iframe</td><td class="new-col">Hosts the leaderboard source</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN ==================== -->
+  <div id="admin" class="section">
+    <div class="section-intro">
+      <h2>Admin Responsibilities</h2>
+      <p>What Amanda, Bryan, and eventually other coordinators need to do — and how the Hub makes some of it easier.</p>
+    </div>
+
+    <div class="card open">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>Pre-season tasks</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <p><strong>Fever enrollment sync (automated)</strong> — Enrollment data flows from Fever to Supabase automatically via API (contract requirement). This creates player records and triggers the GHL welcome email. Admin monitors the sync dashboard for failed imports or data mismatches. Manual CSV import from Fever's partner portal is the fallback only if API provisioning is delayed.</p>
+        <p><strong>Monitor account creation</strong> — After welcome emails go out, check how many players have created Hub accounts vs. still unregistered. Follow up with stragglers. (~10 min/week)</p>
+        <p><strong>WeLevel/GHL campaign setup</strong> — Configure and maintain the email/SMS workflows: welcome sequence, weekly reminders, post-night recap (always link to leaderboard, never embed standings), re-enrollment campaign. Ongoing responsibility, not one-time.</p>
+        <p><strong>Handle email mismatches</strong> — If a player's Fever email doesn't match their social login, admin manually links in Supabase. Expect rare. (~5 min per case)</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>Before each league night</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <p><strong>Run group assignment</strong> — One-click in the admin dashboard. Algorithm assigns players to groups (2-6) honoring partner requests. Admin reviews and publishes. Players see their group in the Hub immediately.</p>
+        <p><strong>Send Puttshack roster</strong> — Generate roster (names, groups, tee times, courses) and email to Puttshack. Admin dashboard has a one-click export.</p>
+        <p><strong>Carry independent roster</strong> — The on-site coordinator must have their own copy of all player data (admin dashboard on phone/tablet + PDF export). Not dependent on Puttshack's kiosk working correctly.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>On league night</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <p><strong>On-site coordination</strong> — Amanda + Bryan for MVP. Welcome players, manage group assembly, handle no-shows and walk-ups, coordinate course rotation between Course 1 and Course 2, resolve issues in real time.</p>
+        <div class="callout callout-coral" style="font-size:0.82rem;">
+          <strong>Course rotation is the most complex on-site logistics moment.</strong> At 100 players in ~17 groups, the transition from Course 1 to Course 2 requires physical coordination — directing groups, ensuring scores are captured before the Puttshack scoreboard resets, and preventing bottlenecks at Course 2's first hole. This needs a venue walkthrough before the first league night.
+        </div>
+        <p class="mt-1"><strong>Score dispute resolution</strong> — If a group member flags a score, it lands in the admin queue. Admin reviews the submitted photo evidence and resolves. With authenticated identities, there's no ambiguity about who submitted what.</p>
+        <p><strong>Scoreboard photography</strong> — Best practice (not a hard requirement): Amanda and Bryan photograph Puttshack scoreboards as groups finish, creating a second source of truth for dispute resolution.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>What gets easier with the Hub</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <table class="compare">
+          <thead><tr><th>Task</th><th>Why easier</th></tr></thead>
+          <tbody>
+            <tr><td>Score disputes</td><td class="new-col">Authenticated identity — no ambiguity about who submitted what</td></tr>
+            <tr><td>Check-in tracking</td><td class="new-col">Authenticated check-ins are more reliable than anonymous SMS link taps</td></tr>
+            <tr><td>Player communication</td><td class="new-col">Verified, reachable identities. Fewer "wrong email" problems.</td></tr>
+            <tr><td>Multi-ticket tracking</td><td class="new-col">Buyer sees invite status in Hub. Fewer "did my friends register?" questions.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>Fever import: polling default vs. CSV fallback</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <table class="compare">
+          <thead><tr><th>Step</th><th>Polling API (MVP default)</th><th>CSV fallback (runbook only)</th></tr></thead>
+          <tbody>
+            <tr><td>Player purchases</td><td class="new-col">Same</td><td>Same</td></tr>
+            <tr><td>Data reaches PL</td><td class="new-col">Next.js cron polls Fever Reporting API every 30-60 min; reconciles into <code>fever_staging</code>, then Players via R4</td><td>Admin downloads CSV from FeverZone portal, uploads to admin page</td></tr>
+            <tr><td>Welcome email delay</td><td class="new-col">Up to 60 min</td><td>Hours to days</td></tr>
+            <tr><td>Admin effort</td><td class="new-col">Zero — admin monitors R3 health route</td><td>~15 min per import</td></tr>
+          </tbody>
+        </table>
+        <div class="callout callout-gold mt-1" style="font-size:0.82rem;">
+          <strong>Polling is the MVP default.</strong> Fever does not expose public webhooks, so MVP polls the Reporting API. A webhook remains a post-MVP contract ask (it would cut infrastructure cost and sync lag). CSV import is preserved as a runbook fallback if the Reporting API is unavailable.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DECISIONS ==================== -->
+  <div id="decisions" class="section">
+    <div class="section-intro">
+      <h2>Open Questions</h2>
+      <p>Decisions that need PL Leadership input before development starts. Each has a recommended default.</p>
+    </div>
+
+    <h3 style="font-family:'Lexend',sans-serif; font-size:0.8rem; font-weight:600; color:var(--gold); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:1rem;">For the Leadership Team</h3>
+
+    <div class="oq-card">
+      <span class="tag tag-open">Contract</span>
+      <h4>Should Fever API access be a hard requirement in the contract?</h4>
+      <p>Partner API access (enrollment webhooks or a polling endpoint) would eliminate manual CSV imports entirely and reduce time-to-welcome-email from days to minutes. The risk is that making it a hard requirement could delay contract signing if Fever pushes back.</p>
+      <div class="rec">Yes — eliminates manual imports, reduces welcome email delay, scales without headcount. Negotiate as a priority, but don't let it block signing if Fever needs time to deliver it.</div>
+    </div>
+
+    <div class="oq-card">
+      <span class="tag tag-open">Groups</span>
+      <h4>Should registered-together pairs be their own group or join a larger group?</h4>
+      <p>When two people register as partners, should they play as a 2-person group all season? Or be placed into a larger group (up to 6) with their partner request honored?</p>
+      <p class="mt-1"><strong>Option A:</strong> Stay as a 2-person group. Simpler for them. But up to 50 groups at 100 players — more tee time slots needed.</p>
+      <p><strong>Option B:</strong> Placed into a larger group (up to 6). Partner request honored, but group includes others. ~17 groups — tighter scheduling, more social.</p>
+      <p><strong>Option C:</strong> Admin decides per season based on registration numbers.</p>
+      <div class="rec">Option B for MVP — consolidate into larger groups, honor partner requests. Revisit if player feedback says otherwise.</div>
+    </div>
+
+    <div class="oq-card">
+      <span class="tag tag-open">Operations</span>
+      <h4>Registration cutoff + walk-up policy</h4>
+      <p>When does registration close relative to league night? And if someone walks up an hour before the event, what happens? These are the same decision.</p>
+      <p class="mt-1"><strong>Option A:</strong> Hard close 24 hours before. No walk-ups. Simplest for admin.</p>
+      <p><strong>Option B:</strong> Hard close at 24h for group assignment. Walk-ups allowed on the night — added to groups with open spots. Walk-ups don't appear on the pre-sent Puttshack roster.</p>
+      <p><strong>Option C:</strong> Rolling registration up to event time. Groups assigned in waves.</p>
+      <div class="rec">Option B — close at 24h for clean admin workflow, allow walk-ups as same-day additions. Don't turn away revenue at the door.</div>
+    </div>
+
+    <div class="oq-card">
+      <span class="tag tag-open">Timing</span>
+      <h4>Group assignment timing — 48 hours or 24 hours before?</h4>
+      <p>Tee times can go out 48 hours before (players know when to show up). But should group assignments also go out at 48h, or wait until 24h to include late registrations?</p>
+      <div class="rec">Split: tee times at 48 hours, group assignments at 24 hours. Players know when to arrive early; groups include everyone who registered.</div>
+    </div>
+  </div>
+
+  <!-- ==================== SCOPE ==================== -->
+  <div id="scope" class="section">
+    <div class="section-intro">
+      <h2>Build Scope</h2>
+      <p>What it takes to build the Hub, and what it sets up for the future.</p>
+    </div>
+
+    <div class="card open">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>Effort breakdown</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <div class="effort-grid">
+          <div class="effort-row"><span class="effort-item">Supabase setup (schema, Auth, Realtime config)</span><span class="effort-days">2-3 days</span></div>
+          <div class="effort-row"><span class="effort-item">Supabase Auth (Google / Apple / Facebook)</span><span class="effort-days">0.5 day</span></div>
+          <div class="effort-row"><span class="effort-item">Hub shell (tabs, authenticated layout, PWA manifest)</span><span class="effort-days">1 day</span></div>
+          <div class="effort-row"><span class="effort-item">Hub views (check-in, score entry, confirmation, leaderboard)</span><span class="effort-days">1-1.5 days</span></div>
+          <div class="effort-row"><span class="effort-item">Player context API (powers the Hub home screen)</span><span class="effort-days">0.5 day</span></div>
+          <div class="effort-row"><span class="effort-item">Profile view (replaces GHL form)</span><span class="effort-days">0.5 day</span></div>
+          <div class="effort-row"><span class="effort-item">Account-purchase linking (Fever email match)</span><span class="effort-days">0.5 day</span></div>
+          <div class="effort-row"><span class="effort-item">Group assignment algorithm (Supabase + Next.js)</span><span class="effort-days">1 day</span></div>
+          <div class="effort-row"><span class="effort-item">Standings calculation (Supabase + Next.js)</span><span class="effort-days">1 day</span></div>
+          <div class="effort-row"><span class="effort-item">GHL sync pipeline (contacts + bounce/unsubscribe)</span><span class="effort-days">1 day</span></div>
+          <div class="effort-row"><span class="effort-item">Fever CSV automation (optional, contract-dependent)</span><span class="effort-days">0.5-1 day</span></div>
+          <div class="effort-row total"><span class="effort-item">Total estimated build</span><span class="effort-days">~10-13 days</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <h3>What this sets up for the future</h3>
+        <div class="card-toggle">&#9662;</div>
+      </div>
+      <div class="card-body">
+        <p><strong>Native app transition:</strong> Supabase Auth carries forward — same accounts, same login, zero re-registration. The Hub's API routes are the same endpoints the native app will call. Navigation structure maps directly to React Native screens.</p>
+        <p><strong>Stripe direct for returning players:</strong> Once PL has authenticated players in Supabase, adding Stripe checkout in the Hub lets returning players re-enroll without going through Fever — bypassing the 30% fee on renewals. Fever continues for new player acquisition.</p>
+        <p><strong>Scale to multiple venues:</strong> Supabase handles relational data naturally. Adding a second Puttshack location is a new row in the venues table, not a new system.</p>
+        <p><strong>Player ratings (Phase 2):</strong> With per-course score data in Supabase, building a handicap or rating system is a query — the data model is already structured for it.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-green">
+      <strong>The Hub is the MVP.</strong> It replaces the Google Sheets + Apps Script approach by starting on the stack PL was always going to end up on. No migration step. No throwaway work. Everything built for the pilot carries forward to 200 Puttshack locations.
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="doc-footer">
+    Putters League &mdash; Player Hub Approach &mdash; April 17, 2026<br>
+    Confidential. For internal PL Leadership review only.
+  </div>
+
+</div>
+
+<script>
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: document.querySelector('.nav-strip').offsetTop, behavior: 'smooth' });
+}
+
+function toggleCard(header) {
+  const card = header.closest('.card');
+  card.classList.toggle('open');
+}
+
+// Double-click section header to expand/collapse all cards in that section
+document.querySelectorAll('.section-intro h2').forEach(h2 => {
+  h2.style.cursor = 'pointer';
+  h2.addEventListener('dblclick', () => {
+    const section = h2.closest('.section');
+    const cards = section.querySelectorAll('.card');
+    const allOpen = [...cards].every(c => c.classList.contains('open'));
+    cards.forEach(c => {
+      if (allOpen) c.classList.remove('open');
+      else c.classList.add('open');
+    });
+  });
+});
+</script>
+
+</body>
+</html>

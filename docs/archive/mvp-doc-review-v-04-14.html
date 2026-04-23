@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MVP Doc Review — Veronica Session 04.14</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181b24;
+    --surface-raised: #1f2330;
+    --border: #2a2e3b;
+    --text: #e1e4ed;
+    --text-muted: #8b90a0;
+    --accent-red: #ff6b6b;
+    --accent-red-bg: rgba(255, 107, 107, 0.08);
+    --accent-red-border: rgba(255, 107, 107, 0.25);
+    --accent-amber: #fbbf24;
+    --accent-amber-bg: rgba(251, 191, 36, 0.08);
+    --accent-amber-border: rgba(251, 191, 36, 0.25);
+    --accent-blue: #60a5fa;
+    --accent-blue-bg: rgba(96, 165, 250, 0.08);
+    --accent-blue-border: rgba(96, 165, 250, 0.25);
+    --accent-green: #34d399;
+    --accent-green-bg: rgba(52, 211, 153, 0.08);
+    --radius: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 1rem;
+    max-width: 820px;
+    margin: 0 auto;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    padding: 2rem 0 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+  }
+
+  header .meta {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .stats {
+    display: flex;
+    gap: 0.75rem;
+    margin: 1.5rem 0 2rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  .stat.corrections { background: var(--accent-red-bg); border: 1px solid var(--accent-red-border); color: var(--accent-red); }
+  .stat.open { background: var(--accent-amber-bg); border: 1px solid var(--accent-amber-border); color: var(--accent-amber); }
+  .stat.gaps { background: var(--accent-blue-bg); border: 1px solid var(--accent-blue-border); color: var(--accent-blue); }
+
+  .stat .num { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 500; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-header .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .section-header h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .section-header .count {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: #3a3f50; }
+
+  .card-toggle {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem 1.1rem;
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .card-toggle:focus { outline: none; }
+  .card-toggle:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: -2px; border-radius: var(--radius); }
+
+  .card-toggle .chevron {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+  }
+
+  .card.open .card-toggle .chevron { transform: rotate(90deg); }
+
+  .card-toggle .title { font-weight: 600; }
+  .card-toggle .ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .card-body {
+    display: none;
+    padding: 0 1.1rem 1.1rem 2.85rem;
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-body p { margin-bottom: 0.7rem; font-size: 0.87rem; color: var(--text-muted); }
+  .card-body p:last-child { margin-bottom: 0; }
+
+  .label {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-bottom: 0.4rem;
+  }
+
+  .label.doc-says { background: var(--accent-red-bg); color: var(--accent-red); }
+  .label.veronica { background: var(--accent-amber-bg); color: var(--accent-amber); }
+  .label.fix { background: var(--accent-green-bg); color: var(--accent-green); }
+  .label.question { background: var(--accent-blue-bg); color: var(--accent-blue); }
+  .label.owner { background: var(--surface-raised); color: var(--text-muted); border: 1px solid var(--border); }
+
+  .quote {
+    border-left: 2px solid var(--border);
+    padding-left: 0.75rem;
+    margin: 0.5rem 0;
+    font-style: italic;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .toc {
+    margin: 1rem 0 2rem;
+  }
+
+  .toc a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    display: inline-block;
+    padding: 0.25rem 0;
+    transition: color 0.15s;
+  }
+
+  .toc a:hover { color: var(--text); }
+  .toc a + a::before { content: " · "; color: var(--border); margin: 0 0.4rem; }
+
+  @media (max-width: 600px) {
+    body { padding: 0.75rem; }
+    header h1 { font-size: 1.25rem; }
+    .stats { gap: 0.5rem; }
+    .stat { padding: 0.4rem 0.65rem; font-size: 0.78rem; }
+    .card-toggle { padding: 0.85rem 0.9rem; font-size: 0.87rem; }
+    .card-body { padding: 0 0.9rem 0.9rem 2.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>MVP Doc Review</h1>
+  <div class="meta">Veronica &times; Josh — April 14, 2026 &nbsp;·&nbsp; Source: <em>MVP Overview 04.12.26</em></div>
+</header>
+
+<div class="stats">
+  <div class="stat corrections"><span class="num">10</span> Corrections</div>
+  <div class="stat open"><span class="num">8</span> Open Items</div>
+  <div class="stat gaps"><span class="num">5</span> Gaps</div>
+</div>
+
+<nav class="toc">
+  <a href="#corrections">Corrections</a>
+  <a href="#open">Open Items</a>
+  <a href="#gaps">Gaps</a>
+</nav>
+
+<!-- ============ CORRECTIONS ============ -->
+<div class="section-header" id="corrections">
+  <div class="dot" style="background: var(--accent-red);"></div>
+  <h2>Corrections Needed</h2>
+  <span class="count">10</span>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">MVP Scope doesn't say what PL is building</div>
+      <div class="ref">MVP Scope section</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label doc-says">Doc says</span>
+    <p>The MVP Scope bullet list covers league length, venue, price, Fever, WeLevel, and Puttshack roles — but never states what the Putters League platform itself delivers (registration forms, leaderboard, score entry, admin tools).</p>
+    <span class="label veronica">Veronica</span>
+    <div class="quote">"An MVP scope should include what the Putters League website manages. It doesn't actually say what will be available. I think that's table stakes to get your mind around."</div>
+    <span class="label fix">Fix</span>
+    <p>Add a bullet under "The MVP we are building…" that explicitly lists the PL-owned deliverables: player registration/profile pages, score entry URL, score verification URL, check-in ("I'm Here") page, leaderboard (embedded on puttersleague.com), and admin tools (import, pairing, dispute queue).</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">User Data Storage — lead with PL ownership</div>
+      <div class="ref">User Data Storage section</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label doc-says">Doc says</span>
+    <p>"Fever collects Name, Payment and Email → Putters League extracts and uploads to our Admin Site Database → WeLevel API used to generate a contact record in the CRM." The header now says "Emphasize we own the data first" but the body text still leads with Fever.</p>
+    <span class="label veronica">Veronica</span>
+    <div class="quote">"I would voice the user data storage differently. Being more explicit that we own the data first and that we feed any downstream system."</div>
+    <span class="label fix">Fix</span>
+    <p>Rewrite body to lead with: "Putters League owns all player data. Our database is the system of record. Fever is a collection point — we extract purchase data and import it into our Admin Site Database. We then push a copy to WeLevel's CRM via API." The emphasis should be on PL as the canonical source, everything else downstream.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Score entry is at 9 holes, not 18</div>
+      <div class="ref">Player Experience #9</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label doc-says">Doc says</span>
+    <p>"Plays through both rounds, all 18 holes (TBC). Enters their score through the Putters League URL."</p>
+    <span class="label veronica">Veronica</span>
+    <div class="quote">"I think Amanda wants to do it at nine… Yes, 9 and agreement from the whole group. Before you move on, because it resets."</div>
+    <span class="label fix">Fix</span>
+    <p>Change to: score entry happens after each 9-hole round (not after all 18). The Puttshack scoreboard resets between courses, so scores must be captured and confirmed by the group before starting the second course. This also means step 9 triggers twice per league night.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Drop "Pairs" subset terminology — simplify to groups</div>
+      <div class="ref">Player Experience #5 — TBD note</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label doc-says">Doc says</span>
+    <p>"TBD are Pairs 2 person-only groups or do we want to create Parties of 6 combining Pairs, etc"</p>
+    <span class="label veronica">Veronica</span>
+    <div class="quote">"I think there is no point in having a subset terminology that you're paired with, but then the other group changes… having to explain why you have three two-person groups and a party of six is way more complexity than we need, especially for MVP."</div>
+    <span class="label fix">Fix</span>
+    <p>For MVP, remove the concept of "pairs within groups." Players are assigned to groups (2–6 people). Partner requests from registration are honored, but the terminology is just "group." No "pairs," no "parties." Remove the TBD note entirely.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Check-in link SMS timing — move closer to event</div>
+      <div class="ref">Player Experience #6</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label doc-says">Doc says</span>
+    <p>"Receives Putters League SMS + email 4 Hours (TBC) prior to the event start time with a Check In link."</p>
+    <span class="label veronica">Veronica</span>
+    <div class="quote">"If you got a text 4 hours before it, would you be able to find it when you're standing there? … An hour before, half an hour before. Not saying you only have to have it once, but if you send it 4 hours before and it's got a check-in link, what happens if they hit check-in right then?"</div>
+    <span class="label fix">Fix</span>
+    <p>Move the check-in link SMS to ~30–60 minutes before the event (not 4 hours). A 4-hour-old text gets buried. Also, the check-in link shouldn't work until a reasonable window before the event — need to define what happens if someone taps it early.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Leaderboard must be live same-day, not next-day</div>
+      <div class="ref">Player Experience #11</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label doc-says">Doc says</span>
+    <p>"The next day? (TBD) receives Putters League Email digest link to the Putters League Leaderboard."</p>
+    <span class="label veronica">Veronica</span>
+    <div class="quote">"The first thing you do when you save your scores is you go look at the leaderboard and you see where you are, right? That's the whole point of a league. They can't wait until the next day to find out where they sit."</div>
+    <span class="label fix">Fix</span>
+    <p>The leaderboard must update live/near-live on league night. Players should see their standing immediately after scores are submitted. A next-day email digest is fine as a "finalized results" notification, but the leaderboard itself must be accessible and current throughout the evening. If scores are disputed, show an asterisk or "pending" indicator — don't hide the board.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Standings in emails — link only, never embed</div>
+      <div class="ref">Player Experience #14</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label doc-says">Doc says</span>
+    <p>"Receives the Putters League email of final standings and enrollment CTA for next season."</p>
+    <span class="label veronica">Veronica</span>
+    <div class="quote">"I question putting standings in an email, ever. You should always direct back to the live site because if you send out an email and then something changes for some reason and then people go and look at the site and you have to explain why it's different."</div>
+    <span class="label fix">Fix</span>
+    <p>All emails referencing standings should link to the live leaderboard URL, never embed a static snapshot. This applies to every email in the lifecycle — weekly, season-end, all of them.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Fever CSV import frequency — can't wait for "registration close"</div>
+      <div class="ref">Admin Responsibilities — Pre-season</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label doc-says">Doc says</span>
+    <p>"Pre-season (once, after registration closes) — Import the Fever purchase CSV into the database."</p>
+    <span class="label veronica">Veronica</span>
+    <div class="quote">"If you sign up for a league on Tuesday, and the league is not until Monday, and you get no information at all, I think that's a problem… Until there's an automation, fine, do it two times a week."</div>
+    <span class="label fix">Fix</span>
+    <p>Change import cadence to at minimum 2x/week (until automated). If the purchase confirmation tells people to expect a welcome email, that email can't arrive days later. Import drives the CRM record creation which drives the welcome sequence. This is a pre-season AND ongoing activity, not a one-time step.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">On-site coordinator must have a copy of all player data</div>
+      <div class="ref">On-Site Coordination section</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label doc-says">Doc says</span>
+    <p>"PL rep has the full list of attendees name and email…etc" — but only as a brief bullet.</p>
+    <span class="label veronica">Veronica</span>
+    <div class="quote">"Putter's League should also have a copy of all the information if the Puttshack dude didn't do his job and he's arguing. Putter's League must have all of their own information."</div>
+    <span class="label fix">Fix</span>
+    <p>Make this explicit: the PL on-site coordinator carries an independent copy of the full roster (names, groups, tee times, courses) — not dependent on Puttshack's kiosk working correctly. PL owns and controls this data.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Leaderboard should indicate finalized vs. pending scores</div>
+      <div class="ref">Player Experience #10–11</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label doc-says">Doc says</span>
+    <p>No mention of disputed/pending indicators on the leaderboard.</p>
+    <span class="label veronica">Veronica</span>
+    <div class="quote">"If there's an asterisk next to it and says that it's disputed or it's not confirmed, that's fine… When it's finalized, it should show that it's been finalized."</div>
+    <span class="label fix">Fix</span>
+    <p>Add to leaderboard requirements: scores should display a visible status indicator (pending/disputed/finalized). Players should be able to see where they stand immediately, with transparency about which scores are still being verified.</p>
+  </div>
+</div>
+
+<!-- ============ OPEN ITEMS ============ -->
+<div class="section-header" id="open">
+  <div class="dot" style="background: var(--accent-amber);"></div>
+  <h2>Open Items (Needs Decision)</h2>
+  <span class="count">8</span>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">When does registration close relative to league night?</div>
+      <div class="ref">Admin Responsibilities — Pre-season + Before Each Night</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label owner">Needs: Amanda</span>
+    <p>The doc says "after registration closes" but never defines when that is. If a league is Monday at 7pm, does registration close Sunday night? Monday morning? Monday at 5pm?</p>
+    <p>There are several hours of admin work required before league night (import, pairing, roster to Puttshack, trigger notifications). The aspiration is "anyone can join anytime" but the reality is a hard cutoff is needed.</p>
+    <span class="label veronica">Veronica's Position</span>
+    <div class="quote">"I think we need to, with Amanda, come to a decision of, if a league is on Monday, do we lock it down Sunday night, Monday morning, Monday afternoon?"</div>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Group assignment timing — 48 hours vs. same day</div>
+      <div class="ref">Player Experience #5</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label owner">Needs: Amanda + Josh</span>
+    <p>Doc says group assignment email goes out 48 hours before the event. Veronica thinks tee time 48 hours ahead is fine, but the group/pairing assignment can happen same-day.</p>
+    <span class="label veronica">Veronica's Position</span>
+    <div class="quote">"I think having a tee time 2 days before is fine. I think a pairing is something that you can get same day, in my opinion… 48 hours just seems so far for your group assignment."</div>
+    <p>Splitting timing: tee time at 48h, group assignment closer to the event (same day) would also allow later registration cutoff.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">What happens when check-in link is tapped early?</div>
+      <div class="ref">Player Experience #6</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label owner">Needs: Josh (design decision)</span>
+    <p>If the check-in SMS goes out 30–60 minutes early, some players will tap immediately. What should they see? A "too early" message? A countdown? Or does check-in just open a window (e.g., 60 min before through 30 min after)?</p>
+    <span class="label veronica">Veronica's Position</span>
+    <div class="quote">"If you send it 4 hours before and it's got a check-in link, what happens if they hit check-in right then? What's the expectation?"</div>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Course rotation logistics — messaging between rounds</div>
+      <div class="ref">Player Experience #9 (new topic from transcript)</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label owner">Needs: Amanda / Puttshack</span>
+    <p>Puttshack Midtown has 2 courses. Players should play both. After finishing course 1, there needs to be some mechanism directing them to course 2. Puttshack's kiosk may handle this, but PL probably needs supplemental messaging too.</p>
+    <span class="label veronica">Veronica's Position</span>
+    <div class="quote">"I think that with the scope of the MVP, we cannot solve onsite logistics. But I think we should talk about it."</div>
+    <p>Both agreed this is an on-site logistics problem, not a tech problem for MVP. But it needs a plan — even if that plan is "Amanda handles it with a clipboard."</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Walk-up player registration on league night</div>
+      <div class="ref">On-Site Coordination section</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label owner">Needs: Amanda + Josh</span>
+    <p>If someone shows up to league night without pre-registering, they need to register and pay during the evening to get scores. How does that work? Fever on their phone? A special walk-up flow?</p>
+    <span class="label veronica">Veronica's Position</span>
+    <div class="quote">"They will have to register at some point during the night, right? So they can get scores. They can pay, which probably has to be your Fever. It doesn't matter. You just have to have it listed."</div>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">User + System Flows section — delete or rewrite?</div>
+      <div class="ref">User + System Flows section</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label owner">Needs: Josh</span>
+    <p>Josh confirmed this section is unchanged from prior feedback and acknowledged it doesn't work. The Admin Responsibilities section was created as a replacement for the admin side. Veronica was willing to give feedback but flagged "this is not right as written."</p>
+    <div class="quote">"I expect you to either delete this before we send it, or I'm going to give you feedback on it."</div>
+    <p>Decision needed: delete the section, rewrite it incorporating all the corrections above, or replace entirely with a different format.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Document format for Veronica's review</div>
+      <div class="ref">General</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label owner">Needs: Josh + Veronica</span>
+    <p>Google Doc is showing its limitations — Veronica can't see tabs on mobile, images are fuzzy, and she's always reviewing on her phone without a laptop.</p>
+    <div class="quote">"I prefer to look at it on my own device. I don't want to have my laptop here, so I will almost always be on my phone."</div>
+    <p>Josh offered HTML or other formats. Need to decide: keep Google Doc but fix mobile issues, switch to mobile-friendly HTML pages, or some hybrid?</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Auto re-enrollment — future feature scoping</div>
+      <div class="ref">Player Experience #13</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label owner">Needs: Post-MVP discussion</span>
+    <p>Both agreed automatic re-enrollment is a great idea for post-MVP. Would require stored payment (Fever or Stripe) and opt-out emails.</p>
+    <span class="label veronica">Veronica</span>
+    <div class="quote">"At some point, post MVP, we should probably have an automatic reenrollment option… with emails that say, hey, if you don't cancel."</div>
+    <p>Not MVP, but worth logging. Complication: if Fever handles payments, PL doesn't store credit cards. If PL moves to Stripe direct, this becomes possible. Note: Veronica also questioned why PL would pay Fever 30% if PL already has the customer relationship via Stripe.</p>
+  </div>
+</div>
+
+<!-- ============ GAPS ============ -->
+<div class="section-header" id="gaps">
+  <div class="dot" style="background: var(--accent-blue);"></div>
+  <h2>Gaps (In Transcript, Not in Doc)</h2>
+  <span class="count">5</span>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Admin on-site photo verification of scores</div>
+      <div class="ref">Not in doc — discussed during Player Experience #9</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label question">New requirement</span>
+    <p>Veronica raised that the on-site admin (Amanda/Bryan for MVP) should also be taking photos of scoreboards as players finish, not just relying on player-submitted photos. This creates a second source of truth for dispute resolution.</p>
+    <div class="quote">"You're taking a picture and you're gonna use AI to pull the scores. Do you also have your admin who's walking around, who also has to take a picture of it, to help with this whole dispute thing?"</div>
+    <p>At 100 players (~17 groups of 6), this is logistically heavy. But for MVP with Amanda + Bryan present, it's feasible. Add to Admin Responsibilities and On-Site Coordination sections.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">On-site group management — live reassignment capability</div>
+      <div class="ref">Not in doc — discussed in On-Site Coordination</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label question">New requirement</span>
+    <p>When it's not Amanda and Bryan running things, the on-site coordinator will need the ability to move people between groups, add walk-ups, and rebalance on the fly.</p>
+    <div class="quote">"If they have to manage group assembly, potentially live, when it's not Amanda and Bryan, they will need to be able to move people around to different groups, or add people."</div>
+    <p>For MVP this is manual (clipboard). Post-MVP this may need to be an admin tool feature. Either way, the doc should acknowledge this responsibility.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Puttshack scoreboard reset between courses</div>
+      <div class="ref">Not in doc — discussed during score entry (#9)</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label question">New constraint</span>
+    <p>The Puttshack scoreboard resets between the two 9-hole courses. This is why score entry must happen at 9 holes (not 18) — the data is gone once they move to course 2. This has implications for the score entry flow, photo verification timing, and partner confirmation sequence.</p>
+    <p>This constraint isn't documented anywhere in the current doc and should be called out explicitly, since it drives the entire score entry design.</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">WeLevel CRM drip campaign setup is an admin responsibility</div>
+      <div class="ref">Not in doc — discussed during Player Experience #12</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label question">New admin task</span>
+    <p>Veronica mentioned that WeLevel's CRM can manage any-hour-interval drip campaigns, but someone at PL has to actually configure and maintain those campaigns. This is admin work that isn't reflected in the Admin Responsibilities section.</p>
+    <div class="quote">"This does lead to topics related to admin responsibilities of setting up all these drip campaigns and the timing of them."</div>
+    <p>Add to Admin Responsibilities: initial setup and ongoing maintenance of WeLevel email/SMS workflows (welcome sequence, weekly reminders, re-enrollment campaigns, post-season outreach).</p>
+  </div>
+</div>
+
+<div class="card">
+  <button class="card-toggle" onclick="this.parentElement.classList.toggle('open')">
+    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <div>
+      <div class="title">Fever's long-term value — Veronica questions the 30%</div>
+      <div class="ref">Not in doc — discussed during re-enrollment (#13)</div>
+    </div>
+  </button>
+  <div class="card-body">
+    <span class="label question">Strategic note</span>
+    <p>While discussing re-enrollment and Stripe, Veronica questioned why PL would continue paying Fever 30% if PL already has the customer and could process payments directly.</p>
+    <div class="quote">"If you already have it, why would you pay the 30%?"</div>
+    <p>Not an MVP blocker, but a strategic point worth logging. The doc currently assumes Fever generates 100% of registrations. At some point, returning players could re-enroll directly through PL + Stripe, bypassing Fever's cut on renewals.</p>
+  </div>
+</div>
+
+<script>
+  // Expand all / collapse all on double-click of section header
+  document.querySelectorAll('.section-header').forEach(h => {
+    h.addEventListener('dblclick', () => {
+      let section = h;
+      let cards = [];
+      let next = section.nextElementSibling;
+      while (next && !next.classList.contains('section-header')) {
+        if (next.classList.contains('card')) cards.push(next);
+        next = next.nextElementSibling;
+      }
+      const allOpen = cards.every(c => c.classList.contains('open'));
+      cards.forEach(c => allOpen ? c.classList.remove('open') : c.classList.add('open'));
+    });
+  });
+</script>
+
+</body>
+</html>

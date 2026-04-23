@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Putters League — How It Works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #206d00;
+      --primary-container: #38b000;
+      --primary-fixed: #84fe58;
+      --primary-fixed-dim: #69e03e;
+      --on-primary: #ffffff;
+      --on-primary-container: #0d3a00;
+      --secondary: #705d00;
+      --secondary-container: #fdd404;
+      --secondary-fixed: #ffe171;
+      --on-secondary: #ffffff;
+      --on-secondary-container: #6f5c00;
+      --tertiary: #485f83;
+      --tertiary-container: #839ac1;
+      --tertiary-fixed: #d5e3ff;
+      --on-tertiary: #ffffff;
+      --on-tertiary-container: #193252;
+      --background: #f4fcea;
+      --surface: #f4fcea;
+      --surface-container-lowest: #ffffff;
+      --surface-container-low: #eef6e4;
+      --surface-container: #e9f1df;
+      --surface-container-high: #e3ebd9;
+      --on-background: #171e13;
+      --on-surface: #171e13;
+      --on-surface-variant: #3f4a38;
+      --outline: #6e7b66;
+      --outline-variant: #becbb3;
+      --phase-discover: #4ecdc4;
+      --phase-onboard: #ffe66d;
+      --phase-play: #ff6b6b;
+      --phase-end: #c792ea;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--background);
+      color: var(--on-background);
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Page Header */
+    .page-header {
+      margin-bottom: 48px;
+    }
+
+    .page-header-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+
+    .pl-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background: var(--primary);
+      border-radius: 12px;
+      color: var(--on-primary);
+      flex-shrink: 0;
+    }
+
+    .pl-icon .material-symbols-outlined {
+      font-size: 26px;
+    }
+
+    .page-header-top h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--on-background);
+    }
+
+    .page-header h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .page-header p {
+      font-size: 1rem;
+      color: var(--on-surface-variant);
+      max-width: 640px;
+    }
+
+    /* Section headings */
+    .section-heading {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--on-background);
+      margin-bottom: 20px;
+    }
+
+    /* Stack cards */
+    .stack-card {
+      background: var(--surface-container-lowest);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .stack-card-purple { border-left: 5px solid var(--phase-end); }
+    .stack-card-teal { border-left: 5px solid var(--phase-discover); }
+    .stack-card-gold { border-left: 5px solid var(--phase-onboard); }
+
+    .stack-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .stack-label-purple { color: var(--phase-end); }
+    .stack-label-teal { color: var(--phase-discover); }
+    .stack-label-gold { color: #b89a00; }
+
+    .stack-icons {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stack-icons .material-symbols-outlined {
+      font-size: 28px;
+      color: var(--on-surface-variant);
+    }
+
+    .stack-items {
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .stack-footer {
+      font-size: 0.82rem;
+      color: var(--outline);
+      font-style: italic;
+    }
+
+    .stack-main-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-bottom: 6px;
+    }
+
+    .stack-sub-items {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      margin-bottom: 12px;
+      line-height: 1.7;
+    }
+
+    /* Connector arrow */
+    .connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      color: var(--outline);
+    }
+
+    .connector .material-symbols-outlined {
+      font-size: 24px;
+    }
+
+    .connector-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: lowercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Services sub-cards */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .service-sub-card {
+      background: var(--surface-container-low);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .service-sub-card h4 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-bottom: 2px;
+    }
+
+    .service-sub-card .service-role {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .service-sub-card p {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    /* Section B: Have vs Build */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 56px;
+    }
+
+    .col-card {
+      background: var(--surface-container-lowest);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .col-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .col-card ul {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 14px;
+    }
+
+    .col-card ul li {
+      font-size: 0.9rem;
+      padding: 5px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.5;
+    }
+
+    .check-icon {
+      color: var(--primary);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .wrench-icon {
+      color: var(--secondary);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .col-note {
+      font-size: 0.8rem;
+      color: var(--outline);
+      font-style: italic;
+      padding-top: 8px;
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    /* Section C: Costs table */
+    .cost-card {
+      background: var(--surface-container-lowest);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      margin-bottom: 12px;
+    }
+
+    .cost-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .cost-table thead th {
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--outline);
+      padding: 0 0 12px 0;
+      border-bottom: 2px solid var(--outline-variant);
+    }
+
+    .cost-table thead th:last-child {
+      text-align: right;
+    }
+
+    .cost-table tbody td {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+    }
+
+    .cost-table tbody td:last-child {
+      text-align: right;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .cost-table tbody tr:last-child td {
+      border-bottom: none;
+      padding-top: 14px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    .cost-table tbody tr:last-child td:first-child {
+      color: var(--on-surface);
+    }
+
+    .cost-note {
+      font-size: 0.82rem;
+      color: var(--outline);
+      font-style: italic;
+    }
+
+    /* Section D: Roadmap */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .roadmap-card {
+      background: var(--surface-container-lowest);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      position: relative;
+    }
+
+    .roadmap-card-green { border-top: 4px solid var(--primary-container); }
+    .roadmap-card-gold { border-top: 4px solid var(--secondary-container); }
+    .roadmap-card-blue { border-top: 4px solid var(--tertiary-container); }
+
+    .roadmap-badge {
+      display: inline-block;
+      background: var(--primary-fixed);
+      color: var(--on-primary-container);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 100px;
+      margin-bottom: 10px;
+    }
+
+    .roadmap-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--on-surface);
+    }
+
+    .roadmap-card p {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      line-height: 1.6;
+      margin-bottom: 4px;
+    }
+
+    .roadmap-card .build-time {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* Sections spacing */
+    .section {
+      margin-bottom: 56px;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      body {
+        padding: 28px 16px 60px;
+      }
+
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .roadmap-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-header h2 {
+        font-size: 1.4rem;
+      }
+
+      .section-heading {
+        font-size: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="page-header-top">
+      <div class="pl-icon">
+        <span class="material-symbols-outlined">sports_golf</span>
+      </div>
+      <h1>Putters League</h1>
+    </div>
+    <h2>How It Works</h2>
+    <p>Here's how the technology fits together. The short version: players see simple web pages and text messages. Everything else runs behind the scenes.</p>
+  </header>
+
+  <!-- Section A: Layered Stack Diagram -->
+  <section class="section">
+
+    <!-- Top Card: What Players See -->
+    <div class="stack-card stack-card-purple">
+      <div class="stack-label stack-label-purple">WHAT PLAYERS SEE</div>
+      <div class="stack-icons">
+        <span class="material-symbols-outlined">leaderboard</span>
+        <span class="material-symbols-outlined">edit_note</span>
+        <span class="material-symbols-outlined">check_circle</span>
+        <span class="material-symbols-outlined">email</span>
+        <span class="material-symbols-outlined">sms</span>
+      </div>
+      <div class="stack-items">Leaderboard page &middot; Score entry on phone &middot; Check-in page &middot; Emails &middot; Text messages</div>
+      <div class="stack-footer">Players only interact with simple web pages and messages on their phone.</div>
+    </div>
+
+    <!-- Connector -->
+    <div class="connector">
+      <span class="material-symbols-outlined">arrow_downward</span>
+      <span class="connector-label">powered by</span>
+    </div>
+
+    <!-- Middle Card: The Engine -->
+    <div class="stack-card stack-card-teal">
+      <div class="stack-label stack-label-teal">THE ENGINE</div>
+      <div class="stack-icons">
+        <span class="material-symbols-outlined">grid_on</span>
+      </div>
+      <div class="stack-main-text">Google Sheets + Apps Script</div>
+      <div class="stack-sub-items">
+        Pairs players into groups &middot; Calculates standings &middot; Syncs data between services
+      </div>
+      <div class="stack-footer">One spreadsheet runs all the logic. Free, fully owned by Putters League.</div>
+    </div>
+
+    <!-- Connector -->
+    <div class="connector">
+      <span class="material-symbols-outlined">arrow_downward</span>
+      <span class="connector-label">connects to</span>
+    </div>
+
+    <!-- Bottom Card: The Services -->
+    <div class="stack-card stack-card-gold">
+      <div class="stack-label stack-label-gold">THE SERVICES</div>
+      <div class="services-grid">
+        <div class="service-sub-card">
+          <h4>Fever</h4>
+          <div class="service-role">Tickets &amp; Payments</div>
+          <p>Players buy here. Marketplace discovery drives traffic.</p>
+        </div>
+        <div class="service-sub-card">
+          <h4>We Level</h4>
+          <div class="service-role">Emails, SMS, CRM &amp; Website</div>
+          <p>Sends all player communications. Stores contact info. Hosts puttersleague.com.</p>
+        </div>
+        <div class="service-sub-card">
+          <h4>Vercel</h4>
+          <div class="service-role">Web Pages</div>
+          <p>Hosts the leaderboard, score entry, and check-in pages.</p>
+        </div>
+      </div>
+      <div class="stack-footer">Two services we already use + one free hosting platform.</div>
+    </div>
+
+  </section>
+
+  <!-- Section B: What We Have vs. What We Build -->
+  <section class="section">
+    <h2 class="section-heading">What We Have vs. What We Need to Build</h2>
+    <div class="two-col">
+      <div class="col-card">
+        <h3>Already Have</h3>
+        <ul>
+          <li><span class="check-icon">&#10003;</span> Fever: ticketing &amp; payments</li>
+          <li><span class="check-icon">&#10003;</span> We Level: emails, SMS, CRM, website (puttersleague.com)</li>
+          <li><span class="check-icon">&#10003;</span> Google Sheets: data storage</li>
+        </ul>
+        <div class="col-note">Just configure — no code needed</div>
+      </div>
+      <div class="col-card">
+        <h3>Need to Build</h3>
+        <ul>
+          <li><span class="wrench-icon">&#9881;</span> Pairing engine (assigns players to groups)</li>
+          <li><span class="wrench-icon">&#9881;</span> Scoring engine (calculates standings)</li>
+          <li><span class="wrench-icon">&#9881;</span> Player pages (leaderboard, score entry, check-in)</li>
+          <li><span class="wrench-icon">&#9881;</span> Admin dashboard (season setup, score disputes)</li>
+          <li><span class="wrench-icon">&#9881;</span> Data sync (Fever → Sheets → We Level)</li>
+        </ul>
+        <div class="col-note">Build estimate: &lt; 4 weeks. All free tools.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section C: What It Costs -->
+  <section class="section">
+    <h2 class="section-heading">Monthly Operating Costs</h2>
+    <div class="cost-card">
+      <table class="cost-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Monthly Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>We Level (existing subscription)</td>
+            <td>$1,500</td>
+          </tr>
+          <tr>
+            <td>Google Sheets + Apps Script</td>
+            <td>$0</td>
+          </tr>
+          <tr>
+            <td>Vercel (web pages)</td>
+            <td>$0</td>
+          </tr>
+          <tr>
+            <td>Fever commission (active season)</td>
+            <td>~$320–480</td>
+          </tr>
+          <tr>
+            <td>Admin ops (on-site staffing service)</td>
+            <td>~$60–100</td>
+          </tr>
+          <tr>
+            <td>Insurance (amortized)</td>
+            <td>~$40–125</td>
+          </tr>
+          <tr>
+            <td>Total during active season</td>
+            <td>~$1,920–2,205</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cost-note">We Level is the biggest cost and we're already paying for it. Everything else is free or low-cost.</p>
+  </section>
+
+  <!-- Section D: Phased Roadmap -->
+  <section class="section">
+    <h2 class="section-heading">The Roadmap</h2>
+    <div class="roadmap-grid">
+      <div class="roadmap-card roadmap-card-green">
+        <div class="roadmap-badge">WE ARE HERE</div>
+        <h3>MVP</h3>
+        <p>One location, 24–48 players, N weeks</p>
+        <p class="build-time">Build time: &lt; 4 weeks</p>
+      </div>
+      <div class="roadmap-card roadmap-card-gold">
+        <h3>After Season 1</h3>
+        <p>Automated data sync, handicapping, AI recaps, second location</p>
+      </div>
+      <div class="roadmap-card roadmap-card-blue">
+        <h3>After 3+ Seasons</h3>
+        <p>Database upgrade, multi-location rankings, mobile app</p>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

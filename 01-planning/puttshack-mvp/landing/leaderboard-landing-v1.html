@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Putters League — Standings</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --surface: #f7fbf1;
+    --surface-container: #ebefe6;
+    --surface-container-low: #f1f5ec;
+    --surface-container-lowest: #ffffff;
+    --surface-container-highest: #e0e4db;
+    --surface-dim: #d7dbd2;
+    --primary: #206d00;
+    --primary-dark: #164a00;
+    --primary-container: #38b000;
+    --on-primary: #ffffff;
+    --on-surface: #181d17;
+    --on-surface-variant: #42493e;
+    --outline: #73796d;
+    --outline-variant: #becbb3;
+    --tertiary: #b21673;
+    --tertiary-soft: rgba(178, 22, 115, 0.08);
+    --shadow-ambient: rgba(24, 29, 23, 0.06);
+    --shadow-lift: rgba(24, 29, 23, 0.10);
+    --gold: #c08a00;
+    --silver: #7a8690;
+    --bronze: #9c5a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { background: var(--surface); }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--on-surface);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .device-frame {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100dvh;
+    position: relative;
+    background: var(--surface);
+  }
+
+  /* ============ Sticky header ============ */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--surface);
+    padding: 1rem 1.25rem 0.875rem;
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  .wordmark-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .wordmark-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--primary-container);
+    box-shadow: 0 0 0 3px rgba(56, 176, 0, 0.15);
+  }
+
+  .wordmark-text {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .page-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--on-surface);
+  }
+
+  .page-subtitle {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+    margin-top: 0.25rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  /* ============ Live status strip ============ */
+  .status-strip {
+    padding: 0.875rem 1.25rem;
+    background: var(--surface-container-low);
+    border-bottom: 1px solid var(--outline-variant);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    background: var(--tertiary-soft);
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+  }
+
+  .live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--tertiary);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.2); }
+  }
+
+  .live-text {
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tertiary);
+  }
+
+  .status-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--on-surface);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .updated-time {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--on-surface-variant);
+    flex-shrink: 0;
+  }
+
+  /* ============ Segmented view switcher ============ */
+  .view-switcher {
+    padding: 1rem 1.25rem 0.25rem;
+  }
+
+  .segmented {
+    display: flex;
+    gap: 0.25rem;
+    background: var(--surface-container);
+    border-radius: 9999px;
+    padding: 0.25rem;
+  }
+
+  .seg-btn {
+    flex: 1;
+    padding: 0.625rem 0.5rem;
+    border: none;
+    border-radius: 9999px;
+    background: transparent;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .seg-btn.active {
+    background: var(--surface-container-lowest);
+    color: var(--on-surface);
+    box-shadow: 0 2px 8px var(--shadow-ambient);
+  }
+
+  /* ============ Division filter (Current view) ============ */
+  .division-row {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem 0.25rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .division-row::-webkit-scrollbar { display: none; }
+
+  .division-pill {
+    padding: 0.4375rem 0.875rem;
+    border-radius: 9999px;
+    background: transparent;
+    border: 1px solid var(--outline-variant);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+
+  .division-pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+
+  /* ============ View containers ============ */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ============ Podium ============ */
+  .podium-wrap {
+    padding: 1.5rem 1.25rem 0.5rem;
+  }
+
+  .section-label {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    margin-bottom: 0.75rem;
+  }
+
+  .podium {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0;
+  }
+
+  .podium-spot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    flex: 1;
+    max-width: 130px;
+  }
+
+  .podium-spot.first { order: 2; }
+  .podium-spot.second { order: 1; }
+  .podium-spot.third { order: 3; }
+
+  .podium-medal {
+    font-family: 'Lexend', sans-serif;
+    font-weight: 800;
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+    margin-bottom: 0.25rem;
+  }
+
+  .podium-spot.first .podium-medal { color: var(--gold); }
+  .podium-spot.second .podium-medal { color: var(--silver); }
+  .podium-spot.third .podium-medal { color: var(--bronze); }
+
+  .podium-avatar {
+    border-radius: 50%;
+    background: var(--surface-container);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lexend', sans-serif;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .podium-spot.first .podium-avatar {
+    width: 72px; height: 72px;
+    font-size: 1.375rem;
+    background: linear-gradient(135deg, var(--primary), var(--primary-container));
+    color: white;
+    box-shadow: 0 6px 24px rgba(32, 109, 0, 0.28);
+    border: 3px solid #fff;
+  }
+
+  .podium-spot.second .podium-avatar,
+  .podium-spot.third .podium-avatar {
+    width: 54px; height: 54px;
+    font-size: 1rem;
+    border: 2px solid var(--surface);
+  }
+
+  .podium-name {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.15;
+    max-width: 108px;
+  }
+
+  .podium-spot.first .podium-name { font-size: 0.9375rem; }
+
+  .podium-points {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: var(--on-surface);
+    margin-top: 0.25rem;
+    letter-spacing: -0.01em;
+  }
+
+  .podium-spot.first .podium-points {
+    font-size: 1.375rem;
+    color: var(--primary);
+  }
+
+  .podium-points .pt-label {
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+    letter-spacing: 0.06em;
+    margin-left: 0.2rem;
+    text-transform: uppercase;
+  }
+
+  /* ============ Standings list ============ */
+  .standings-wrap {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .standings-card {
+    background: var(--surface-container-lowest);
+    border-radius: 1.25rem;
+    box-shadow: 0 4px 20px var(--shadow-ambient);
+    overflow: hidden;
+  }
+
+  .standings-header {
+    display: grid;
+    grid-template-columns: 32px 1fr 70px 40px;
+    gap: 0.625rem;
+    padding: 0.875rem 1.25rem;
+    background: var(--surface-container-low);
+    align-items: center;
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  .standings-header span {
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+  }
+
+  .standings-header span:nth-child(3) { text-align: right; }
+  .standings-header span:nth-child(4) { text-align: center; }
+
+  .standing-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 70px 40px;
+    gap: 0.625rem;
+    padding: 0.875rem 1.25rem;
+    align-items: center;
+    cursor: pointer;
+    border-bottom: 1px solid var(--surface-container);
+    transition: background 0.12s ease;
+  }
+
+  .standing-row:last-child { border-bottom: none; }
+  .standing-row:hover, .standing-row:active { background: var(--surface-container-low); }
+
+  .standing-rank {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--on-surface-variant);
+    text-align: center;
+  }
+
+  .standing-player {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+
+  .standing-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--surface-container);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+
+  .standing-name-wrap { min-width: 0; }
+
+  .standing-name {
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .standing-meta {
+    font-size: 0.6875rem;
+    color: var(--on-surface-variant);
+    font-weight: 500;
+    margin-top: 0.05rem;
+  }
+
+  .standing-points {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    text-align: right;
+    letter-spacing: -0.01em;
+  }
+
+  .standing-movement {
+    text-align: center;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .move-up { color: var(--primary); }
+  .move-down { color: var(--tertiary); }
+  .move-same { color: var(--outline-variant); }
+
+  .move-arrow {
+    font-size: 0.625rem;
+    line-height: 1;
+  }
+
+  /* Expanded detail */
+  .standing-detail {
+    grid-column: 1 / -1;
+    padding: 0.25rem 1.25rem 0.25rem 4rem;
+    display: none;
+  }
+
+  .standing-row.expanded + .standing-detail {
+    display: block;
+    padding: 0 1.25rem 0.875rem 4rem;
+  }
+
+  .week-scores {
+    display: flex;
+    gap: 0.375rem;
+    flex-wrap: wrap;
+    margin-top: 0.25rem;
+  }
+
+  .week-chip {
+    background: var(--surface-container);
+    border-radius: 0.5rem;
+    padding: 0.375rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 44px;
+  }
+
+  .week-chip .wk {
+    color: var(--on-surface-variant);
+    font-weight: 600;
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .week-chip .sc {
+    font-family: 'Lexend', sans-serif;
+    color: var(--on-surface);
+    font-size: 0.875rem;
+    font-weight: 800;
+  }
+
+  .week-chip.upcoming {
+    background: transparent;
+    border: 1px dashed var(--outline-variant);
+  }
+
+  .week-chip.upcoming .sc { color: var(--outline); font-weight: 600; }
+
+  /* ============ Past Seasons view ============ */
+  .season-list {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .season-card {
+    background: var(--surface-container-lowest);
+    border-radius: 1rem;
+    padding: 1.125rem 1.25rem;
+    box-shadow: 0 2px 12px var(--shadow-ambient);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .season-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px var(--shadow-lift);
+  }
+
+  .season-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .season-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .season-dates {
+    font-size: 0.75rem;
+    color: var(--on-surface-variant);
+    font-weight: 500;
+    margin-top: 0.125rem;
+  }
+
+  .season-status {
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    background: var(--surface-container);
+    color: var(--on-surface-variant);
+    flex-shrink: 0;
+  }
+
+  .season-winner {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--surface-container);
+  }
+
+  .winner-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f5cf3f, #c08a00);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .winner-label {
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+  }
+
+  .winner-name {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .winner-score {
+    margin-left: auto;
+    font-family: 'Lexend', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--primary);
+  }
+
+  .winner-score .pt-label {
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+    letter-spacing: 0.06em;
+    margin-left: 0.15rem;
+    text-transform: uppercase;
+  }
+
+  .season-stats {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.625rem;
+    font-size: 0.75rem;
+    color: var(--on-surface-variant);
+    font-weight: 600;
+  }
+
+  .season-stats .stat strong {
+    color: var(--on-surface);
+    font-family: 'Lexend', sans-serif;
+    font-weight: 800;
+    margin-right: 0.2rem;
+  }
+
+  /* ============ Footer ============ */
+  .foot {
+    padding: 1.5rem 1.25rem 2.5rem;
+    text-align: center;
+    border-top: 1px solid var(--outline-variant);
+    margin-top: 1rem;
+  }
+
+  .affiliations {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.875rem;
+    margin-bottom: 1rem;
+  }
+
+  .affil-badge {
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    padding: 0.3125rem 0.625rem;
+    border: 1px solid var(--outline-variant);
+    border-radius: 4px;
+  }
+
+  .foot-cta {
+    font-size: 0.8125rem;
+    color: var(--on-surface-variant);
+    margin-bottom: 0.5rem;
+  }
+
+  .foot-cta a {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .foot-tag {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--outline);
+  }
+
+  /* Scoring legend */
+  .legend {
+    margin: 0 1.25rem 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--surface-container-low);
+    border-radius: 0.625rem;
+    font-size: 0.75rem;
+    color: var(--on-surface-variant);
+    line-height: 1.5;
+  }
+
+  .legend strong {
+    color: var(--on-surface);
+    font-weight: 700;
+  }
+
+  /* Empty state for pre-season past-seasons tab */
+  .empty {
+    padding: 3rem 2rem;
+    text-align: center;
+    color: var(--on-surface-variant);
+  }
+  .empty h3 {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--on-surface);
+    margin-bottom: 0.375rem;
+  }
+  .empty p { font-size: 0.875rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="device-frame">
+
+  <!-- ============ Header ============ -->
+  <header class="app-header">
+    <div class="wordmark-row">
+      <span class="wordmark-dot" aria-hidden="true"></span>
+      <span class="wordmark-text">Putters League</span>
+    </div>
+    <h1 class="page-title" data-hook="league-name">Puttshack — Midtown ATL — June</h1>
+    <div class="page-subtitle">Season Standings</div>
+  </header>
+
+  <!-- ============ Status strip ============ -->
+  <div class="status-strip" data-hook="status-strip">
+    <div class="status-left">
+      <span class="live-indicator">
+        <span class="live-dot"></span>
+        <span class="live-text">Live</span>
+      </span>
+      <span class="status-label" data-hook="status-label">Week 3 of 4 in progress</span>
+    </div>
+    <span class="updated-time" data-hook="status-updated">Updated just now</span>
+  </div>
+
+  <!-- ============ View switcher ============ -->
+  <div class="view-switcher">
+    <div class="segmented" role="tablist">
+      <button class="seg-btn active" data-view="current" role="tab" aria-selected="true">Current Season</button>
+      <button class="seg-btn" data-view="past" role="tab" aria-selected="false">Past Seasons</button>
+    </div>
+  </div>
+
+  <!-- ============ CURRENT view ============ -->
+  <section class="view active" data-view-panel="current">
+
+    <!-- Podium -->
+    <div class="podium-wrap">
+      <div class="section-label">Top of the table</div>
+      <div class="podium" data-hook="podium">
+        <div class="podium-spot second">
+          <div class="podium-medal">2nd</div>
+          <div class="podium-avatar" data-initials>RC</div>
+          <div class="podium-name">Rachel C.</div>
+          <div class="podium-points"><span data-points>412</span><span class="pt-label">pts</span></div>
+        </div>
+        <div class="podium-spot first">
+          <div class="podium-medal">Leading</div>
+          <div class="podium-avatar" data-initials>MT</div>
+          <div class="podium-name">Marcus T.</div>
+          <div class="podium-points"><span data-points>428</span><span class="pt-label">pts</span></div>
+        </div>
+        <div class="podium-spot third">
+          <div class="podium-medal">3rd</div>
+          <div class="podium-avatar" data-initials>DP</div>
+          <div class="podium-name">Devin P.</div>
+          <div class="podium-points"><span data-points>397</span><span class="pt-label">pts</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <strong>Scoring:</strong> Puttshack points format — higher total wins. Supertubes add up to 50 bonus points per round. Scores aggregate across both 9-hole courses each night.
+    </div>
+
+    <!-- Full standings -->
+    <div class="standings-wrap">
+      <div class="section-label">Full standings</div>
+      <div class="standings-card" data-hook="standings">
+        <div class="standings-header">
+          <span>#</span>
+          <span>Player</span>
+          <span>Points</span>
+          <span>&Delta;</span>
+        </div>
+
+        <!-- Rows 1-3 (also on podium but shown here for completeness) -->
+        <div class="standing-row" data-row>
+          <div class="standing-rank">1</div>
+          <div class="standing-player">
+            <div class="standing-avatar">MT</div>
+            <div class="standing-name-wrap">
+              <div class="standing-name">Marcus T.</div>
+              <div class="standing-meta">3 nights played</div>
+            </div>
+          </div>
+          <div class="standing-points">428</div>
+          <div class="standing-movement move-same"><span class="move-arrow">—</span></div>
+        </div>
+        <div class="standing-detail">
+          <div class="week-scores">
+            <div class="week-chip"><span class="wk">Wk 1</span><span class="sc">142</span></div>
+            <div class="week-chip"><span class="wk">Wk 2</span><span class="sc">148</span></div>
+            <div class="week-chip"><span class="wk">Wk 3</span><span class="sc">138</span></div>
+            <div class="week-chip upcoming"><span class="wk">Wk 4</span><span class="sc">—</span></div>
+          </div>
+        </div>
+
+        <div class="standing-row" data-row>
+          <div class="standing-rank">2</div>
+          <div class="standing-player">
+            <div class="standing-avatar">RC</div>
+            <div class="standing-name-wrap">
+              <div class="standing-name">Rachel C.</div>
+              <div class="standing-meta">3 nights played</div>
+            </div>
+          </div>
+          <div class="standing-points">412</div>
+          <div class="standing-movement move-up"><span class="move-arrow">▲</span>1</div>
+        </div>
+        <div class="standing-detail">
+          <div class="week-scores">
+            <div class="week-chip"><span class="wk">Wk 1</span><span class="sc">131</span></div>
+            <div class="week-chip"><span class="wk">Wk 2</span><span class="sc">139</span></div>
+            <div class="week-chip"><span class="wk">Wk 3</span><span class="sc">142</span></div>
+            <div class="week-chip upcoming"><span class="wk">Wk 4</span><span class="sc">—</span></div>
+          </div>
+        </div>
+
+        <div class="standing-row" data-row>
+          <div class="standing-rank">3</div>
+          <div class="standing-player">
+            <div class="standing-avatar">DP</div>
+            <div class="standing-name-wrap">
+              <div class="standing-name">Devin P.</div>
+              <div class="standing-meta">3 nights played</div>
+            </div>
+          </div>
+          <div class="standing-points">397</div>
+          <div class="standing-movement move-down"><span class="move-arrow">▼</span>1</div>
+        </div>
+        <div class="standing-detail">
+          <div class="week-scores">
+            <div class="week-chip"><span class="wk">Wk 1</span><span class="sc">140</span></div>
+            <div class="week-chip"><span class="wk">Wk 2</span><span class="sc">135</span></div>
+            <div class="week-chip"><span class="wk">Wk 3</span><span class="sc">122</span></div>
+            <div class="week-chip upcoming"><span class="wk">Wk 4</span><span class="sc">—</span></div>
+          </div>
+        </div>
+
+        <div class="standing-row" data-row>
+          <div class="standing-rank">4</div>
+          <div class="standing-player">
+            <div class="standing-avatar">AK</div>
+            <div class="standing-name-wrap">
+              <div class="standing-name">Aisha K.</div>
+              <div class="standing-meta">3 nights played</div>
+            </div>
+          </div>
+          <div class="standing-points">389</div>
+          <div class="standing-movement move-up"><span class="move-arrow">▲</span>2</div>
+        </div>
+        <div class="standing-detail">
+          <div class="week-scores">
+            <div class="week-chip"><span class="wk">Wk 1</span><span class="sc">125</span></div>
+            <div class="week-chip"><span class="wk">Wk 2</span><span class="sc">128</span></div>
+            <div class="week-chip"><span class="wk">Wk 3</span><span class="sc">136</span></div>
+            <div class="week-chip upcoming"><span class="wk">Wk 4</span><span class="sc">—</span></div>
+          </div>
+        </div>
+
+        <div class="standing-row" data-row>
+          <div class="standing-rank">5</div>
+          <div class="standing-player">
+            <div class="standing-avatar">JS</div>
+            <div class="standing-name-wrap">
+              <div class="standing-name">Jordan S.</div>
+              <div class="standing-meta">3 nights played</div>
+            </div>
+          </div>
+          <div class="standing-points">376</div>
+          <div class="standing-movement move-same"><span class="move-arrow">—</span></div>
+        </div>
+        <div class="standing-detail">
+          <div class="week-scores">
+            <div class="week-chip"><span class="wk">Wk 1</span><span class="sc">124</span></div>
+            <div class="week-chip"><span class="wk">Wk 2</span><span class="sc">131</span></div>
+            <div class="week-chip"><span class="wk">Wk 3</span><span class="sc">121</span></div>
+            <div class="week-chip upcoming"><span class="wk">Wk 4</span><span class="sc">—</span></div>
+          </div>
+        </div>
+
+        <div class="standing-row" data-row>
+          <div class="standing-rank">6</div>
+          <div class="standing-player">
+            <div class="standing-avatar">LR</div>
+            <div class="standing-name-wrap">
+              <div class="standing-name">Luis R.</div>
+              <div class="standing-meta">3 nights played</div>
+            </div>
+          </div>
+          <div class="standing-points">364</div>
+          <div class="standing-movement move-down"><span class="move-arrow">▼</span>2</div>
+        </div>
+        <div class="standing-detail">
+          <div class="week-scores">
+            <div class="week-chip"><span class="wk">Wk 1</span><span class="sc">130</span></div>
+            <div class="week-chip"><span class="wk">Wk 2</span><span class="sc">121</span></div>
+            <div class="week-chip"><span class="wk">Wk 3</span><span class="sc">113</span></div>
+            <div class="week-chip upcoming"><span class="wk">Wk 4</span><span class="sc">—</span></div>
+          </div>
+        </div>
+
+        <div class="standing-row" data-row>
+          <div class="standing-rank">7</div>
+          <div class="standing-player">
+            <div class="standing-avatar">EM</div>
+            <div class="standing-name-wrap">
+              <div class="standing-name">Emma M.</div>
+              <div class="standing-meta">3 nights played</div>
+            </div>
+          </div>
+          <div class="standing-points">358</div>
+          <div class="standing-movement move-up"><span class="move-arrow">▲</span>3</div>
+        </div>
+        <div class="standing-detail">
+          <div class="week-scores">
+            <div class="week-chip"><span class="wk">Wk 1</span><span class="sc">114</span></div>
+            <div class="week-chip"><span class="wk">Wk 2</span><span class="sc">119</span></div>
+            <div class="week-chip"><span class="wk">Wk 3</span><span class="sc">125</span></div>
+            <div class="week-chip upcoming"><span class="wk">Wk 4</span><span class="sc">—</span></div>
+          </div>
+        </div>
+
+        <div class="standing-row" data-row>
+          <div class="standing-rank">8</div>
+          <div class="standing-player">
+            <div class="standing-avatar">TW</div>
+            <div class="standing-name-wrap">
+              <div class="standing-name">Tom W.</div>
+              <div class="standing-meta">3 nights played</div>
+            </div>
+          </div>
+          <div class="standing-points">351</div>
+          <div class="standing-movement move-same"><span class="move-arrow">—</span></div>
+        </div>
+        <div class="standing-detail">
+          <div class="week-scores">
+            <div class="week-chip"><span class="wk">Wk 1</span><span class="sc">118</span></div>
+            <div class="week-chip"><span class="wk">Wk 2</span><span class="sc">122</span></div>
+            <div class="week-chip"><span class="wk">Wk 3</span><span class="sc">111</span></div>
+            <div class="week-chip upcoming"><span class="wk">Wk 4</span><span class="sc">—</span></div>
+          </div>
+        </div>
+
+        <div class="standing-row" data-row>
+          <div class="standing-rank">9</div>
+          <div class="standing-player">
+            <div class="standing-avatar">PG</div>
+            <div class="standing-name-wrap">
+              <div class="standing-name">Priya G.</div>
+              <div class="standing-meta">3 nights played</div>
+            </div>
+          </div>
+          <div class="standing-points">342</div>
+          <div class="standing-movement move-up"><span class="move-arrow">▲</span>1</div>
+        </div>
+        <div class="standing-detail">
+          <div class="week-scores">
+            <div class="week-chip"><span class="wk">Wk 1</span><span class="sc">108</span></div>
+            <div class="week-chip"><span class="wk">Wk 2</span><span class="sc">115</span></div>
+            <div class="week-chip"><span class="wk">Wk 3</span><span class="sc">119</span></div>
+            <div class="week-chip upcoming"><span class="wk">Wk 4</span><span class="sc">—</span></div>
+          </div>
+        </div>
+
+        <div class="standing-row" data-row>
+          <div class="standing-rank">10</div>
+          <div class="standing-player">
+            <div class="standing-avatar">BK</div>
+            <div class="standing-name-wrap">
+              <div class="standing-name">Ben K.</div>
+              <div class="standing-meta">3 nights played</div>
+            </div>
+          </div>
+          <div class="standing-points">336</div>
+          <div class="standing-movement move-down"><span class="move-arrow">▼</span>3</div>
+        </div>
+        <div class="standing-detail">
+          <div class="week-scores">
+            <div class="week-chip"><span class="wk">Wk 1</span><span class="sc">128</span></div>
+            <div class="week-chip"><span class="wk">Wk 2</span><span class="sc">108</span></div>
+            <div class="week-chip"><span class="wk">Wk 3</span><span class="sc">100</span></div>
+            <div class="week-chip upcoming"><span class="wk">Wk 4</span><span class="sc">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAST view ============ -->
+  <section class="view" data-view-panel="past">
+    <div class="season-list">
+      <div class="section-label" style="padding: 0 0 0.25rem;">Completed seasons · 1 venue</div>
+
+      <article class="season-card">
+        <div class="season-card-header">
+          <div>
+            <div class="season-title">Spring '26</div>
+            <div class="season-dates">Mar 5 – Mar 26 · Puttshack Midtown ATL</div>
+          </div>
+          <span class="season-status">Final</span>
+        </div>
+        <div class="season-winner">
+          <div class="winner-icon" aria-hidden="true">🏆</div>
+          <div>
+            <div class="winner-label">Champion</div>
+            <div class="winner-name">Marcus T.</div>
+          </div>
+          <div class="winner-score">567<span class="pt-label">pts</span></div>
+        </div>
+        <div class="season-stats">
+          <span class="stat"><strong>86</strong>players</span>
+          <span class="stat"><strong>4</strong>nights</span>
+          <span class="stat"><strong>3</strong>divisions</span>
+        </div>
+      </article>
+
+      <article class="season-card">
+        <div class="season-card-header">
+          <div>
+            <div class="season-title">Winter '26</div>
+            <div class="season-dates">Jan 8 – Jan 29 · Puttshack Midtown ATL</div>
+          </div>
+          <span class="season-status">Final</span>
+        </div>
+        <div class="season-winner">
+          <div class="winner-icon" aria-hidden="true">🏆</div>
+          <div>
+            <div class="winner-label">Champion</div>
+            <div class="winner-name">Devin P.</div>
+          </div>
+          <div class="winner-score">542<span class="pt-label">pts</span></div>
+        </div>
+        <div class="season-stats">
+          <span class="stat"><strong>72</strong>players</span>
+          <span class="stat"><strong>4</strong>nights</span>
+          <span class="stat"><strong>3</strong>divisions</span>
+        </div>
+      </article>
+
+      <article class="season-card">
+        <div class="season-card-header">
+          <div>
+            <div class="season-title">Founder's League</div>
+            <div class="season-dates">Oct 2 – Oct 23 '25 · Puttshack Midtown ATL</div>
+          </div>
+          <span class="season-status">Final</span>
+        </div>
+        <div class="season-winner">
+          <div class="winner-icon" aria-hidden="true">🏆</div>
+          <div>
+            <div class="winner-label">Champion</div>
+            <div class="winner-name">Rachel C.</div>
+          </div>
+          <div class="winner-score">521<span class="pt-label">pts</span></div>
+        </div>
+        <div class="season-stats">
+          <span class="stat"><strong>48</strong>players</span>
+          <span class="stat"><strong>4</strong>nights</span>
+          <span class="stat"><strong>2</strong>divisions</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ Footer ============ -->
+  <footer class="foot">
+    <div class="foot-cta">
+      Not in the league yet? <a href="#" data-hook="join-link">Join the next season →</a>
+    </div>
+    <div class="foot-tag">Putting League · Built for competitive play</div>
+  </footer>
+
+</div>
+
+<script>
+  // View switcher
+  document.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.view;
+      document.querySelectorAll('.seg-btn').forEach(b => {
+        const active = b.dataset.view === target;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-view-panel]').forEach(p => {
+        p.classList.toggle('active', p.dataset.viewPanel === target);
+      });
+    });
+  });
+
+  // Division filter (visual only in POC)
+  document.querySelectorAll('.division-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.division-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+    });
+  });
+
+  // Expand row to show week-by-week
+  document.querySelectorAll('[data-row]').forEach(row => {
+    row.addEventListener('click', () => {
+      row.classList.toggle('expanded');
+    });
+  });
+</script>
+</body>
+</html>

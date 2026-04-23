@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Putters League — App Wireframes v2</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "outline": "#6e7b66",
+            "primary-fixed": "#84fe58",
+            "on-background": "#181d17",
+            "primary-fixed-dim": "#69e03e",
+            "surface-container-low": "#eef6e4",
+            "on-tertiary-fixed-variant": "#30486a",
+            "secondary-fixed": "#ffe171",
+            "secondary-container": "#fdd404",
+            "surface-container-highest": "#dde5d4",
+            "surface-container-high": "#e3ebd9",
+            "error": "#ba1a1a",
+            "background": "#f7fbf1",
+            "tertiary": "#485f83",
+            "secondary": "#705d00",
+            "error-container": "#ffdad6",
+            "on-primary": "#ffffff",
+            "on-tertiary-container": "#193252",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#6f5c00",
+            "tertiary-container": "#839ac1",
+            "on-tertiary-fixed": "#001c3b",
+            "surface-bright": "#f7fbf1",
+            "on-tertiary": "#ffffff",
+            "inverse-primary": "#69e03e",
+            "on-surface-variant": "#41493d",
+            "inverse-on-surface": "#ecf3e4",
+            "on-error": "#ffffff",
+            "on-primary-fixed-variant": "#165200",
+            "on-primary-fixed": "#052100",
+            "surface-variant": "#dee5d5",
+            "primary": "#38b000",
+            "surface-dim": "#d7ded1",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed-dim": "#e9c400",
+            "inverse-surface": "#2d322c",
+            "surface-container": "#ebefe6",
+            "surface": "#f7fbf1",
+            "on-error-container": "#93000a",
+            "on-secondary-fixed-variant": "#554600",
+            "tertiary-fixed": "#d5e3ff",
+            "on-primary-container": "#0d3a00",
+            "tertiary-fixed-dim": "#b0c8f0",
+            "primary-container": "#38b000",
+            "on-secondary-fixed": "#221b00",
+            "surface-tint": "#38b000",
+            "outline-variant": "#c2c9bc",
+            "on-surface": "#181d17"
+          },
+          fontFamily: {
+            "headline": ["Lexend"],
+            "body": ["Lexend"],
+            "label": ["Plus Jakarta Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    body { font-family: 'Lexend', sans-serif; margin: 0; background: #d5ddcb; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .phone-scroll::-webkit-scrollbar { display: none; }
+    .phone-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div style="text-align: center; padding: 16px; font-size: 12px; color: #6e7b66; font-family: 'Lexend', sans-serif;">
+    Putters League App Wireframes v2 — March 2026 — Interactive prototype. Click through screens using the tab bar and buttons.
+  </div>
+  <script type="text/babel">
+const { useState } = React;
+
+// ===== SHARED: Status Bar =====
+const StatusBar = () => (
+  <div className="flex justify-between items-center px-5 py-1.5 bg-[#f6f8f5] text-on-background text-xs font-medium">
+    <span className="font-semibold">9:41</span>
+    <div className="flex items-center gap-1.5">
+      <span>●●●●○</span>
+      <span>WiFi</span>
+      <span>🔋 87%</span>
+    </div>
+  </div>
+);
+
+// ===== SHARED: Top App Bar =====
+const TopAppBar = ({ title, showBack, onBack, rightIcon }) => (
+  <header className="sticky top-0 z-40 bg-[#f6f8f5] border-b border-[#ebefe6]">
+    <div className="flex justify-between items-center w-full px-4 py-3">
+      <div className="flex items-center gap-2">
+        {showBack ? (
+          <button onClick={onBack} className="material-symbols-outlined text-[#38b000] active:scale-90 transition-transform p-1 rounded-full hover:bg-[#ebefe6]/50">arrow_back</button>
+        ) : (
+          <span className="material-symbols-outlined text-[#38b000]">menu</span>
+        )}
+        <span className="font-['Lexend'] font-black tracking-tighter text-lg uppercase text-[#206d00] italic">{title || 'PUTTERS LEAGUE'}</span>
+      </div>
+      <div className="flex gap-2 items-center">
+        {rightIcon && (
+          <button className="material-symbols-outlined text-on-surface-variant hover:bg-[#ebefe6]/50 transition-colors p-1.5 rounded-full active:scale-95">
+            {rightIcon}
+          </button>
+        )}
+        <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-[#38b000] bg-surface-container-high flex items-center justify-center">
+          <span className="material-symbols-outlined text-on-surface-variant text-base">person</span>
+        </div>
+      </div>
+    </div>
+  </header>
+);
+
+// ===== SHARED: Bottom Nav =====
+const BottomNav = ({ activeTab, onTabChange }) => {
+  const tabs = [
+    { id: "events", label: "Events", icon: "flag_circle" },
+    { id: "leaderboard", label: "Leaders", icon: "leaderboard" },
+    { id: "scorecard", label: "Scorecard", icon: "edit_note" },
+    { id: "profile", label: "Profile", icon: "person" },
+  ];
+  return (
+    <nav className="flex justify-around items-center px-2 pb-4 pt-1.5 bg-[#f6f8f5]/90 backdrop-blur-xl border-t border-[#ebefe6]">
+      {tabs.map(t => (
+        <button
+          key={t.id}
+          onClick={() => onTabChange(t.id)}
+          className={`flex flex-col items-center justify-center px-3 py-1.5 transition-all duration-200 active:scale-90 rounded-full ${
+            activeTab === t.id
+              ? 'bg-[#38b000] text-white scale-105'
+              : 'text-on-surface-variant hover:text-[#206d00]'
+          }`}
+        >
+          <span
+            className="material-symbols-outlined text-xl"
+            style={activeTab === t.id ? { fontVariationSettings: "'FILL' 1" } : {}}
+          >{t.icon}</span>
+          <span className="font-['Plus_Jakarta_Sans'] font-semibold text-[10px] tracking-wide uppercase mt-0.5">{t.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+};
+
+// ===== SHARED: Badge =====
+const Badge = ({ text, variant = "primary" }) => {
+  const styles = {
+    primary: "bg-[#38b000]/15 text-[#38b000]",
+    warning: "bg-[#f57c00]/15 text-[#f57c00]",
+    info: "bg-[#1565C0]/15 text-[#1565C0]",
+    success: "bg-[#38b000]/15 text-[#206d00]",
+    error: "bg-[#ba1a1a]/15 text-[#ba1a1a]",
+    gold: "bg-[#fdd404]/20 text-[#705d00]",
+    secondary: "bg-secondary-container/30 text-secondary",
+  };
+  return (
+    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase ${styles[variant] || styles.primary}`}>
+      {text}
+    </span>
+  );
+};
+
+// ===== SHARED: Button =====
+const Button = ({ children, variant = "primary", onClick, full }) => {
+  const styles = {
+    primary: "bg-[#38b000] text-white hover:bg-[#206d00] shadow-sm",
+    outline: "bg-transparent text-[#38b000] border-2 border-[#38b000] hover:bg-[#38b000]/5",
+    danger: "bg-[#ba1a1a] text-white hover:bg-[#93000a] shadow-sm",
+  };
+  return (
+    <button
+      onClick={onClick}
+      className={`${styles[variant]} px-6 py-3 rounded-lg font-bold text-sm tracking-tight cursor-pointer active:scale-[0.97] transition-all duration-200 uppercase ${full ? 'w-full' : ''}`}
+    >
+      {children}
+    </button>
+  );
+};
+
+// ===== SCREEN 1: EVENT LIST =====
+const EventListScreen = ({ onSelectEvent }) => {
+  const [filter, setFilter] = useState("upcoming");
+  const events = [
+    { id: 1, name: "Puttshack Atlanta League", type: "League", date: "Every Tuesday", weeks: "Week 3 of 8", location: "Puttshack, Atlanta GA", division: "All Divisions", fee: "$25/week", status: "In Progress", players: 42 },
+    { id: 2, name: "PLC Spring Championship", type: "Tournament", date: "Mar 15, 2026", location: "The Fringe, Roswell GA", division: "Pro • Amateur • Women's", fee: "$185 / $65", status: "Registration Open", players: 28 },
+    { id: 3, name: "Myrtle Beach Invitational", type: "Tournament", date: "Apr 5–6, 2026", location: "Mt. Atlanticus, Myrtle Beach SC", division: "Pro • Amateur", fee: "$185 / $65", status: "Registration Open", players: 16 },
+    { id: 4, name: "PopStroke Houston League", type: "League", date: "Every Wednesday", weeks: "Starts Mar 4", location: "PopStroke, Houston TX", division: "All Divisions", fee: "$20/week", status: "Enrollment Open", players: 0 },
+  ];
+  const filters = ["upcoming", "in progress", "past"];
+
+  return (
+    <div>
+      {/* Filter Pills */}
+      <div className="px-4 py-3 bg-[#f6f8f5] flex gap-2">
+        {filters.map(f => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            className={`px-4 py-1.5 rounded-full text-xs font-bold tracking-wide capitalize transition-all active:scale-95 ${
+              filter === f
+                ? 'bg-[#38b000] text-white shadow-sm'
+                : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'
+            }`}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+
+      {/* Event Cards */}
+      <div className="px-4 py-2 flex flex-col gap-3">
+        {events.map(e => (
+          <div
+            key={e.id}
+            onClick={() => onSelectEvent(e)}
+            className="bg-white rounded-xl p-4 cursor-pointer border border-[#ebefe6] hover:shadow-md transition-all active:scale-[0.98] duration-200"
+          >
+            <div className="flex justify-between items-start mb-2.5">
+              <div>
+                <h3 className="font-bold text-sm text-on-background mb-1.5 leading-tight">{e.name}</h3>
+                <div className="flex gap-1.5 flex-wrap">
+                  <Badge text={e.type} variant={e.type === "League" ? "info" : "primary"} />
+                  <Badge text={e.status} variant={e.status === "In Progress" ? "warning" : "success"} />
+                </div>
+              </div>
+              {e.players > 0 && (
+                <span className="text-[11px] font-medium text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">{e.players} players</span>
+              )}
+            </div>
+            <div className="text-xs text-on-surface-variant space-y-1">
+              <div className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-sm text-secondary">calendar_today</span>
+                <span>{e.date}</span>
+                {e.weeks && <span className="text-[#f57c00] font-bold">• {e.weeks}</span>}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-sm text-secondary">location_on</span>
+                <span>{e.location}</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-sm text-secondary">sports_golf</span>
+                  <span>{e.division}</span>
+                </div>
+                <span className="font-black text-[#38b000] text-sm">{e.fee}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ===== SCREEN 2: EVENT DETAIL =====
+const EventDetailScreen = ({ event, onBack, onStartScoring }) => {
+  const ev = event || { name: "PLC Spring Championship", type: "Tournament", date: "Mar 15, 2026", location: "The Fringe, Roswell GA", division: "Pro • Amateur • Women's", fee: "$185 / $65", status: "Registration Open", players: 28 };
+  return (
+    <div>
+      {/* Hero Banner */}
+      <div className="bg-gradient-to-br from-[#38b000] to-[#206d00] px-4 pb-5 pt-2 text-white">
+        <div className="flex gap-1.5 mb-2">
+          <Badge text={ev.type} variant="gold" />
+          <Badge text={ev.status} variant="gold" />
+        </div>
+        <h2 className="text-xl font-black tracking-tight mb-1">{ev.name}</h2>
+        <div className="text-xs opacity-90 space-y-0.5">
+          <div className="flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-sm">calendar_today</span>
+            {ev.date}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-sm">location_on</span>
+            {ev.location}
+          </div>
+        </div>
+      </div>
+
+      <div className="px-4 py-4 flex flex-col gap-4">
+        {/* Event Details Card */}
+        <div className="bg-white rounded-xl p-4 border border-[#ebefe6]">
+          <h4 className="font-bold text-sm mb-3 text-on-background flex items-center gap-2">
+            <span className="material-symbols-outlined text-[#38b000] text-base">info</span>
+            Event Details
+          </h4>
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            {[
+              ["Divisions", ev.division],
+              ["Entry Fee", ev.fee],
+              ["Rounds", "3 rounds, 18 holes each"],
+              ["Players", `${ev.players} registered`],
+              ["Format", "Stroke Play"],
+              ["Scoring", "Hole-by-hole"],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <span className="text-on-surface-variant text-[10px] font-bold uppercase tracking-widest block mb-0.5">{label}</span>
+                <span className="font-semibold text-on-background">{value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Your Status */}
+        <div className="bg-white rounded-xl p-4 border border-[#ebefe6]">
+          <h4 className="font-bold text-sm mb-3">Your Status</h4>
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-[#38b000]/10 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[#38b000]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+            </div>
+            <div>
+              <div className="font-bold text-sm">Registered — Amateur Division</div>
+              <div className="text-[11px] text-on-surface-variant">Payment confirmed • $65.00</div>
+            </div>
+          </div>
+          <div className="bg-surface-container rounded-lg p-3 text-xs">
+            <div className="font-bold mb-0.5">Round 1 — In Progress</div>
+            <div className="text-on-surface-variant">Partner: Sarah Mitchell</div>
+            <div className="text-on-surface-variant">Through hole 9 of 18 • Score: +3</div>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex gap-3">
+          <div className="flex-1"><Button full onClick={onStartScoring}>Continue Scoring →</Button></div>
+          <div className="flex-1"><Button variant="outline" full>Leaderboard</Button></div>
+        </div>
+
+        {/* Course Layout */}
+        <div className="bg-white rounded-xl p-4 border border-[#ebefe6]">
+          <h4 className="font-bold text-sm mb-2">Course: The Fringe — Back 18</h4>
+          <div className="flex flex-wrap gap-1">
+            {[3,2,3,2,3,2,3,2,3,3,2,3,2,3,2,3,2,3].map((par, i) => (
+              <div key={i} className="w-7 h-9 rounded bg-surface-container flex flex-col items-center justify-center">
+                <span className="text-[10px] font-bold text-on-background">{i + 1}</span>
+                <span className="text-[8px] text-on-surface-variant font-medium">P{par}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 text-[11px] text-on-surface-variant font-medium">18 holes • Par 45</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ===== SCREEN 3: HOLE-BY-HOLE SCORECARD =====
+const HoleByHoleScorecard = ({ onBack }) => {
+  const [currentHole, setCurrentHole] = useState(10);
+  const [scores, setScores] = useState({1:3,2:2,3:4,4:2,5:3,6:2,7:4,8:3,9:3,10:0,11:0,12:0,13:0,14:0,15:0,16:0,17:0,18:0});
+  const pars = {1:3,2:2,3:3,4:2,5:3,6:2,7:3,8:2,9:3,10:3,11:2,12:3,13:2,14:3,15:2,16:3,17:2,18:3};
+
+  const total = Object.values(scores).reduce((a,b) => a+b, 0);
+  const parTotal = Object.entries(pars).filter(([h]) => scores[h] > 0).reduce((a,[,p]) => a+p, 0);
+  const diff = total - parTotal;
+
+  const scoreColor = (hole) => {
+    if (scores[hole] === 0) return "bg-surface-container";
+    const d = scores[hole] - pars[hole];
+    if (d <= -2) return "bg-[#fdd404]";
+    if (d === -1) return "bg-[#ba1a1a]";
+    if (d === 0) return "bg-[#38b000]";
+    if (d === 1) return "bg-tertiary";
+    return "bg-[#7b5ea7]";
+  };
+
+  const scoreBgClass = (hole) => {
+    if (scores[hole] === 0) return "bg-surface-container text-on-surface-variant";
+    const d = scores[hole] - pars[hole];
+    if (d <= -2) return "bg-[#fdd404] text-[#705d00]";
+    if (d === -1) return "bg-[#ba1a1a] text-white";
+    if (d === 0) return "bg-[#38b000] text-white";
+    if (d === 1) return "bg-tertiary text-white";
+    return "bg-[#7b5ea7] text-white";
+  };
+
+  return (
+    <div>
+      {/* Score Header */}
+      <div className="bg-gradient-to-br from-[#38b000] to-[#206d00] px-4 pb-4 pt-2 text-white">
+        <div className="flex justify-between text-xs opacity-90 mb-2">
+          <span>Round 1 of 3 • PLC Spring Championship</span>
+          <span className="bg-[#ba1a1a] text-white px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider animate-pulse">LIVE</span>
+        </div>
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-widest opacity-70">Your Score</div>
+            <div className="text-3xl font-black">{total} <span className="text-base font-medium opacity-80">({diff > 0 ? "+" : ""}{diff})</span></div>
+          </div>
+          <div className="text-center">
+            <div className="text-[10px] font-bold uppercase tracking-widest opacity-70">Hole</div>
+            <div className="text-3xl font-black">{currentHole}</div>
+            <div className="text-[10px] opacity-70">of 18 • Par {pars[currentHole]}</div>
+          </div>
+          <div className="text-right">
+            <div className="text-[10px] font-bold uppercase tracking-widest opacity-70">Partner</div>
+            <div className="text-sm font-bold">S. Mitchell</div>
+            <div className="text-xs">25 (+2)</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-4 py-4 space-y-4">
+        {/* Score Input */}
+        <div className="bg-white rounded-xl p-5 border border-[#ebefe6] shadow-sm">
+          <div className="text-center mb-4">
+            <div className="text-xs text-on-surface-variant font-medium mb-1">Hole {currentHole} • Par {pars[currentHole]}</div>
+            <div className={`text-5xl font-black ${scores[currentHole] > 0 ? 'text-on-background' : 'text-surface-container-highest'}`}>
+              {scores[currentHole] || "—"}
+            </div>
+          </div>
+          <div className="flex justify-center gap-2 mb-4">
+            {[1,2,3,4,5,6].map(s => (
+              <button
+                key={s}
+                onClick={() => setScores(prev => ({...prev, [currentHole]: s}))}
+                className={`w-11 h-11 rounded-full flex items-center justify-center text-lg font-black cursor-pointer transition-all active:scale-90 duration-150 ${
+                  scores[currentHole] === s
+                    ? 'bg-[#38b000] text-white shadow-md scale-110'
+                    : 'bg-surface-container text-on-background border border-outline-variant/30 hover:bg-surface-container-high'
+                }`}
+              >{s}</button>
+            ))}
+          </div>
+          <div className="flex justify-center gap-3 text-[10px] text-on-surface-variant font-bold uppercase tracking-wider">
+            {[
+              ["Eagle", "#fdd404"],
+              ["Birdie", "#ba1a1a"],
+              ["Par", "#38b000"],
+              ["Bogey", "#485f83"],
+              ["Dbl+", "#7b5ea7"],
+            ].map(([label, color]) => (
+              <span key={label} className="flex items-center gap-1">
+                <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: color }}></span>
+                {label}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Navigation Buttons */}
+        <div className="flex gap-3">
+          <Button variant="outline" full onClick={() => setCurrentHole(h => Math.max(1, h - 1))}>← Prev Hole</Button>
+          <Button full onClick={() => setCurrentHole(h => Math.min(18, h + 1))}>Next Hole →</Button>
+        </div>
+
+        {/* All Holes Grid */}
+        <div className="bg-white rounded-xl p-3 border border-[#ebefe6]">
+          <div className="text-[10px] font-black text-secondary uppercase tracking-widest mb-2 px-1">All Holes</div>
+          <div className="grid grid-cols-9 gap-1">
+            {Array.from({length: 18}, (_, i) => i + 1).map(h => (
+              <button
+                key={h}
+                onClick={() => setCurrentHole(h)}
+                className={`text-center py-1 rounded-lg cursor-pointer transition-all ${
+                  h === currentHole
+                    ? 'bg-[#38b000]/10 ring-2 ring-[#38b000]'
+                    : 'hover:bg-surface-container'
+                }`}
+              >
+                <div className="text-[9px] text-on-surface-variant font-medium">{h}</div>
+                <div className={`text-sm font-black ${scores[h] > 0 ? 'text-on-background' : 'text-surface-container-highest'}`}>
+                  {scores[h] || "·"}
+                </div>
+                <div className={`w-1.5 h-1.5 rounded-full mx-auto mt-0.5 ${scoreColor(h)}`}></div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Offline Banner */}
+        <div className="flex items-center gap-2 p-3 bg-[#fdd404]/10 rounded-lg border border-[#fdd404]/30">
+          <span className="material-symbols-outlined text-secondary text-base">wifi_off</span>
+          <span className="text-[11px] text-secondary font-medium"><strong>Offline mode:</strong> Scores saved locally. Will sync when connected.</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ===== SCREEN 4: ROUND TOTAL SCORECARD (PUTTSHACK POINTS) =====
+const RoundTotalScorecard = ({ onBack, onSubmit }) => {
+  const [round1, setRound1] = useState("285");
+  const [round2, setRound2] = useState("");
+  const [showPointRef, setShowPointRef] = useState(false);
+
+  const r1 = parseInt(round1) || 0;
+  const r2 = parseInt(round2) || 0;
+  const total = r1 + r2;
+
+  const pointTable = [
+    { shots: "HIO", pts: 50 }, { shots: "2", pts: 40 }, { shots: "3", pts: 35 },
+    { shots: "4", pts: 30 }, { shots: "5", pts: 25 }, { shots: "6", pts: 20 },
+    { shots: "7", pts: 18 }, { shots: "8", pts: 16 }, { shots: "9+", pts: 15 },
+  ];
+
+  return (
+    <div>
+      {/* Header */}
+      <div className="bg-gradient-to-br from-[#38b000] to-[#206d00] px-4 pb-4 pt-2 text-white">
+        <div className="flex justify-between text-xs opacity-90 mb-2">
+          <span>Week 3 • Puttshack Atlanta League</span>
+          <span className="bg-[#fdd404] text-[#705d00] px-2 py-0.5 rounded-full text-[10px] font-black uppercase">Points Mode</span>
+        </div>
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-widest opacity-70">Total Points</div>
+            <div className="text-3xl font-black">{total > 0 ? total : "—"}</div>
+            <div className="text-[10px] opacity-70">Higher = better</div>
+          </div>
+          <div className="text-right">
+            <div className="text-[10px] font-bold uppercase tracking-widest opacity-70">Partner</div>
+            <div className="text-sm font-bold">J. Rodriguez</div>
+            <div className="text-xs">{r1 > 0 ? "270 pts (Rd 1)" : "No score yet"}</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-4 py-4 flex flex-col gap-4">
+        {/* Info Banner */}
+        <div className="flex items-start gap-2 p-3 bg-tertiary-fixed/20 rounded-lg border border-tertiary/20">
+          <span className="material-symbols-outlined text-tertiary text-base mt-0.5">info</span>
+          <span className="text-[11px] text-on-tertiary-container font-medium">Enter your point total from the Puttshack scoreboard after each 9-hole course. Your partner will verify your score.</span>
+        </div>
+
+        {/* Round 1 */}
+        <div className={`bg-white rounded-xl p-5 border-2 ${r1 > 0 ? 'border-[#38b000]' : 'border-[#ebefe6]'} transition-colors`}>
+          <div className="text-center mb-1 font-bold text-sm">Course 1 — Holes 1-9</div>
+          <div className="text-center text-[11px] text-on-surface-variant mb-4">Enter point total from venue scoreboard</div>
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <input
+              type="number"
+              inputMode="numeric"
+              value={round1}
+              onChange={e => setRound1(e.target.value)}
+              placeholder="0"
+              className="w-36 h-16 text-4xl font-black text-center border-2 border-outline-variant/40 rounded-xl outline-none focus:border-[#38b000] transition-colors bg-surface-container-low text-on-background"
+              style={{ fontFamily: 'Lexend, sans-serif' }}
+            />
+            <span className="text-sm font-bold text-on-surface-variant">pts</span>
+          </div>
+          {r1 > 0 && (
+            <div className="text-center">
+              <Badge text="Course 1 entered" variant="success" />
+            </div>
+          )}
+        </div>
+
+        {/* Round 2 */}
+        <div className={`bg-white rounded-xl p-5 border-2 ${r2 > 0 ? 'border-[#38b000]' : 'border-[#ebefe6]'} transition-colors`}>
+          <div className="text-center mb-1 font-bold text-sm">Course 2 — Holes 10-18</div>
+          <div className="text-center text-[11px] text-on-surface-variant mb-4">Enter point total from venue scoreboard</div>
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <input
+              type="number"
+              inputMode="numeric"
+              value={round2}
+              onChange={e => setRound2(e.target.value)}
+              placeholder="0"
+              className="w-36 h-16 text-4xl font-black text-center border-2 border-outline-variant/40 rounded-xl outline-none focus:border-[#38b000] transition-colors bg-surface-container-low text-on-background"
+              style={{ fontFamily: 'Lexend, sans-serif' }}
+            />
+            <span className="text-sm font-bold text-on-surface-variant">pts</span>
+          </div>
+          {r2 > 0 && (
+            <div className="text-center">
+              <Badge text="Course 2 entered" variant="success" />
+            </div>
+          )}
+        </div>
+
+        {/* Combined Total */}
+        {(r1 > 0 && r2 > 0) && (
+          <div className="bg-white rounded-xl p-5 border-2 border-[#38b000] shadow-sm">
+            <div className="text-center">
+              <div className="text-xs text-on-surface-variant font-medium">Combined 18-Hole Points</div>
+              <div className="text-4xl font-black text-[#38b000]">{total}</div>
+              <div className="text-[11px] text-on-surface-variant mt-1">Includes Supertube bonuses</div>
+            </div>
+          </div>
+        )}
+
+        <Button full onClick={r1 > 0 && r2 > 0 ? onSubmit : undefined}>
+          {(r1 > 0 && r2 > 0) ? "Submit Score for Verification" : "Enter Both Courses to Submit"}
+        </Button>
+
+        {/* Point Reference (collapsible) */}
+        <div className="bg-white rounded-xl border border-[#ebefe6] overflow-hidden">
+          <button
+            onClick={() => setShowPointRef(!showPointRef)}
+            className="w-full px-4 py-3 flex justify-between items-center"
+          >
+            <span className="text-xs font-bold text-on-surface-variant">Puttshack Point Reference</span>
+            <span className="material-symbols-outlined text-on-surface-variant text-base">{showPointRef ? 'expand_less' : 'expand_more'}</span>
+          </button>
+          {showPointRef && (
+            <div className="px-4 pb-3">
+              <div className="grid grid-cols-3 gap-1.5">
+                {pointTable.map(p => (
+                  <div key={p.shots} className="text-center p-2 bg-surface-container rounded-lg">
+                    <div className="text-[10px] text-on-surface-variant font-medium">{p.shots} {p.shots !== "HIO" ? "shots" : ""}</div>
+                    <div className="text-base font-black text-[#38b000]">+{p.pts}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 text-[10px] text-on-surface-variant text-center font-medium">
+                Supertubes: up to +50 bonus points per course
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Offline Banner */}
+        <div className="flex items-center gap-2 p-3 bg-[#fdd404]/10 rounded-lg border border-[#fdd404]/30">
+          <span className="material-symbols-outlined text-secondary text-base">wifi_off</span>
+          <span className="text-[11px] text-secondary font-medium"><strong>Offline mode:</strong> Scores saved locally. Will sync when connected.</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ===== SCREEN 4B: PARTNER VERIFICATION =====
+const PartnerVerificationScreen = ({ onBack }) => {
+  const [state, setState] = useState("pending");
+
+  return (
+    <div>
+      <div className="bg-gradient-to-br from-[#38b000] to-[#206d00] px-4 pb-4 pt-2 text-white">
+        <div className="text-xs opacity-90 mb-1">Week 3 • Puttshack Atlanta League</div>
+        <div className="text-lg font-black">Verify Partner Score</div>
+      </div>
+
+      <div className="px-4 py-4 flex flex-col gap-4">
+        {state === "pending" && (
+          <>
+            <div className="flex items-start gap-2 p-3 bg-[#fdd404]/10 rounded-lg border border-[#fdd404]/30">
+              <span className="material-symbols-outlined text-secondary text-base mt-0.5">warning</span>
+              <span className="text-[11px] text-secondary font-medium">J. Rodriguez submitted their score. Please verify it matches the Puttshack scoreboard.</span>
+            </div>
+
+            <div className="bg-white rounded-xl p-5 border border-[#ebefe6]">
+              <div className="text-center mb-4">
+                <div className="w-14 h-14 rounded-full bg-[#38b000]/10 mx-auto mb-3 flex items-center justify-center text-xl font-black text-[#38b000]">JR</div>
+                <div className="font-bold text-base">J. Rodriguez</div>
+                <div className="text-[11px] text-on-surface-variant">Amateur Division</div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 mb-4">
+                {[
+                  { label: "Course 1", value: "270", highlight: false },
+                  { label: "Course 2", value: "295", highlight: false },
+                  { label: "Total", value: "565", highlight: true },
+                ].map(item => (
+                  <div key={item.label} className={`text-center p-3 rounded-lg ${item.highlight ? 'bg-[#38b000]/10 border border-[#38b000]/30' : 'bg-surface-container'}`}>
+                    <div className={`text-[10px] font-bold uppercase tracking-wider ${item.highlight ? 'text-[#38b000]' : 'text-on-surface-variant'}`}>{item.label}</div>
+                    <div className={`text-xl font-black ${item.highlight ? 'text-[#38b000]' : 'text-on-background'}`}>{item.value}</div>
+                    <div className={`text-[9px] ${item.highlight ? 'text-[#38b000]' : 'text-on-surface-variant'}`}>pts</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="text-xs text-on-surface-variant text-center">
+                Does this match what you saw on the Puttshack scoreboard?
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <div className="flex-1"><Button variant="danger" full onClick={() => setState("disputed")}>Dispute</Button></div>
+              <div className="flex-[2]"><Button full onClick={() => setState("confirmed")}>Confirm Score</Button></div>
+            </div>
+          </>
+        )}
+
+        {state === "confirmed" && (
+          <div className="bg-white rounded-xl p-6 border-2 border-[#38b000] text-center">
+            <div className="w-16 h-16 rounded-full bg-[#38b000]/10 mx-auto mb-4 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[#38b000] text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+            </div>
+            <div className="font-black text-lg text-[#38b000] mb-2">Score Verified</div>
+            <div className="text-sm text-on-surface-variant mb-4">
+              J. Rodriguez's score of 565 pts has been confirmed and finalized.
+            </div>
+            <div className="p-3 bg-surface-container rounded-lg text-xs">
+              <div className="font-bold mb-0.5">Your score status</div>
+              <div className="text-[#f57c00]">Waiting for J. Rodriguez to verify your score...</div>
+            </div>
+          </div>
+        )}
+
+        {state === "disputed" && (
+          <div className="bg-white rounded-xl p-5 border-2 border-[#ba1a1a]">
+            <div className="font-black text-base text-[#ba1a1a] mb-2 text-center">Score Disputed</div>
+            <div className="text-xs text-on-surface-variant mb-4 text-center">
+              This score will be sent to a PL admin for review. You can add an optional note.
+            </div>
+            <textarea
+              placeholder="What seems wrong? (optional)"
+              className="w-full min-h-[80px] border border-outline-variant/40 rounded-lg p-3 text-sm resize-vertical outline-none focus:border-[#38b000] transition-colors bg-surface-container-low"
+              style={{ fontFamily: 'Lexend, sans-serif', boxSizing: 'border-box' }}
+            />
+            <div className="mt-3">
+              <Button variant="danger" full>Submit Dispute to Admin</Button>
+            </div>
+            <div className="mt-2 text-center">
+              <button onClick={() => setState("pending")} className="text-xs text-[#38b000] font-bold cursor-pointer hover:underline">Cancel — Go Back</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ===== SCREEN 4C: SCORE SUBMITTED =====
+const ScoreSubmittedScreen = ({ onBack }) => {
+  const [partnerVerified, setPartnerVerified] = useState(false);
+
+  return (
+    <div>
+      <div className="bg-gradient-to-br from-[#38b000] to-[#206d00] px-4 pb-4 pt-2 text-white">
+        <div className="text-xs opacity-90 mb-1">Week 3 • Puttshack Atlanta League</div>
+        <div className="text-lg font-black">Score Submitted</div>
+      </div>
+
+      <div className="px-4 py-4 flex flex-col gap-4">
+        {/* Score Display */}
+        <div className="bg-white rounded-xl p-5 border border-[#ebefe6] text-center">
+          <div className="text-xs text-on-surface-variant font-medium mb-1">Your 18-Hole Points</div>
+          <div className="text-5xl font-black text-[#38b000]">560</div>
+          <div className="flex justify-center gap-6 mt-3 text-xs text-on-surface-variant">
+            <span>Course 1: <strong className="text-on-background">280</strong></span>
+            <span>Course 2: <strong className="text-on-background">280</strong></span>
+          </div>
+        </div>
+
+        {/* Verification Steps */}
+        <div className="bg-white rounded-xl p-4 border border-[#ebefe6]">
+          <h4 className="font-bold text-sm mb-3">Verification Status</h4>
+
+          {[
+            { done: true, label: "You submitted your score", sub: "Sent to J. Rodriguez for verification" },
+            { done: partnerVerified, label: partnerVerified ? "Partner verified your score" : "Waiting for partner verification", sub: partnerVerified ? "Score finalized" : "J. Rodriguez has been notified", pending: !partnerVerified },
+            { done: true, label: "You verified partner's score", sub: "J. Rodriguez: 565 pts confirmed" },
+          ].map((step, i) => (
+            <div key={i} className={`flex items-center gap-3 py-2.5 ${i < 2 ? 'border-b border-[#ebefe6]' : ''}`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                step.done ? 'bg-[#38b000]/10' : 'bg-[#f57c00]/10'
+              }`}>
+                {step.done ? (
+                  <span className="material-symbols-outlined text-[#38b000] text-base" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+                ) : (
+                  <span className="material-symbols-outlined text-[#f57c00] text-base">pending</span>
+                )}
+              </div>
+              <div className="flex-1">
+                <div className="font-semibold text-xs">{step.label}</div>
+                <div className="text-[10px] text-on-surface-variant">{step.sub}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {!partnerVerified && (
+          <div className="flex items-center gap-2 p-3 bg-[#fdd404]/10 rounded-lg border border-[#fdd404]/30">
+            <span className="material-symbols-outlined text-secondary text-base">timer</span>
+            <span className="text-[11px] text-secondary font-medium">Score auto-locks in 28 minutes if partner doesn't respond. If there's a conflict, it will escalate to an admin.</span>
+          </div>
+        )}
+
+        {/* Demo toggle */}
+        <button onClick={() => setPartnerVerified(!partnerVerified)} className="text-center text-[11px] text-on-surface-variant p-2 hover:bg-surface-container rounded-lg transition-colors">
+          [Demo: tap to toggle partner verification]
+        </button>
+
+        {partnerVerified && (
+          <div className="bg-[#38b000]/10 rounded-xl p-4 text-center border border-[#38b000]/20">
+            <div className="font-black text-base text-[#38b000] mb-1">All Scores Finalized</div>
+            <div className="text-xs text-on-surface-variant">Your score is now on the leaderboard.</div>
+          </div>
+        )}
+
+        <Button variant="outline" full>View Leaderboard</Button>
+      </div>
+    </div>
+  );
+};
+
+// ===== SCREEN 5: LEADERBOARD =====
+const LeaderboardScreen = () => {
+  const [tier, setTier] = useState("event");
+  const [division, setDivision] = useState("all");
+  const players = [
+    { rank: 1, name: "Mike Chen", division: "Pro", score: 41, diff: -4, thru: 18 },
+    { rank: 2, name: "Alex Turner", division: "Pro", score: 42, diff: -3, thru: 18 },
+    { rank: 3, name: "Sarah Mitchell", division: "Amateur", score: 43, diff: -2, thru: 18 },
+    { rank: 4, name: "Josh Searcy", division: "Amateur", score: 45, diff: 0, thru: 15, isYou: true },
+    { rank: 5, name: "Lisa Park", division: "Women's", score: 44, diff: -1, thru: 18 },
+    { rank: 6, name: "David Kim", division: "Pro", score: 46, diff: +1, thru: 18 },
+    { rank: 7, name: "Maria Santos", division: "Women's", score: 46, diff: +1, thru: 16 },
+    { rank: 8, name: "Chris Brown", division: "Amateur", score: 47, diff: +2, thru: 18 },
+    { rank: 9, name: "Emma Wilson", division: "Women's", score: 48, diff: +3, thru: 18 },
+    { rank: 10, name: "Jake Adams", division: "Amateur", score: 49, diff: +4, thru: 14 },
+  ];
+
+  const filtered = division === "all" ? players : players.filter(p => p.division === division);
+  const tierLabels = {
+    event: "PLC Spring Championship — Round 1",
+    league: "Puttshack Atlanta League — Week 3 of 8",
+    location: "The Fringe, Roswell GA — All Time",
+    national: "National Standings — 2026 Season",
+  };
+
+  const medalIcon = (rank) => {
+    if (rank === 1) return <span className="material-symbols-outlined text-[#fdd404] text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>workspace_premium</span>;
+    if (rank === 2) return <span className="material-symbols-outlined text-[#90a4ae] text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>workspace_premium</span>;
+    if (rank === 3) return <span className="material-symbols-outlined text-[#8d6e63] text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>workspace_premium</span>;
+    return <span className="text-sm font-black text-on-surface-variant">{rank}</span>;
+  };
+
+  return (
+    <div>
+      {/* Tier Selector */}
+      <div className="bg-gradient-to-br from-[#38b000] to-[#206d00] px-4 pb-4 pt-2 text-white">
+        <div className="flex gap-1.5 mb-2 overflow-x-auto no-scrollbar">
+          {["event", "league", "location", "national"].map(t => (
+            <button
+              key={t}
+              onClick={() => setTier(t)}
+              className={`px-3 py-1 rounded-full text-[10px] font-bold capitalize whitespace-nowrap transition-all ${
+                tier === t ? 'bg-white/25' : 'bg-white/10 hover:bg-white/15'
+              }`}
+            >{t}</button>
+          ))}
+        </div>
+        <div className="text-xs opacity-80 font-medium">{tierLabels[tier]}</div>
+      </div>
+
+      {/* Division Filter */}
+      <div className="px-4 py-2 bg-white flex gap-1.5 border-b border-[#ebefe6] overflow-x-auto no-scrollbar">
+        {["all", "Pro", "Amateur", "Women's"].map(d => (
+          <button
+            key={d}
+            onClick={() => setDivision(d)}
+            className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all ${
+              division === d
+                ? 'bg-[#38b000]/10 text-[#38b000] ring-1 ring-[#38b000]'
+                : 'text-on-surface-variant hover:bg-surface-container'
+            }`}
+          >{d === "all" ? "All" : d}</button>
+        ))}
+      </div>
+
+      {/* Leaderboard Table */}
+      <div className="px-4 py-2">
+        {/* Header */}
+        <div className="flex items-center py-2 text-[10px] font-black text-secondary uppercase tracking-widest border-b border-[#ebefe6]">
+          <span className="w-8">#</span>
+          <span className="flex-1">Player</span>
+          <span className="w-12 text-center">Score</span>
+          <span className="w-10 text-center">+/−</span>
+          <span className="w-10 text-center">Thru</span>
+        </div>
+
+        {/* Rows */}
+        {filtered.map(p => (
+          <div key={p.rank} className={`flex items-center py-2.5 border-b border-[#ebefe6] ${p.isYou ? 'bg-[#38b000]/5 -mx-4 px-4 border-l-2 border-l-[#38b000]' : ''}`}>
+            <span className="w-8 flex items-center justify-center">
+              {medalIcon(p.rank)}
+            </span>
+            <div className="flex-1 min-w-0">
+              <div className={`text-sm leading-tight truncate ${p.isYou ? 'font-black' : 'font-semibold'}`}>
+                {p.name} {p.isYou && <span className="text-[10px] text-[#38b000] font-black">(You)</span>}
+              </div>
+              <div className="text-[10px] text-on-surface-variant">{p.division}</div>
+            </div>
+            <span className="w-12 text-center font-black text-base">{p.score}</span>
+            <span className={`w-10 text-center font-bold text-xs ${
+              p.diff < 0 ? 'text-[#38b000]' : p.diff === 0 ? 'text-on-surface-variant' : 'text-[#ba1a1a]'
+            }`}>{p.diff > 0 ? "+" : ""}{p.diff}</span>
+            <span className={`w-10 text-center text-[11px] font-medium ${p.thru < 18 ? 'text-[#f57c00]' : 'text-on-surface-variant'}`}>
+              {p.thru < 18 ? `${p.thru}*` : "F"}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="text-center py-3 text-[10px] text-on-surface-variant font-medium flex items-center justify-center gap-1.5">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#38b000] animate-pulse"></span>
+        Live • Updates as scores are entered • Last update: 2 min ago
+      </div>
+    </div>
+  );
+};
+
+// ===== SCREEN 6: PROFILE =====
+const ProfileScreen = () => (
+  <div>
+    {/* Profile Header */}
+    <div className="bg-gradient-to-br from-[#38b000] to-[#206d00] px-4 pb-6 pt-3 text-white text-center">
+      <div className="w-16 h-16 rounded-full bg-white/20 mx-auto mb-3 flex items-center justify-center text-2xl font-black border-2 border-white/30">JS</div>
+      <div className="font-black text-lg">Josh Searcy</div>
+      <div className="text-xs opacity-80 mt-0.5">Amateur Division • Member since 2024</div>
+    </div>
+
+    <div className="px-4 py-4 flex flex-col gap-3">
+      {/* Stats */}
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          { label: "Events", value: "12" },
+          { label: "Best Score", value: "41" },
+          { label: "Avg Score", value: "46.2" },
+        ].map(s => (
+          <div key={s.label} className="bg-white rounded-xl p-3 text-center border border-[#ebefe6]">
+            <div className="text-2xl font-black text-[#38b000]">{s.value}</div>
+            <div className="text-[10px] text-on-surface-variant font-bold uppercase tracking-wider mt-0.5">{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Current Leagues */}
+      <div className="bg-white rounded-xl p-4 border border-[#ebefe6]">
+        <h4 className="font-bold text-sm mb-3 flex items-center gap-2">
+          <span className="material-symbols-outlined text-[#38b000] text-base">emoji_events</span>
+          Current Leagues
+        </h4>
+        <div className="flex justify-between items-center py-2 border-b border-[#ebefe6]">
+          <div>
+            <div className="font-semibold text-sm">Puttshack Atlanta League</div>
+            <div className="text-[11px] text-on-surface-variant">Week 3 of 8</div>
+          </div>
+          <Badge text="#4 of 42" variant="primary" />
+        </div>
+      </div>
+
+      {/* Recent Results */}
+      <div className="bg-white rounded-xl p-4 border border-[#ebefe6]">
+        <h4 className="font-bold text-sm mb-3 flex items-center gap-2">
+          <span className="material-symbols-outlined text-[#38b000] text-base">history</span>
+          Recent Results
+        </h4>
+        {[
+          { event: "PLC Winter Open", date: "Jan 20, 2026", score: "134 (+8)", place: "7th / 36" },
+          { event: "The Fringe Classic", date: "Dec 8, 2025", score: "128 (+2)", place: "3rd / 28" },
+          { event: "Puttshack League Wk 2", date: "Feb 4, 2026", score: "47 (+2)", place: "5th / 42" },
+        ].map((r, i) => (
+          <div key={r.event} className={`flex justify-between items-center py-2.5 ${i < 2 ? 'border-b border-[#ebefe6]' : ''}`}>
+            <div>
+              <div className="font-semibold text-xs">{r.event}</div>
+              <div className="text-[10px] text-on-surface-variant">{r.date}</div>
+            </div>
+            <div className="text-right">
+              <div className="font-black text-sm">{r.score}</div>
+              <div className="text-[10px] text-on-surface-variant">{r.place}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Menu Items */}
+      <div className="bg-white rounded-xl border border-[#ebefe6] overflow-hidden">
+        {["Edit Profile", "Notification Settings", "Payment History", "Help & Support", "Sign Out"].map((item, i) => (
+          <button
+            key={item}
+            className={`w-full px-4 py-3.5 flex justify-between items-center text-sm font-medium transition-colors hover:bg-surface-container-low active:bg-surface-container ${
+              i < 4 ? 'border-b border-[#ebefe6]' : ''
+            } ${item === "Sign Out" ? 'text-[#ba1a1a]' : 'text-on-background'}`}
+          >
+            <span>{item}</span>
+            <span className="material-symbols-outlined text-outline-variant text-base">chevron_right</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+// ===== MAIN APP =====
+function PuttersLeagueWireframes() {
+  const [activeTab, setActiveTab] = useState("events");
+  const [screen, setScreen] = useState("list");
+  const [selectedEvent, setSelectedEvent] = useState(null);
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    if (tab === "events") setScreen("list");
+    else if (tab === "leaderboard") setScreen("leaderboard");
+    else if (tab === "scorecard") setScreen("scorecard-pick");
+    else if (tab === "profile") setScreen("profile");
+  };
+
+  const renderScreen = () => {
+    switch (screen) {
+      case "list":
+        return (
+          <>
+            <TopAppBar title="PUTTERS LEAGUE" rightIcon="search" />
+            <EventListScreen onSelectEvent={(e) => { setSelectedEvent(e); setScreen("detail"); }} />
+          </>
+        );
+      case "detail":
+        return (
+          <>
+            <TopAppBar title="Event Detail" showBack onBack={() => setScreen("list")} />
+            <EventDetailScreen event={selectedEvent} onBack={() => setScreen("list")} onStartScoring={() => setScreen("scorecard-hole")} />
+          </>
+        );
+      case "scorecard-pick":
+        return (
+          <>
+            <TopAppBar title="Scorecard" />
+            <div className="px-4 py-6 flex flex-col gap-4">
+              <p className="text-sm text-on-surface-variant text-center mt-4 mb-2">Select a scoring mode to preview:</p>
+              <Button full onClick={() => setScreen("scorecard-hole")}>Hole-by-Hole Scorecard</Button>
+              <Button variant="outline" full onClick={() => setScreen("scorecard-total")}>Puttshack Points Scorecard</Button>
+              <div className="border-t border-[#ebefe6] pt-4 mt-1">
+                <p className="text-xs text-on-surface-variant text-center mb-3">Verification flow screens:</p>
+                <div className="flex flex-col gap-2">
+                  <Button variant="outline" full onClick={() => setScreen("verify-partner")}>Partner Verification</Button>
+                  <Button variant="outline" full onClick={() => setScreen("score-submitted")}>Score Submitted Status</Button>
+                </div>
+              </div>
+            </div>
+          </>
+        );
+      case "scorecard-hole":
+        return (
+          <>
+            <TopAppBar title="Scorecard" showBack onBack={() => handleTabChange("scorecard")} rightIcon="more_vert" />
+            <HoleByHoleScorecard />
+          </>
+        );
+      case "scorecard-total":
+        return (
+          <>
+            <TopAppBar title="Puttshack Points" showBack onBack={() => handleTabChange("scorecard")} rightIcon="more_vert" />
+            <RoundTotalScorecard onSubmit={() => setScreen("score-submitted")} />
+          </>
+        );
+      case "verify-partner":
+        return (
+          <>
+            <TopAppBar title="Verify Score" showBack onBack={() => handleTabChange("scorecard")} />
+            <PartnerVerificationScreen />
+          </>
+        );
+      case "score-submitted":
+        return (
+          <>
+            <TopAppBar title="Score Status" showBack onBack={() => handleTabChange("scorecard")} />
+            <ScoreSubmittedScreen />
+          </>
+        );
+      case "leaderboard":
+        return (
+          <>
+            <TopAppBar title="Leaderboard" rightIcon="refresh" />
+            <LeaderboardScreen />
+          </>
+        );
+      case "profile":
+        return (
+          <>
+            <TopAppBar title="Profile" rightIcon="settings" />
+            <ProfileScreen />
+          </>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="flex justify-center items-start py-8 min-h-screen" style={{ background: '#d5ddcb' }}>
+      {/* Phone Frame */}
+      <div className="relative" style={{ width: 393, height: 852 }}>
+        {/* Phone Outer Shell */}
+        <div className="absolute inset-0 rounded-[48px] bg-[#1a1a1a] shadow-2xl" style={{ boxShadow: '0 25px 60px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.05) inset' }}>
+          {/* Side Button - Right */}
+          <div className="absolute -right-[3px] top-[180px] w-[3px] h-[60px] bg-[#2a2a2a] rounded-r-sm"></div>
+          {/* Side Buttons - Left */}
+          <div className="absolute -left-[3px] top-[160px] w-[3px] h-[32px] bg-[#2a2a2a] rounded-l-sm"></div>
+          <div className="absolute -left-[3px] top-[210px] w-[3px] h-[52px] bg-[#2a2a2a] rounded-l-sm"></div>
+          <div className="absolute -left-[3px] top-[272px] w-[3px] h-[52px] bg-[#2a2a2a] rounded-l-sm"></div>
+        </div>
+
+        {/* Screen Area */}
+        <div className="absolute inset-[8px] rounded-[40px] overflow-hidden bg-[#f6f8f5] flex flex-col">
+          {/* Dynamic Island / Notch */}
+          <div className="flex justify-center pt-2 pb-0 bg-[#f6f8f5] relative z-50">
+            <div className="w-[120px] h-[34px] bg-black rounded-full"></div>
+          </div>
+
+          {/* Status Bar */}
+          <StatusBar />
+
+          {/* Scrollable Content */}
+          <div className="flex-1 overflow-y-auto phone-scroll bg-[#f6f8f5]">
+            {renderScreen()}
+          </div>
+
+          {/* Bottom Nav */}
+          <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
+
+          {/* Home Indicator */}
+          <div className="flex justify-center pb-2 bg-[#f6f8f5]">
+            <div className="w-32 h-1 bg-on-background/20 rounded-full"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(PuttersLeagueWireframes));
+  </script>
+</body>
+</html>

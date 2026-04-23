@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[DEPRECATED] Putters League — Scope Tracker (HTML)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #206d00;
+            --gold-accent: #b21673;
+            --dark: #1A1A2E;
+            --surface: #F8F9FA;
+            --border: #E0E0E0;
+            --text-primary: #1A1A2E;
+            --text-secondary: #666666;
+            --status-decided: #10B981;
+            --status-needs-input: #F59E0B;
+            --status-blocked: #EF4444;
+            --status-tbd: #9CA3AF;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-primary);
+            background-color: var(--surface);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 16px;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 24px;
+        }
+
+        .header h1 {
+            font-family: 'Lexend', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .header .date {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Summary Bar */
+        .summary-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .summary-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .summary-item:hover {
+            border-color: var(--primary-green);
+            box-shadow: 0 2px 8px rgba(45, 106, 79, 0.1);
+        }
+
+        .summary-item.active {
+            border-color: var(--primary-green);
+            background-color: rgba(45, 106, 79, 0.05);
+        }
+
+        .summary-item .count {
+            font-family: 'Lexend', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .summary-item .label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-item.decided .count { color: var(--status-decided); }
+        .summary-item.needs-input .count { color: var(--status-needs-input); }
+        .summary-item.blocked .count { color: var(--status-blocked); }
+        .summary-item.tbd .count { color: var(--status-tbd); }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding: 16px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .filter-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--text-secondary);
+            align-self: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-primary);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-green);
+            color: var(--primary-green);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+        }
+
+        .reset-filters {
+            margin-left: auto;
+            align-self: center;
+        }
+
+        .reset-filters a {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .reset-filters a:hover {
+            color: var(--primary-green);
+            text-decoration: underline;
+        }
+
+        /* Category Sections */
+        .category {
+            margin-bottom: 24px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 16px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .category-header:hover {
+            background: rgba(45, 106, 79, 0.02);
+        }
+
+        .category-toggle {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .category.collapsed .category-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .category-title {
+            font-family: 'Lexend', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .category-count {
+            background: var(--surface);
+            color: var(--text-secondary);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .category.collapsed .items {
+            display: none;
+        }
+
+        .items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        /* Item Cards */
+        .item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.2s ease;
+            display: none;
+        }
+
+        .item.visible {
+            display: block;
+        }
+
+        .item:hover {
+            border-color: var(--primary-green);
+            box-shadow: 0 4px 12px rgba(45, 106, 79, 0.1);
+        }
+
+        .item-header {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+
+        .item-id {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+        }
+
+        .item-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .item-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .item-status.decided {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--status-decided);
+        }
+
+        .item-status.needs-input {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--status-needs-input);
+        }
+
+        .item-status.blocked {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--status-blocked);
+        }
+
+        .item-status.tbd {
+            background: rgba(156, 163, 175, 0.1);
+            color: var(--status-tbd);
+        }
+
+        .item-scope {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .item-footer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .item-phase {
+            display: inline-block;
+            padding: 4px 10px;
+            background: rgba(178, 22, 115, 0.1);
+            color: var(--gold-accent);
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .item-owner {
+            color: var(--text-secondary);
+            font-size: 11px;
+            margin-left: auto;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state p {
+            margin-bottom: 12px;
+        }
+
+        /* Print Styles */
+        @media print {
+            .container {
+                padding: 0;
+            }
+
+            .summary-bar,
+            .filter-bar,
+            .reset-filters {
+                display: none;
+            }
+
+            .category {
+                page-break-inside: avoid;
+            }
+
+            .category.collapsed {
+                display: none;
+            }
+
+            .category.collapsed .items {
+                display: grid !important;
+            }
+
+            .item {
+                display: block !important;
+                page-break-inside: avoid;
+            }
+
+            .item:hover {
+                box-shadow: none;
+                border-color: var(--border);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 12px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .header {
+                margin-bottom: 24px;
+                padding-bottom: 16px;
+            }
+
+            .summary-bar {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                margin-bottom: 24px;
+            }
+
+            .summary-item {
+                padding: 12px;
+            }
+
+            .summary-item .count {
+                font-size: 24px;
+            }
+
+            .items {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                padding: 12px;
+            }
+
+            .filter-label {
+                width: 100%;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .reset-filters {
+                margin-left: 0;
+                width: 100%;
+                text-align: center;
+            }
+
+            .item-header {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .item-status {
+                align-self: flex-start;
+            }
+
+            .item-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .item-owner {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<\!-- DEPRECATED 2026-04-18 (Session 26b) -->
+<div style="background:#FEE2E2;border:2px solid #B91C1C;color:#7F1D1D;padding:20px;margin:0 0 24px 0;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;max-width:1200px;margin:16px auto;">
+    <strong style="font-size:16px;">DEPRECATED — DO NOT EDIT</strong><br>
+    This HTML scope tracker was retired on <strong>2026-04-18</strong> (Session 26b).<br>
+    The canonical source of truth is now <code>01-planning/puttshack-mvp/scope-tracker.xlsx</code>.<br>
+    This file is preserved here for historical reference only. Edits made here will not propagate to downstream files.
+</div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Putters League — Scope Tracker</h1>
+            <div class="subtitle">v3 Architecture: Supabase + Next.js API routes + Player Hub PWA + GoHighLevel</div>
+            <div class="date">Updated April 17, 2026</div>
+        </div>
+
+        <!-- Summary Bar -->
+        <div class="summary-bar">
+            <div class="summary-item decided" onclick="toggleStatusFilter('Decided')">
+                <span class="count" id="count-decided">0</span>
+                <span class="label">Decided</span>
+            </div>
+            <div class="summary-item needs-input" onclick="toggleStatusFilter('Needs Input')">
+                <span class="count" id="count-needs-input">0</span>
+                <span class="label">Needs Input</span>
+            </div>
+            <div class="summary-item blocked" onclick="toggleStatusFilter('Blocked')">
+                <span class="count" id="count-blocked">0</span>
+                <span class="label">Blocked</span>
+            </div>
+            <div class="summary-item tbd" onclick="toggleStatusFilter('TBD')">
+                <span class="count" id="count-tbd">0</span>
+                <span class="label">TBD</span>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <span class="filter-label">Status:</span>
+            <div class="filter-group">
+                <button class="filter-btn" onclick="toggleStatusFilter('Decided')">Decided</button>
+                <button class="filter-btn" onclick="toggleStatusFilter('Needs Input')">Needs Input</button>
+                <button class="filter-btn" onclick="toggleStatusFilter('Blocked')">Blocked</button>
+                <button class="filter-btn" onclick="toggleStatusFilter('TBD')">TBD</button>
+            </div>
+
+            <span class="filter-label" style="margin-left: 24px;">Phase:</span>
+            <div class="filter-group">
+                <button class="filter-btn" onclick="togglePhaseFilter('MVP')">MVP</button>
+                <button class="filter-btn" onclick="togglePhaseFilter('Phase 2')">Phase 2</button>
+                <button class="filter-btn" onclick="togglePhaseFilter('Phase 3')">Phase 3</button>
+            </div>
+
+            <span class="filter-label" style="margin-left: 24px;">Owner:</span>
+            <div class="filter-group">
+                <button class="filter-btn" onclick="toggleOwnerFilter('Josh')">Josh</button>
+                <button class="filter-btn" onclick="toggleOwnerFilter('Amanda + Bryan')">Amanda + Bryan</button>
+                <button class="filter-btn" onclick="toggleOwnerFilter('WeLevel')">WeLevel</button>
+            </div>
+
+            <div class="reset-filters">
+                <a onclick="resetFilters()">Reset Filters</a>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div id="content"></div>
+    </div>
+
+    <script>
+        const data = {
+            categories: [
+                {
+                    id: 'architecture',
+                    name: 'Architecture & Infrastructure',
+                    items: [
+                        { id: 'PL-001', name: 'System Architecture', scope: 'The MVP runs on Supabase (PostgreSQL data store + Realtime subscriptions) + Next.js API routes (backend logic) + Player Hub PWA (frontend application) + GoHighLevel/WeLevel (CRM, email/SMS, website). No native app for MVP. Supabase replaces Google Sheets, Next.js API routes replace Apps Script, Player Hub PWA replaces separate Vercel pages.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-002', name: 'Supabase Data Model', scope: '9 tables: Leagues, Seasons, Players, Enrollments, Sessions, Groups, GroupMembers, Scores, Standings. Supabase PostgreSQL is the system of record for player identity. Realtime subscriptions enable live leaderboard updates. Row-level security controls data access per user.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-003', name: 'Player Hub PWA', scope: 'Next.js PWA hosted on Vercel. Player Hub is a Progressive Web App bundling all player-facing pages: leaderboard, score entry, check-in, profile, group view. Single unified app instead of separate URLs. Mobile-responsive with offline support. Can be installed on home screen like native app. No download required.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-004', name: 'Next.js API Routes Backend', scope: '~500-700 lines total custom code. Handles: pairing algorithm, scoring engine, Fever CSV parsing, GHL contact sync, standings calculation. Implemented as Next.js API routes (/api/*) on Vercel. Triggered by Player Hub requests and scheduled jobs (Vercel Cron or external scheduler).', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-005', name: 'Supabase Auth & RLS', scope: 'Supabase Auth handles player sign-up/login. Row-level security (RLS) policies control data visibility: players see only their own scores and their group/league. Admins see everything. Built-in per-user access control replaces manual Sheets sharing.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-006', name: 'Standings Materialized View (R1)', scope: 'Leaderboard reads from a Postgres materialized view (mv_standings) refreshed on score confirmation via triggers. Supabase Realtime subscribes to the refresh channel to push updates to Player Hub within 1-2s. Replaces row-by-row re-aggregation that would thrash under 100 concurrent subscribers during the 90-minute league window. k6 load test (100 concurrent subscribers) validates p95 < 2s end-to-end update latency before Season 1. Added from architecture review April 10 (R1).', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-007', name: 'Identity Resolution Model (R4)', scope: 'Players touch four data paths: OAuth signup email, Fever purchase email, multi-ticket invite link, offline score submit. Phone number is the primary authoritative key; email is secondary; Fever order_id disambiguates duplicates. Documented merge rules: (1) OAuth auto-merges with Fever purchase on matching phone, (2) invite link carries order_id + slot_token to claim a specific enrollment, (3) offline submits reconcile on phone at flush time. Prevents ghost accounts and double-enrollments. Deliverable: /docs/identity-resolution.md. Added from architecture review April 10 (R4).', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-008', name: 'Auth Defense in Depth (D2 Conditions)', scope: 'Architecture review (April 10) approved Supabase Auth + RLS (D2) conditional on three layers: (1) Row-Level Security policies at the database, (2) Next.js middleware validating auth on every /api route, (3) CI test suite that verifies a non-admin token cannot read another player\'s scores or hit admin endpoints. All three required before Season 1 goes live. RLS alone is not sufficient.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-009', name: 'Supabase Pro Tier (Contingent)', scope: 'MVP starts on Supabase Free tier. Trigger to upgrade to Pro ($25/mo): >50 concurrent Realtime subscribers sustained, >500MB database size, or k6 load test fails p95 targets. Pro tier adds 7-day PITR backups, larger connection pool, and no project pause. Decision logged; upgrade executed before Season 1 if any trigger hits. Adds ~$25/mo to ops budget if invoked.', status: 'Decided', phase: 'MVP', owner: 'Josh' }
+                    ]
+                },
+                {
+                    id: 'ticketing',
+                    name: 'Ticketing & Payments',
+                    items: [
+                        { id: 'PL-010', name: 'Fever Marketplace Listing', scope: 'League listed on Fever\'s marketplace. Fever handles discovery, ticketing, and payment processing for all Puttshack league enrollments. PL events appear in Fever\'s portfolio by market.', status: 'Decided', phase: 'MVP', owner: 'Amanda + Bryan, Fever' },
+                        { id: 'PL-011', name: 'Fever Ticketing Format', scope: 'Fever offers multiple formats: season passes, bundles, multi-session, timed entry, open-date vouchers. Must confirm which format maps to a 4-week league where one purchase covers all sessions. Fallback: sell as flat-price single event on Fever.', status: 'Needs Input', phase: 'MVP', owner: 'Amanda + Bryan, Fever' },
+                        { id: 'PL-012', name: 'Fever Revenue Split', scope: 'Fever takes a commission on each ticket sold. Estimated 20-30%. Exact rate is negotiable based on volume/exclusivity. This is the single largest variable cost per player. Must get exact rate in writing before signing.', status: 'Needs Input', phase: 'MVP', owner: 'Amanda + Bryan, Fever' },
+                        { id: 'PL-013', name: 'Fever Data Terms (Contract)', scope: 'Three contract requirements before signing: (1) PL can export full customer data on demand, (2) PL can contact purchasers directly outside Fever, (3) PL retains all data if partnership terminates. If Fever won\'t agree, fallback is capturing identity independently via GHL registration.', status: 'Blocked', phase: 'MVP', owner: 'Amanda + Bryan, Fever' },
+                        { id: 'PL-014', name: 'Fever Data Import (Manual CSV — Runbook Fallback)', scope: 'Runbook fallback only. Primary path is PL-015 polling. If the Reporting API is unavailable, admin downloads CSV from FeverZone portal and uploads via the admin page; Next.js API route parses and imports to Supabase through the same fever_staging → R4 identity resolution path. Retained to keep the system operable during Fever API outages or contract delays.', status: 'Decided', phase: 'MVP', owner: 'TBD (see PL-086)' },
+                        { id: 'PL-015', name: 'Fever API Automation', scope: 'Fever API access is a contract requirement for MVP. Automated polling of Fever\'s Reporting API (OAuth 2.0, read-only) every 30-60 min. Manual CSV import is a temporary fallback only if API provisioning is delayed. Requires Fever API credentials and confirmation that API returns individual customer data. Implemented as Next.js API route with scheduled job (~50 lines). Admin page at play.puttersleague.com/admin.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-016', name: 'Stripe Tournament Payments', scope: 'PL handles tournament registration and payment independently via Stripe. No Fever involvement in tournaments. Stripe already connected in WeLevel dashboard.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-017', name: 'Website Purchase Routing', scope: 'For MVP, all purchases (including from puttersleague.com) route through Fever — one payment system, one reconciliation flow. If Season 1 data shows >50% of signups come from direct/organic, add Stripe + GHL payments for direct traffic in Phase 2.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-018', name: 'Cancellation & Refund Policy', scope: 'Recommendation: full refund before Week 1, non-refundable after Week 1 (standard for recreational leagues). Pre-season cancellations processed through Fever. Admin handles roster side (removing from Sheets, adjusting pairings). Must confirm how partner-initiated refunds work in Fever\'s system.', status: 'Needs Input', phase: 'MVP', owner: 'Amanda + Bryan' }
+                    ]
+                },
+                {
+                    id: 'registration',
+                    name: 'Registration & Onboarding',
+                    items: [
+                        { id: 'PL-020', name: 'Fever → Supabase Player Import', scope: 'Purchase data from Fever CSV imported to Supabase Players table. Email is the linking key across all systems. Next.js API route creates/updates GHL contact via API, triggering the onboarding workflow.', status: 'Decided', phase: 'MVP', owner: 'Josh, TBD (see PL-086)' },
+                        { id: 'PL-021', name: 'GHL Onboarding Workflow', scope: '3-email sequence triggered on contact creation: (1) Welcome + profile form link, (2) Community invite + onboarding guide, (3) "Your First Session" logistics guide. All configured in GHL Workflow Builder, no custom code.', status: 'Decided', phase: 'MVP', owner: 'Josh, WeLevel' },
+                        { id: 'PL-022', name: 'Player Profile Form', scope: 'Two registration screens share the same field set. Direct buyer: profile form linked from welcome email (08-profile-registration.html) with email pre-filled from Fever. Multi-ticket invitee: invite registration form (05-invite-registration.html). Both capture: display name, mobile number (REQUIRED — powers SMS check-in), Puttshack screen name, skill self-assessment (beginner/intermediate/advanced), partner preferences (name/email of who they want to play with). Emergency contact removed (was misplaced — not needed at registration).', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-023', name: 'Multi-Ticket Onboarding', scope: 'When a buyer purchases 2-4 enrollments, only the buyer is known. Solution (specced Session 12, Technology-Plan section 4C-2): buyer receives post-purchase invite link → forwards to group members → each person creates account and auto-joins group → group becomes a pre-formed pairing. Requires Fever to pass enrollment count per buyer. Estimated effort: 1-2 days.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-024', name: 'Walk-Up Registration', scope: 'Players can register day-of at the venue via QR codes. QR codes (via qr-code.ai) already exist at test Puttshack pointing to puttersleague.com. Specced (Session 12, Technology-Plan section 4C-3): QR → Vercel landing page → routes to Fever checkout (primary) or Stripe fallback. Third registration path alongside Fever and Stripe.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-025', name: 'QR Code Destination', scope: 'Currently qr-code.ai → puttersleague.com. Should this change when Fever goes live? Options: keep website as router (website sends to Fever for purchase), or point QR directly to Fever listing.', status: 'TBD', phase: 'MVP', owner: 'Amanda + Bryan' }
+                    ]
+                },
+                {
+                    id: 'pairing',
+                    name: 'Pairing & Scheduling',
+                    items: [
+                        { id: 'PL-030', name: 'Pairing Engine (Solo Mode)', scope: 'Default mode. Players assigned to groups of 2-6 each session. Round-robin rotation (no player grouped with same person twice until all combos exhausted). Balanced by current rank (snake-draft). Absent players excluded. ~200 lines of Next.js API code against Supabase.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-031', name: 'Pairing Engine (Partner Mode)', scope: 'Players request specific partner during registration (by name/email). Mutual requests = confirmed pair, play together every session. Unmatched = treated as solo with preference flag. Pairs placed into groups together, remaining slots filled with solos.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-032', name: 'Friend Group Requests', scope: 'Can groups of 3-4 friends all request each other, or strictly pairs? Current plan handles pairs only. Full team registration (3-6 pre-formed teams) is Phase 2.', status: 'Needs Input', phase: 'MVP', owner: 'Amanda + Bryan' },
+                        { id: 'PL-033', name: 'Tee Time Assignment', scope: 'After pairing, sequential tee times assigned based on venue start time + interval. Groups of 2-6 players per tee time (max 6 per Puttshack hole). Players notified of partner + tee time 48h before via email and 4h before via SMS.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-034', name: 'Session Pre-Generation', scope: 'All sessions for a season generated at season creation (Next.js API route writes N session records with dates/times to Supabase). PL coordinates with Puttshack on which day/time block.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-035', name: 'Puttshack Date Confirmation', scope: 'Before tickets go on sale on Fever, league night dates must be confirmed with Puttshack. Players are buying a 4-week commitment on specific nights. Need confirmed schedule (day of week, time window, start date) before listing.', status: 'Blocked', phase: 'MVP', owner: 'Amanda + Bryan, Puttshack' }
+                    ]
+                },
+                {
+                    id: 'scoring',
+                    name: 'Scoring & Verification',
+                    items: [
+                        { id: 'PL-040', name: 'Player Self-Reported Scores', scope: 'After each group finishes, one player photographs Puttshack digital scoreboard and enters group scores via Vercel mobile web page. Puttshack uses point-based scoring (higher = better): HIO=50, 2=40, 3=35, 4=30, 5=25, 6=20, 7=18, 8=16, 9+=15. Plus Supertubes bonus (~50 pts).', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-041', name: 'Score Confirmation Flow', scope: 'After submission, all other group members receive SMS notification with confirm/flag links. Tap "Confirm" (one-button web page) or "Flag" (text field for description). Auto-accepted after 30 minutes if no flags. Photo evidence resolves disputes. Modeled on Scoreholio.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-042', name: 'Score Dispute Resolution', scope: 'If any player flags a score, the uploaded photo serves as evidence. PL founders/admin resolve remotely and asynchronously. Admin override with reason logged. Puttshack kiosk person available as on-site fallback for verification support.', status: 'Decided', phase: 'MVP', owner: 'Josh, TBD (see PL-086)' },
+                        { id: 'PL-043', name: 'Cumulative Scoring Engine', scope: 'Cumulative Puttshack points across all sessions, surfaced via `mv_standings` materialized view (R1) refreshed by debounced Postgres trigger on score writes. +10 attendance bonus. Tiebreakers: (1) head-to-head, (2) most recent session score, (3) sessions attended. ~100-150 lines of Next.js API code + SQL. Realtime subscribers see the updated leaderboard without re-reading Scores.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-044', name: 'Score Photo Upload', scope: 'One player per group photographs Puttshack scoreboard and uploads with score submission. Required for MVP (evidence for disputes). Photo stored with score record.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-045', name: 'Score OCR from Photos', scope: 'Photo of Puttshack scoreboard → auto-fill score entry form. Experimental — Puttshack digital scoreboard layouts are non-standard.', status: 'Decided', phase: 'Phase 2', owner: 'Josh' },
+                        { id: 'PL-046', name: 'Puttshack API / Data Export', scope: 'Currently no API or data export exists from Puttshack\'s Trackaball system. If PL wants real-time scoring or automated ingestion, need to have conversation with Puttshack about future API access. Revisit after Season 1 if score submission compliance is a problem.', status: 'TBD', phase: 'Phase 2+', owner: 'Puttshack' },
+                        { id: 'PL-047', name: 'Forced-Flush Between Courses (R2)', scope: 'Puttshack scoreboard resets between 9-hole courses — if a group moves to Course 2 before Course 1 scores are submitted, Course 1 data is lost. Player Hub shows a blocking "Submit Course 1 scores before starting Course 2" prompt when group check-in advances. Offline-queued scores (PWA IndexedDB) trigger a forced sync with retry + user-visible error if the network request fails. Prevents silent data loss. Added from architecture review April 10 (R2).', status: 'Decided', phase: 'MVP', owner: 'Josh' }
+                    ]
+                },
+                {
+                    id: 'leaderboard',
+                    name: 'Leaderboard & Standings',
+                    items: [
+                        { id: 'PL-050', name: 'Per-Night Leaderboard', scope: 'Live leaderboard in Player Hub. Ranked list by division (Pro, Amateur, Women\'s). Shows player name, total points, games played, average, rank movement arrows. Real-time updates via Supabase Realtime subscriptions — leaderboard refreshes within 1-2 seconds of score confirmation. Mobile-responsive.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-051', name: 'Per-League Cumulative Leaderboard', scope: 'Cumulative standings across all sessions in a season. Live view in Player Hub. Real-time updates via Supabase Realtime. Embeddable in GHL website via iframe.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-052', name: 'WeLevel Website Leaderboard Embed', scope: 'Player Hub leaderboard lives on Vercel (PL-hosted). The WeLevel/GHL website (puttersleague.com) embeds it via iframe. No data sync between systems required — iframe dynamically pulls real-time data.', status: 'Decided', phase: 'MVP', owner: 'Josh, WeLevel' },
+                        { id: 'PL-053', name: 'Per-Location Leaderboard', scope: 'Aggregate standings across multiple seasons at one venue.', status: 'Decided', phase: 'Phase 2', owner: 'Josh' },
+                        { id: 'PL-054', name: 'National Leaderboard', scope: 'Cross-location, cross-season leaderboard. Formula TBD — Puttshack points vs. traditional strokes can\'t be directly compared across venues with different scoring.', status: 'Decided', phase: 'Phase 2+', owner: 'Josh' }
+                    ]
+                },
+                {
+                    id: 'communications',
+                    name: 'Communications & CRM',
+                    items: [
+                        { id: 'PL-060', name: 'GHL Email Workflows', scope: '10+ automated email triggers configured in GHL: welcome, profile completion, community invite, first session guide, weekly standings digest (includes link to live leaderboard, never embed), midpoint update, season-end results, renewal offer, re-engagement nudge. All branded PL templates. Note: standings sent as link only, not embedded in email.', status: 'Decided', phase: 'MVP', owner: 'Josh, WeLevel' },
+                        { id: 'PL-061', name: 'GHL SMS Workflows', scope: 'Automated SMS: 4hr pre-session reminder with check-in link, score submission notification, score confirmation request, standings update with leaderboard link.', status: 'Decided', phase: 'MVP', owner: 'Josh, WeLevel' },
+                        { id: 'PL-062', name: 'GHL Email/SMS Branding Setup', scope: 'Connect PL domain, configure SPF/DKIM/DMARC, set custom "From" name/address, design branded email template, provision SMS number.', status: 'Decided', phase: 'MVP', owner: 'Josh, WeLevel' },
+                        { id: 'PL-063', name: 'GHL Community Group', scope: 'Social channel for league players. GHL Community feature is NOT enabled on PL\'s current WeLevel account (confirmed Apr 13 — sidebar missing, /communities URL returns blank). Requires WeLevel to enable module or plan upgrade. Deferred to Phase 2. MVP fallback: WhatsApp group or similar low-friction option created manually by Amanda/Bryan. Screen prototype (09-community-join.html) built but parked.', status: 'Decided', phase: 'Phase 2', owner: 'Amanda + Bryan, WeLevel' },
+                        { id: 'PL-064', name: 'AI Weekly Recaps', scope: 'Narrative emails personalized per player ("Josh surged 3 spots after a monster 847-point session on Mayan course...").', status: 'Decided', phase: 'Phase 2', owner: 'Josh' },
+                        { id: 'PL-065', name: 'Voice AI / Chatbot (805-PUTT-OFF)', scope: 'GHL Voice AI and Conversation AI for common player questions (schedule, standings, rules). Available in WeLevel dashboard but not yet configured.', status: 'TBD', phase: 'Phase 2', owner: 'WeLevel' }
+                    ]
+                },
+                {
+                    id: 'venue',
+                    name: 'Venue Operations',
+                    items: [
+                        { id: 'PL-070', name: 'Self-Check-In', scope: 'Players tap link in 30-60 min pre-session SMS reminder → Player Hub check-in page → tap "I\'m Here" → Supabase updates check-in status → GHL sends confirmation SMS with group/course assignment. Confirms attendance and enables group auto-adjustment for no-shows. Check-in time: 30-60 minutes before tee time.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-071', name: 'On-Site Coordinator', scope: 'On-site coordinator required for MVP league nights. Amanda + Bryan will attend all MVP league nights as on-site coordinators. Role: welcome players, manage group check-in flow, handle no-show group adjustments, liaise with Puttshack staff, escalate issues to admin. MyPanda and Puttshack staff deferred to post-MVP. Volunteer League Captain model is Phase 2 aspiration after player base is established.', status: 'Decided', phase: 'MVP', owner: 'Amanda + Bryan' },
+                        { id: 'PL-072', name: 'On-Site Coordinator Model', scope: 'MVP requires on-site coordinator on league nights. Amanda + Bryan will attend all MVP league nights as founders/coordinators. Players still self-report scores (Scoreholio model) and self-check-in via SMS. Coordinator handles welcome, group management, venue liaison, and issue escalation. Phase 2: evaluate volunteer League Captain model to reduce per-location costs once format is proven.', status: 'Decided', phase: 'MVP', owner: 'Amanda + Bryan' },
+                        { id: 'PL-073', name: 'PL → Puttshack Roster Delivery', scope: 'PL must push league registration data to Puttshack so they know who\'s coming. Two data pushes: (1) league roster after registration closes, (2) nightly pairings/tee times/group assignments before each league night. Format confirmed (Apr 13): email with formatted roster details. Verbal confirmation obtained from Puttshack. One-click "Send Roster to Puttshack" button on admin page generates and emails roster to venue contact. Effort: ~0.5 day.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-074', name: 'Puttshack On-Premise Operations', scope: 'Puttshack "operates the league activity." Kiosk displays player names, group assignments, course assignments, and tee times. RFID wristbands distributed at check-in for automated score tracking. Amanda + Bryan handle player welcome and check-in; Puttshack staff manages kiosk and venue operations. Operational boundaries clarified with Amanda/Bryan attendance.', status: 'Decided', phase: 'MVP', owner: 'Amanda + Bryan, Puttshack' },
+                        { id: 'PL-075', name: 'Venue Signage', scope: 'PL has signs at front of Puttshack locations directing people to the league. QR codes generated via qr-code.ai. Low-cost branded signage with Puttshack permission.', status: 'Decided', phase: 'MVP', owner: 'Amanda + Bryan' },
+                        { id: 'PL-076', name: 'Roster Delivery Redundancy (D8)', scope: 'Email-to-Puttshack roster delivery (PL-073) is a single point of failure if email is missed, filtered, or a contact changes. Backup channel: signed read-only URL (Supabase Storage) to a PDF roster, OR a shared Google Sheet view, delivered alongside the email. Puttshack staff can pull the roster without waiting for email forward. Low effort (~0.5 day). Added from architecture review April 10 (D8 enhancement).', status: 'Decided', phase: 'MVP', owner: 'Josh' }
+                    ]
+                },
+                {
+                    id: 'admin',
+                    name: 'Admin Tools',
+                    items: [
+                        { id: 'PL-080', name: 'Admin Dashboard', scope: 'Next.js admin dashboard pages hosted on Vercel. Password-protected with Supabase Auth. Single role, no permissions complexity. Connects to Supabase backend for all data operations. Designed to be operable by a non-technical person with minimal training.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-081', name: 'Season Management', scope: 'Create league/season, set parameters (weeks, group size, scoring rules). Admin page.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-082', name: 'Player/Roster Management', scope: 'Admin dashboard pages: view roster from Supabase, mark absences, handle drops/additions mid-season, import Fever CSV. All data persisted to Supabase.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-083', name: 'Pairing Management', scope: 'Generate and review group assignments before publishing. Manual swap/adjust capability.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-084', name: 'Score Oversight', scope: 'View submitted scores, resolve flagged disputes, manual override with reason. View uploaded photo evidence.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-085', name: 'Standings Management', scope: 'View current standings. Manual correction capability.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-086', name: 'Admin Operator Decision', scope: 'BLOCKING: Who performs weekly admin tasks (~1-2 hrs/week)? Tasks: import Fever data, review pairings, handle score disputes, verify standings. Neither founder has capacity. Options: on-site staffing service like MyPanda, part-time hire, freelancer, expanded League Captain role. Must be decided and person identified before Season 1. All items owned by \"TBD (see PL-086)\" depend on this decision.', status: 'Blocked', phase: 'MVP', owner: 'Amanda + Bryan' },
+                        { id: 'PL-087', name: 'Player Hub PWA Build', scope: 'Build and deploy Next.js PWA (Player Hub) with all player-facing pages unified: leaderboard, score entry, check-in, profile, group view. Real-time updates via Supabase subscriptions. Mobile-first responsive design. Service worker for offline support. Can be installed on home screen.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-088', name: 'Supabase Project Setup', scope: 'Create Supabase project, configure PostgreSQL database with 9 tables (Leagues, Seasons, Players, Enrollments, Sessions, Groups, GroupMembers, Scores, Standings). Set up Realtime subscriptions, Row-Level Security policies. Configure Auth providers. Estimate: 2-3 days.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-089', name: 'Supabase Auth Integration', scope: 'Player sign-up/login via Supabase Auth. Magic link or social login (Google/Apple optional). RLS policies restrict player visibility: each player sees only their data and their group/league standings. Admin role has unrestricted access.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-090-new', name: 'GHL Sync Pipeline', scope: 'Bidirectional sync between Supabase and GoHighLevel: (1) Fever → Supabase → GHL contact creation/update, (2) bounce/unsubscribe sync from GHL back to Supabase to mark contact status. Next.js API route runs on Fever import and on scheduled interval. Includes GHL bounce/unsubscribe handling to keep player list clean.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-091-admin', name: 'League-Night Health Dashboard (R3)', scope: 'Admin-only page at /admin/health surfacing 5 live signals during league nights: (1) Fever sync lag — minutes since last successful poll, (2) check-in rate vs. expected roster, (3) score submissions per group vs. expected, (4) Realtime subscription connection count, (5) error rate across /api routes in the last 5 minutes. Single-pane dashboard so Amanda/Bryan can spot trouble on-site without tailing logs. ~1 dev-day. Added from architecture review April 10 (R3).', status: 'Decided', phase: 'MVP', owner: 'Josh' }
+                    ]
+                },
+                {
+                    id: 'business',
+                    name: 'Business & Operations (Blockers/Decisions)',
+                    items: [
+                        { id: 'PL-090', name: 'Puttshack Open Access Terms', scope: 'Plan assumes open access on slow days (Sun-Wed). Need in writing: can PL claim specific courses? What if venue is unexpectedly busy? Insurance, liability, branding requirements? Even an email from CEO/GM confirming terms. EXISTENTIAL assumption — no product without this.', status: 'Blocked', phase: 'MVP', owner: 'Amanda + Bryan, Puttshack' },
+                        { id: 'PL-091', name: 'League Fee & Unit Economics', scope: 'League pass price set to $75 MSRP per player. Fever fee breakdown: service fee + 30% of true ticket cost. PL net ~$45-49/player after Fever cut. Season length locked at 4 weeks (Session 12). Break-even modeling accounts for ops costs (~$60-100/mo VA), insurance ($500-1,500/yr).', status: 'Decided', phase: 'MVP', owner: 'Amanda + Bryan' },
+                        { id: 'PL-092', name: 'Insurance Coverage', scope: 'Puttshack will likely require general liability insurance. Budget $500-1,500/year. Check if existing tournament insurance covers recurring league ops at third-party commercial venue without PL staff on-site.', status: 'Needs Input', phase: 'MVP', owner: 'Amanda + Bryan' },
+                        { id: 'PL-093', name: 'Puttshack Venue Contact', scope: 'Need direct phone/text contact at Puttshack Midtown Atlanta for league nights. Escalation path for course unavailability, equipment issues.', status: 'Needs Input', phase: 'MVP', owner: 'Amanda + Bryan' },
+                        { id: 'PL-094', name: 'Player Acquisition Strategy', scope: 'Need 24-48 paying players at one location for Season 1. Fever marketplace helps discovery but may not be enough. Channels: referral incentives, corporate team-building, Puttshack cross-promotion, social media ads. Even a rough plan helps time the build.', status: 'Needs Input', phase: 'MVP', owner: 'Amanda + Bryan' },
+                        { id: 'PL-095', name: 'Fever Signing Timeline', scope: 'Fever NOT YET SIGNED but very likely as of Apr 13. Negotiations ongoing. If delayed, WeLevel\'s Stripe connection is a fallback registration path for the pilot.', status: 'Blocked', phase: 'MVP', owner: 'Amanda + Bryan, Fever' },
+                        { id: 'PL-096', name: 'Demand Validation', scope: 'Before building, run a Fever listing with waitlist or early-bird pricing. If can\'t get 20+ signups in 2 weeks, reconsider approach.', status: 'Needs Input', phase: 'MVP', owner: 'Amanda + Bryan' },
+                        { id: 'PL-097', name: 'Season 1 Parameters', scope: 'Minimum 16 players (floor for viable league). Maximum 100 players per location for MVP. 4-week season (locked, Session 12). 9 holes per course (2 courses per session = ~18 holes total per night). Groups of 2-6. Launch threshold: 20 signups. Target: 24-48 players. Pilot at Puttshack Atlanta Midtown. Effort estimate: ~3 weeks part-time for a solo technical operator.', status: 'Decided', phase: 'MVP', owner: 'Amanda + Bryan' },
+                        { id: 'PL-098', name: 'System of Record for Player Data', scope: 'Four systems touch player data (Fever, WeLevel, PL/Supabase, Puttshack). Decided: Supabase is canonical. Email is linking key (phone is authoritative per PL-007). Fever is upstream (source of purchase data), GHL is downstream (email/SMS/contact records). Regular Supabase backups configured.', status: 'Decided', phase: 'MVP', owner: 'Josh' },
+                        { id: 'PL-099', name: 'Post-MVP Must-Revisit List (R5)', scope: 'Architecture review (April 10) flagged items deferred from MVP that MUST be revisited before Season 2 or scale-out. Tracked in /docs/post-mvp-revisit.md: (1) native app evaluation if PWA install friction exceeds threshold, (2) Fever webhook migration if polling lag breaches SLA, (3) per-tenant RLS strategy before multi-location, (4) GHL Community vs. WhatsApp decision once player count supports it, (5) Score OCR feasibility after Season 1 dispute volume is known, (6) Handicapping / CRS rating rollout timing. Not a backlog — a commitment that these items are not closed forever. Added from architecture review April 10 (R5).', status: 'Decided', phase: 'Phase 2', owner: 'Josh' }
+                    ]
+                },
+                {
+                    id: 'phase2',
+                    name: 'Phase 2+ Features',
+                    items: [
+                        { id: 'PL-100', name: 'Handicapping System', scope: 'Rolling 3-session average handicap. Score normalization across different courses (Z-score).', status: 'Decided', phase: 'Phase 2', owner: 'Josh' },
+                        { id: 'PL-101', name: 'Player Rating System', scope: 'Portable player rating number modeled on CRS (Collins Rating System) from IATF axe throwing.', status: 'Decided', phase: 'Phase 2', owner: 'Josh' },
+                        { id: 'PL-102', name: 'Playoff Brackets', scope: 'Season finals bracket generation. Admin-triggered manually. Mechanics TBD.', status: 'Decided', phase: 'Phase 2', owner: 'Josh' },
+                        { id: 'PL-103', name: 'PWA Push Notifications (Phase 2)', scope: 'Expand Player Hub PWA with push notifications (unreliable on iOS — fallback: SMS/email via WeLevel). Browser notifications for score confirmations, standings updates, session reminders.', status: 'Decided', phase: 'Phase 2', owner: 'Josh' },
+                        { id: 'PL-104', name: 'Multi-Location Tools', scope: 'League templates, cross-location standings, multi-venue management.', status: 'Decided', phase: 'Phase 3', owner: 'Josh' },
+                        { id: 'PL-105', name: 'White-Label for Other Venues', scope: 'Adapt platform for non-Puttshack venues (PopStroke, Puttery, independents).', status: 'Decided', phase: 'Phase 3', owner: 'Josh' },
+                        { id: 'PL-106', name: 'Sponsor Integration', scope: 'Prize management, branding integration, partner logos.', status: 'Decided', phase: 'Phase 2', owner: 'Josh' },
+                        { id: 'PL-107', name: 'Social Features', scope: 'Photos, chat, player profiles, social sharing.', status: 'Decided', phase: 'Phase 2+', owner: 'Josh' },
+                        { id: 'PL-108', name: 'Churn Prediction', scope: 'ML to flag players likely to not renew based on attendance/engagement.', status: 'Decided', phase: 'Phase 3', owner: 'Josh' },
+                        { id: 'PL-109', name: 'Dynamic Pricing', scope: 'Fever pricing adjustments based on registration velocity and demand.', status: 'Decided', phase: 'Phase 3', owner: 'Josh' }
+                    ]
+                }
+            ]
+        };
+
+        let activeStatusFilters = [];
+        let activePhaseFilters = [];
+        let activeOwnerFilters = [];
+
+        function getStatusClass(status) {
+            return status.toLowerCase().replace(/\s+/g, '-');
+        }
+
+        function render() {
+            const content = document.getElementById('content');
+            content.innerHTML = '';
+
+            data.categories.forEach((category, index) => {
+                const categoryEl = document.createElement('div');
+                categoryEl.className = 'category';
+                categoryEl.id = `category-${category.id}`;
+
+                const headerEl = document.createElement('div');
+                headerEl.className = 'category-header';
+                headerEl.onclick = (e) => {
+                    if (!e.target.closest('.filter-btn')) {
+                        toggleCategory(category.id);
+                    }
+                };
+
+                const toggle = document.createElement('div');
+                toggle.className = 'category-toggle';
+                toggle.textContent = '▶';
+
+                const title = document.createElement('div');
+                title.className = 'category-title';
+                title.textContent = category.name;
+
+                const count = document.createElement('div');
+                count.className = 'category-count';
+
+                const visibleItems = category.items.filter(item => isItemVisible(item));
+                count.textContent = `${visibleItems.length}/${category.items.length}`;
+
+                headerEl.appendChild(toggle);
+                headerEl.appendChild(title);
+                headerEl.appendChild(count);
+
+                categoryEl.appendChild(headerEl);
+
+                const itemsContainer = document.createElement('div');
+                itemsContainer.className = 'items';
+
+                category.items.forEach(item => {
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'item';
+                    if (isItemVisible(item)) {
+                        itemEl.classList.add('visible');
+                    }
+
+                    const headerDiv = document.createElement('div');
+                    headerDiv.className = 'item-header';
+
+                    const idEl = document.createElement('div');
+                    idEl.className = 'item-id';
+                    idEl.textContent = item.id;
+
+                    const nameEl = document.createElement('div');
+                    nameEl.className = 'item-name';
+                    nameEl.textContent = item.name;
+
+                    const statusEl = document.createElement('div');
+                    statusEl.className = `item-status ${getStatusClass(item.status)}`;
+                    statusEl.textContent = item.status;
+
+                    headerDiv.appendChild(idEl);
+                    headerDiv.appendChild(nameEl);
+                    headerDiv.appendChild(statusEl);
+
+                    const scopeEl = document.createElement('p');
+                    scopeEl.className = 'item-scope';
+                    scopeEl.textContent = item.scope;
+
+                    const footerEl = document.createElement('div');
+                    footerEl.className = 'item-footer';
+
+                    const phaseEl = document.createElement('div');
+                    phaseEl.className = 'item-phase';
+                    phaseEl.textContent = item.phase;
+
+                    const ownerEl = document.createElement('div');
+                    ownerEl.className = 'item-owner';
+                    ownerEl.textContent = item.owner;
+
+                    footerEl.appendChild(phaseEl);
+                    footerEl.appendChild(ownerEl);
+
+                    itemEl.appendChild(headerDiv);
+                    itemEl.appendChild(scopeEl);
+                    itemEl.appendChild(footerEl);
+
+                    itemsContainer.appendChild(itemEl);
+                });
+
+                categoryEl.appendChild(itemsContainer);
+                content.appendChild(categoryEl);
+            });
+
+            updateSummary();
+        }
+
+        function isItemVisible(item) {
+            const statusMatch = activeStatusFilters.length === 0 || activeStatusFilters.includes(item.status);
+            const phaseMatch = activePhaseFilters.length === 0 || activePhaseFilters.includes(item.phase);
+            const ownerMatch = activeOwnerFilters.length === 0 || activeOwnerFilters.some(filter => item.owner.includes(filter));
+            return statusMatch && phaseMatch && ownerMatch;
+        }
+
+        function toggleCategory(categoryId) {
+            const category = document.getElementById(`category-${categoryId}`);
+            category.classList.toggle('collapsed');
+        }
+
+        function toggleStatusFilter(status) {
+            const index = activeStatusFilters.indexOf(status);
+            if (index > -1) {
+                activeStatusFilters.splice(index, 1);
+            } else {
+                activeStatusFilters.push(status);
+            }
+            updateFilterButtons();
+            render();
+        }
+
+        function togglePhaseFilter(phase) {
+            const index = activePhaseFilters.indexOf(phase);
+            if (index > -1) {
+                activePhaseFilters.splice(index, 1);
+            } else {
+                activePhaseFilters.push(phase);
+            }
+            updateFilterButtons();
+            render();
+        }
+
+        function toggleOwnerFilter(owner) {
+            const index = activeOwnerFilters.indexOf(owner);
+            if (index > -1) {
+                activeOwnerFilters.splice(index, 1);
+            } else {
+                activeOwnerFilters.push(owner);
+            }
+            updateFilterButtons();
+            render();
+        }
+
+        function resetFilters() {
+            activeStatusFilters = [];
+            activePhaseFilters = [];
+            activeOwnerFilters = [];
+            updateFilterButtons();
+            render();
+        }
+
+        function updateFilterButtons() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                const text = btn.textContent;
+                if (activeStatusFilters.includes(text) || activePhaseFilters.includes(text) || activeOwnerFilters.includes(text)) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function updateSummary() {
+            let decidedCount = 0, needsInputCount = 0, blockedCount = 0, tbdCount = 0;
+
+            data.categories.forEach(category => {
+                category.items.forEach(item => {
+                    if (isItemVisible(item)) {
+                        switch (item.status) {
+                            case 'Decided': decidedCount++; break;
+                            case 'Needs Input': needsInputCount++; break;
+                            case 'Blocked': blockedCount++; break;
+                            case 'TBD': tbdCount++; break;
+                        }
+                    }
+                });
+            });
+
+            document.getElementById('count-decided').textContent = decidedCount;
+            document.getElementById('count-needs-input').textContent = needsInputCount;
+            document.getElementById('count-blocked').textContent = blockedCount;
+            document.getElementById('count-tbd').textContent = tbdCount;
+        }
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>

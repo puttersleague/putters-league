@@ -1,0 +1,143 @@
+Tool-split (recommended):
+
+ ┌────────────────────────────────┬───────────────────────────────┬─────────────────────────────────────┐
+ │           Task type            │             Tool              │                 Why                 │
+ ├────────────────────────────────┼───────────────────────────────┼─────────────────────────────────────┤
+ ├────────────────────────────────┼───────────────────────────────┼─────────────────────────────────────┤
+ │ Config as code (fields,        │ Claude Code + SDK script      │ Repeatable, diff-able, recoverable  │
+ │ pipelines, tags)               │                               │                                     │
+ ├────────────────────────────────┼───────────────────────────────┼─────────────────────────────────────┤
+ │ Bulk contact import (Sheets or │ Claude Code + SDK script      │ Not doable in UI at scale           │
+ │  Fever → GHL)                  │                               │                                     │
+ ├────────────────────────────────┼───────────────────────────────┼─────────────────────────────────────┤
+ │ Webhook receivers (GHL → PL    │ Claude Code, Node handler on  │ Compatible with either Sheets-spine │
+ │ backend)                       │ Vercel                        │  or Supabase                        │
+ ├────────────────────────────────┼───────────────────────────────┼─────────────────────────────────────┤
+ │ Daily ops (reply, schedule     │ Cowork (if active) or WeLevel │ Human-in-loop, not scriptable       │
+ │ post, notes)                   │  UI                           │                                     │
+ ├────────────────────────────────┼───────────────────────────────┼─────────────────────────────────────┤
+ │ Funnel / workflow authoring    │ WeLevel UI                    │ Visual-native                       │
+ ├────────────────────────────────┼───────────────────────────────┼─────────────────────────────────────┤
+ │ AI-agent training / KB upload  │ WeLevel UI + bulk asset prep  │ UI for config, script for content   │
+ │                                │ in Claude Code                │ prep                                │
+ ├────────────────────────────────┼───────────────────────────────┼─────────────────────────────────────┤
+ │ Ad-hoc "what's in the CRM"     │ Claude Code + SDK             │ Faster than clicking                │
+ ├────────────────────────────────┼───────────────────────────────┼─────────────────────────────────────┤
+ │ Learning the platform          │ WeLevel built-in GPT          │ Platform-specific UX answers        │
+ └────────────────────────────────┴───────────────────────────────┴─────────────────────────────────
+
+ Clean-slate recommendation                        
+                                                                                                              
+  ┌──────────────────────────┬──────────────────────────┬─────────────────────────────────────────────────┐   
+  │         Surface          │          Stack           │                       Why                       │
+  ├──────────────────────────┼──────────────────────────┼─────────────────────────────────────────────────┤   
+  │ Marketing site (landing, │                          │ Non-tech team edits freely; forms feed CRM;     │   
+  │  about, FAQ, blog)       │ GHL / WeLevel Sites      │ social + email live here; changes don't need    │
+  │                          │                          │ code review                                     │   
+  ├──────────────────────────┼──────────────────────────┼─────────────────────────────────────────────────┤   
+  │ Registration funnel      │ GHL Funnel + Stripe      │ Forms + payment + workflow triggers already in  │
+  │                          │                          │ one place                                       │   
+  ├──────────────────────────┼──────────────────────────┼─────────────────────────────────────────────────┤
+  │ Player Hub (auth,        │ Next.js + Vercel +       │ Custom UI + real-time (Supabase Realtime for    │
+  │ scores, leaderboard,     │ Supabase                 │ leaderboards) + auth + Postgres + Edge          │
+  │ check-in)                │                          │ Functions + solo-dev friendly                   │
+  ├──────────────────────────┼──────────────────────────┼─────────────────────────────────────────────────┤   
+  │ Admin tools              │ Same as Hub, role-gated  │ One codebase, one deploy, shared auth           │
+  │                          │ routes (/admin)          │                                                 │   
+  ├──────────────────────────┼──────────────────────────┼─────────────────────────────────────────────────┤
+  │ Webhook receivers (GHL → │ Vercel Route Handlers    │ Same deploy as Hub; can verify GHL signatures   │   
+  │  your backend)           │                          │ with the official SDK                           │   
+  ├──────────────────────────┼──────────────────────────┼─────────────────────────────────────────────────┤
+  │                          │ GHL (Voice AI,           │                                                 │   
+  │ Email + SMS + Voice AI   │ Conversation AI,         │ Bundled; one inbox, one sender identity         │
+  │                          │ Workflows)               │                                                 │   
+  ├──────────────────────────┼──────────────────────────┼─────────────────────────────────────────────────┤
+  │                          │ React Native + Expo      │                                                 │   
+  │ Mobile (future)          │ against same Supabase    │ Reuses types, auth, data layer                  │
+  │                          │ backend                  │                                                 │
+  └──────────────────────────┴──────────────────────────┴─────────────────────────────────────────────────┘   
+                                                     
+  Why this split works: marketing and CRM are one tool's job. An interactive product is a different tool's    
+  job. Trying to collapse both into one platform always loses at one surface.                               
+
+ 
+
+Account ownership: what to do, in priority order                                                            
+                                                                 
+  Goal: everything ongoing lives under puttersleagueadmin@gmail.com, none on personal accounts.               
+                                                                                
+  Already in the right place:                                                                                 
+  - WeLevel dashboard (locked to puttersleagueadmin, 2FA — confirmed)                                         
+                                                                     
+  Decide / create before doing anything else:                                                                 
+                                                                                                              
+  Account: GitHub                                                                                          
+  Recommendation: Create a new Organization puttersleague (or similar) under puttersleagueadmin@gmail.com.    
+  Free                                                                                                     
+    for public repos; $4/user/mo for private.                                                                 
+  Why: Org (not personal account) lets you add Amanda/Bryan/assistant later; repos live under              
+    github.com/puttersleague/... which looks right for the business                                           
+  ────────────────────────────────────────                                                                 
+  Account: Vercel                                                                                             
+  Recommendation: Create a new Team under puttersleagueadmin@gmail.com (free Hobby tier is fine for        
+    leaderboard). Connect to the GitHub org.                                                                  
+  Why: Separates project from your personal Vercel; billing ends up under business identity                
+  ────────────────────────────────────────                                                                 
+  Account: Google Workspace                                                                                
+  Recommendation: Use puttersleagueadmin@gmail.com as owner of the Sheet, Form, Apps Script, G Drive folders  
+  Why: Puts the POC spine in the right identity                                                           
+  ────────────────────────────────────────                                                                    
+  Account: GoDaddy (domain)                                                                               
+  Recommendation: Verify, don't move yet. Who's the current account holder and billing email?                 
+  Why: If it's on a personal account, you can either change the account email to puttersleagueadmin@gmail.com
+    through GoDaddy settings, or leave it if billing is already the business's. Don't rush this — changing    
+    registrars takes 5–7 days and locks the domain for 60 days post-transfer.
+  ────────────────────────────────────────                                      
+  Account: Stripe                                                                                             
+  Recommendation: Business account under Putters League LLC (EIN-backed), admin = puttersleagueadmin@gmail.com
+  Why: Payouts go to the business bank account, not personal                                                  
+                                                                                
+  Optional (post-pilot, don't rush):                                                                          
+  - Cloudflare Registrar as a long-term domain home — transferring from GoDaddy later is a 5-7 day process and
+   only worth it for the at-cost pricing + better DNS UX. Not urgent.  
+
+---
+ Execution Sequencing (priority order)
+
+ Phase 0 (parallel)    : AM email + GPT queries + 10DLC confirm     [1–2 hr]
+         │
+         ▼
+ Q1 append             : reference doc updates (incl. Agents section) [trivial–moderate]
+         │
+         ▼
+ Q4 smoke-test         : auth decision + SDK list-contacts test      [half-day]
+         │
+         ▼
+ Q3 spec authoring     : setup spec (fields/pipeline/workflows/agents)[half-day]
+         │
+         ▼
+ Q3 execution          : SDK scripts + UI workflow build + AI config  [one focused session]
+         │
+         ▼
+ Q2 playbook           : runbooks after system is live                [1–2 hr]
+         │
+         ▼
+ [Optional] outbound AI, Reputation, Reporting (post-pilot)
+
+ Critical path: Q4 smoke-test → Q3 spec → Q3 execution. Q1 updates and Phase 0 parallelize.
+
+ ---
+ Ripple Effects to Flag
+
+ - Backend is open (Sheets-spine vs. Supabase). Q3 spec stays backend-agnostic; Q4 webhook-adapter targets
+ Sheets-spine initially with a defined swap point. No WeLevel config should need to change when the backend
+ is chosen.
+ - Fever contract not signed. If Fever falls through, the welcome workflow triggers on direct registration
+ only (same shape, different source tag).
+ - A2P 10DLC status blocks SMS. If not approved, pre-event reminders fall back to email. Phase 0 must
+ confirm.
+ - On-site coordinator (MyPanda / Puttshack staff, unconfirmed) may need LeadConnector mobile access.
+ Permissions decision — add to Phase 0.
+ - AI agent guardrails. Voice AI answering inbound calls means public-facing voice with the PL brand.
+ Content, disclosure, and escalation rules must be documented before any outbound-facing agent goes live.
+

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Putters League — Check In</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Surface Architecture */
+    --surface: #f7fbf1;
+    --surface-container: #ebefe6;
+    --surface-container-low: #f1f5ec;
+    --surface-container-lowest: #ffffff;
+    --surface-container-highest: #e0e4db;
+    --surface-dim: #d7dbd2;
+
+    /* Greens */
+    --primary: #206d00;
+    --primary-container: #38b000;
+    --on-primary: #ffffff;
+
+    /* Text */
+    --on-surface: #181d17;
+    --on-surface-variant: #42493e;
+    --outline-variant: #becbb3;
+
+    /* Accent */
+    --tertiary: #b21673;
+
+    /* Ambient shadow */
+    --shadow-ambient: rgba(24, 29, 23, 0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--surface);
+    color: var(--on-surface);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .device-frame {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100dvh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ---- Top ambient shape ---- */
+  .ambient-shape {
+    position: absolute;
+    top: -120px;
+    right: -80px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, var(--primary-container), transparent 70%);
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .ambient-shape-2 {
+    position: absolute;
+    bottom: -60px;
+    left: -100px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 60% 60%, var(--primary), transparent 70%);
+    opacity: 0.05;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---- Content wrapper ---- */
+  .content {
+    position: relative;
+    z-index: 1;
+    padding: 0 1.25rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  /* ---- Header ---- */
+  .header {
+    padding: 3.5rem 0 0;
+    margin-bottom: 2rem;
+  }
+
+  .brand-mark {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 0.25rem;
+  }
+
+  .header-greeting {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    color: var(--on-surface);
+  }
+
+  .header-greeting span {
+    display: block;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--on-surface-variant);
+    margin-top: 0.35rem;
+    letter-spacing: 0;
+  }
+
+  /* ---- Session card ---- */
+  .session-card {
+    background: var(--surface-container-lowest);
+    border-radius: 1.25rem;
+    padding: 1.75rem 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 8px 32px var(--shadow-ambient);
+  }
+
+  .session-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 1.25rem;
+  }
+
+  .session-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+
+  .session-detail-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .detail-block {}
+
+  .detail-key {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    margin-bottom: 0.2rem;
+  }
+
+  .detail-value {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--on-surface);
+    line-height: 1.3;
+  }
+
+  .detail-value.time-highlight {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .detail-sub {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--on-surface-variant);
+    margin-top: 0.1rem;
+  }
+
+  /* ---- Group card (yardage card pattern) ---- */
+  .group-card {
+    background: var(--surface-container-lowest);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 8px 32px var(--shadow-ambient);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .group-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--primary);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .group-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 1rem;
+    padding-left: 0.5rem;
+  }
+
+  .player-list {
+    list-style: none;
+    padding-left: 0.5rem;
+  }
+
+  .player-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0;
+  }
+
+  .player-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface-container);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+
+  .player-info {}
+
+  .player-name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--on-surface);
+    line-height: 1.2;
+  }
+
+  .player-tag {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--on-surface-variant);
+  }
+
+  .player-tag.you {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .player-tag.partner {
+    color: var(--primary);
+  }
+
+  /* ---- CTA area ---- */
+  .cta-area {
+    margin-top: auto;
+    padding: 1.5rem 0 2.5rem;
+  }
+
+  .btn-checkin {
+    display: block;
+    width: 100%;
+    padding: 1.125rem;
+    border: none;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-container));
+    color: var(--on-primary);
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 24px rgba(32, 109, 0, 0.2);
+  }
+
+  .btn-checkin:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 32px rgba(32, 109, 0, 0.3);
+  }
+
+  .btn-checkin:active {
+    transform: translateY(1px) scale(0.985);
+    box-shadow: 0 2px 12px rgba(32, 109, 0, 0.2);
+  }
+
+  .btn-secondary {
+    display: block;
+    width: 100%;
+    padding: 0.875rem;
+    margin-top: 0.75rem;
+    border: none;
+    border-radius: 9999px;
+    background: var(--surface-container-highest);
+    color: var(--on-surface);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-dim);
+  }
+
+  /* ---- Confirmed state ---- */
+  .confirmed-state {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 2rem 0;
+  }
+
+  .confirmed-state.visible {
+    display: flex;
+  }
+
+  .check-ring {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-container));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 8px 32px rgba(32, 109, 0, 0.2);
+    animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  @keyframes pop-in {
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .check-ring svg {
+    width: 32px;
+    height: 32px;
+    stroke: white;
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+    animation: draw-check 0.4s 0.25s ease-out forwards;
+  }
+
+  @keyframes draw-check {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .confirmed-headline {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--on-surface);
+    margin-bottom: 0.35rem;
+  }
+
+  .confirmed-sub {
+    font-size: 0.9375rem;
+    color: var(--on-surface-variant);
+    line-height: 1.5;
+    max-width: 280px;
+  }
+
+  /* ---- Utilities ---- */
+  .hidden { display: none !important; }
+
+  /* ---- Entrance animations ---- */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fade-up 0.5s ease-out forwards;
+  }
+
+  @keyframes fade-up {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .delay-1 { animation-delay: 0.05s; }
+  .delay-2 { animation-delay: 0.12s; }
+  .delay-3 { animation-delay: 0.2s; }
+  .delay-4 { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<div class="device-frame">
+  <div class="ambient-shape"></div>
+  <div class="ambient-shape-2"></div>
+
+  <div class="content" id="mainContent">
+
+    <!-- Header -->
+    <div class="header fade-up">
+      <div class="brand-mark">Putters League</div>
+      <h1 class="header-greeting">
+        Hey, Marcus
+        <span>Week 3 at Puttshack Atlanta Midtown</span>
+      </h1>
+    </div>
+
+    <!-- Session Info -->
+    <div class="session-card fade-up delay-1">
+      <div class="session-label">Tonight's Session</div>
+      <div class="session-detail-row">
+        <div class="detail-block">
+          <div class="detail-key">Tee Time</div>
+          <div class="detail-value time-highlight">7:15 PM</div>
+        </div>
+        <div class="detail-block" style="text-align: right;">
+          <div class="detail-key">Format</div>
+          <div class="detail-value">18 Holes</div>
+          <div class="detail-sub">2 nine-hole courses</div>
+        </div>
+      </div>
+      <div class="session-detail-row">
+        <div class="detail-block">
+          <div class="detail-key">Courses</div>
+          <div class="detail-value">Mayan &amp; Scramble</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group Card (Yardage Card) -->
+    <div class="group-card fade-up delay-2">
+      <div class="group-label">Your Group</div>
+      <ul class="player-list">
+        <li class="player-item">
+          <div class="player-avatar">M</div>
+          <div class="player-info">
+            <div class="player-name">Marcus Johnson</div>
+            <div class="player-tag you">You</div>
+          </div>
+        </li>
+        <li class="player-item">
+          <div class="player-avatar">D</div>
+          <div class="player-info">
+            <div class="player-name">Darnell Thompson</div>
+            <div class="player-tag partner">Partner</div>
+          </div>
+        </li>
+        <li class="player-item">
+          <div class="player-avatar">K</div>
+          <div class="player-info">
+            <div class="player-name">Keisha Williams</div>
+            <div class="player-tag">Solo</div>
+          </div>
+        </li>
+        <li class="player-item">
+          <div class="player-avatar">R</div>
+          <div class="player-info">
+            <div class="player-name">Ray Gutierrez</div>
+            <div class="player-tag">Solo</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-area fade-up delay-3" id="ctaArea">
+      <button class="btn-checkin" id="btnCheckin" onclick="handleCheckin()">I'm Here</button>
+      <button class="btn-secondary" onclick="handleCantMake()">I can't make it tonight</button>
+    </div>
+
+    <!-- Confirmed state -->
+    <div class="cta-area confirmed-state" id="confirmedState">
+      <div class="check-ring">
+        <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>
+      </div>
+      <div class="confirmed-headline">You're checked in</div>
+      <div class="confirmed-sub">Head to <strong>Mayan</strong> course for your 7:15 tee time. Your group is expecting you.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function handleCheckin() {
+  const cta = document.getElementById('ctaArea');
+  const confirmed = document.getElementById('confirmedState');
+  cta.classList.add('hidden');
+  confirmed.classList.add('visible');
+}
+
+function handleCantMake() {
+  const btn = event.target;
+  btn.textContent = 'Your group has been notified';
+  btn.style.background = 'var(--surface-dim)';
+  btn.style.color = 'var(--on-surface-variant)';
+  btn.disabled = true;
+  document.getElementById('btnCheckin').classList.add('hidden');
+}
+</script>
+</body>
+</html>

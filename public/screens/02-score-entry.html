@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Putters League — Submit Scores</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --surface: #f7fbf1;
+    --surface-container: #ebefe6;
+    --surface-container-low: #f1f5ec;
+    --surface-container-lowest: #ffffff;
+    --surface-container-highest: #e0e4db;
+    --surface-dim: #d7dbd2;
+    --primary: #206d00;
+    --primary-container: #38b000;
+    --on-primary: #ffffff;
+    --on-surface: #181d17;
+    --on-surface-variant: #42493e;
+    --outline-variant: #becbb3;
+    --tertiary: #b21673;
+    --shadow-ambient: rgba(24, 29, 23, 0.06);
+    --error: #ba1a1a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--surface);
+    color: var(--on-surface);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .device-frame {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100dvh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .ambient-shape {
+    position: absolute;
+    top: -100px;
+    left: -60px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, var(--primary-container), transparent 70%);
+    opacity: 0.06;
+    pointer-events: none;
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    padding: 0 1.25rem 2.5rem;
+  }
+
+  /* ---- Header ---- */
+  .header {
+    padding: 3.5rem 0 1.5rem;
+  }
+
+  .brand-mark {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 0.25rem;
+  }
+
+  .page-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .page-sub {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--on-surface-variant);
+    margin-top: 0.35rem;
+  }
+
+  /* ---- Photo upload ---- */
+  .photo-upload-zone {
+    background: var(--surface-container-lowest);
+    border-radius: 1.25rem;
+    padding: 2rem 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 8px 32px var(--shadow-ambient);
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .photo-upload-zone:hover {
+    background: var(--surface-container-low);
+  }
+
+  .photo-upload-zone.has-photo {
+    padding: 0;
+  }
+
+  .upload-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--surface-container);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+  }
+
+  .upload-icon svg {
+    width: 24px;
+    height: 24px;
+    stroke: var(--primary);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .upload-label {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--on-surface);
+    margin-bottom: 0.25rem;
+  }
+
+  .upload-hint {
+    font-size: 0.8125rem;
+    color: var(--on-surface-variant);
+  }
+
+  .photo-preview {
+    display: none;
+    width: 100%;
+    border-radius: 1.25rem;
+    object-fit: cover;
+    max-height: 220px;
+  }
+
+  .photo-change-hint {
+    display: none;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0.75rem;
+    background: linear-gradient(transparent, rgba(24,29,23,0.6));
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    border-radius: 0 0 1.25rem 1.25rem;
+  }
+
+  .photo-upload-zone.has-photo .upload-icon,
+  .photo-upload-zone.has-photo .upload-label,
+  .photo-upload-zone.has-photo .upload-hint { display: none; }
+
+  .photo-upload-zone.has-photo .photo-preview,
+  .photo-upload-zone.has-photo .photo-change-hint { display: block; }
+
+  .required-badge {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tertiary);
+    background: rgba(178, 22, 115, 0.08);
+    padding: 0.2rem 0.5rem;
+    border-radius: 9999px;
+    margin-top: 0.75rem;
+  }
+
+  /* ---- Score inputs ---- */
+  .scores-section {
+    background: var(--surface-container-lowest);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 8px 32px var(--shadow-ambient);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scores-section::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--primary);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .scores-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 0.25rem;
+    padding-left: 0.5rem;
+  }
+
+  .scores-hint {
+    font-size: 0.75rem;
+    color: var(--on-surface-variant);
+    margin-bottom: 1.25rem;
+    padding-left: 0.5rem;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0 0.625rem 0.5rem;
+  }
+
+  .score-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface-container);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+
+  .score-player-name {
+    flex: 1;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .score-input-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .score-input {
+    width: 80px;
+    padding: 0.625rem 0.5rem;
+    border: none;
+    border-radius: 0.75rem;
+    background: var(--surface-container-low);
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--on-surface);
+    outline: none;
+    transition: box-shadow 0.15s ease;
+  }
+
+  .score-input::placeholder {
+    font-weight: 500;
+    color: var(--outline-variant);
+    font-size: 0.875rem;
+  }
+
+  .score-input:focus {
+    box-shadow: 0 0 0 2px var(--primary);
+  }
+
+  .score-unit {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+    text-align: center;
+    margin-top: 0.15rem;
+  }
+
+  /* ---- Validation range note ---- */
+  .range-note {
+    background: var(--surface-container);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .range-note svg {
+    width: 16px;
+    height: 16px;
+    stroke: var(--on-surface-variant);
+    fill: none;
+    stroke-width: 2;
+    flex-shrink: 0;
+  }
+
+  .range-note span {
+    font-size: 0.8125rem;
+    color: var(--on-surface-variant);
+  }
+
+  /* ---- Submit ---- */
+  .btn-submit {
+    display: block;
+    width: 100%;
+    padding: 1.125rem;
+    border: none;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-container));
+    color: var(--on-primary);
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 24px rgba(32, 109, 0, 0.2);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 32px rgba(32, 109, 0, 0.3);
+  }
+
+  .btn-submit:active {
+    transform: translateY(1px) scale(0.985);
+  }
+
+  .btn-submit:disabled {
+    background: var(--surface-container-highest);
+    color: var(--on-surface-variant);
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .submit-footnote {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--on-surface-variant);
+    margin-top: 0.75rem;
+  }
+
+  /* ---- Success overlay ---- */
+  .success-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(247, 251, 241, 0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    z-index: 100;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .success-overlay.visible { display: flex; }
+
+  .success-ring {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-container));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 8px 32px rgba(32, 109, 0, 0.2);
+    animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  @keyframes pop-in { to { opacity: 1; transform: scale(1); } }
+
+  .success-ring svg {
+    width: 36px; height: 36px;
+    stroke: white; stroke-width: 3; fill: none;
+    stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 40; stroke-dashoffset: 40;
+    animation: draw-check 0.4s 0.25s ease-out forwards;
+  }
+
+  @keyframes draw-check { to { stroke-dashoffset: 0; } }
+
+  .success-headline {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .success-body {
+    font-size: 0.9375rem;
+    color: var(--on-surface-variant);
+    line-height: 1.5;
+    max-width: 300px;
+  }
+
+  .success-body strong { color: var(--on-surface); }
+
+  /* ---- Animations ---- */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fade-up 0.5s ease-out forwards;
+  }
+  @keyframes fade-up { to { opacity: 1; transform: translateY(0); } }
+  .delay-1 { animation-delay: 0.05s; }
+  .delay-2 { animation-delay: 0.12s; }
+  .delay-3 { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+
+<div class="device-frame">
+  <div class="ambient-shape"></div>
+
+  <div class="content">
+
+    <div class="header fade-up">
+      <div class="brand-mark">Putters League</div>
+      <h1 class="page-title">Submit Scores</h1>
+      <p class="page-sub">Week 3 — Group 4 · Mayan &amp; Scramble</p>
+    </div>
+
+    <!-- Photo upload -->
+    <div class="photo-upload-zone fade-up delay-1" id="photoZone" onclick="document.getElementById('photoInput').click()">
+      <div class="upload-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      </div>
+      <div class="upload-label">Photo of Puttshack scoreboard</div>
+      <div class="upload-hint">Tap to take a photo or upload from gallery</div>
+      <div class="required-badge">Required</div>
+      <img class="photo-preview" id="photoPreview" alt="Scoreboard photo">
+      <div class="photo-change-hint">Tap to change photo</div>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(this)">
+
+    <!-- Score inputs -->
+    <div class="scores-section fade-up delay-2">
+      <div class="scores-label">Puttshack Scores</div>
+      <div class="scores-hint">Enter each player's total points from the scoreboard</div>
+
+      <div class="score-row">
+        <div class="score-avatar">M</div>
+        <div class="score-player-name">Marcus Johnson</div>
+        <div class="score-input-wrap">
+          <input class="score-input" type="number" inputmode="numeric" placeholder="pts" min="36" max="400" oninput="checkReady()">
+          <div class="score-unit">points</div>
+        </div>
+      </div>
+
+      <div class="score-row">
+        <div class="score-avatar">D</div>
+        <div class="score-player-name">Darnell Thompson</div>
+        <div class="score-input-wrap">
+          <input class="score-input" type="number" inputmode="numeric" placeholder="pts" min="36" max="400" oninput="checkReady()">
+          <div class="score-unit">points</div>
+        </div>
+      </div>
+
+      <div class="score-row">
+        <div class="score-avatar">K</div>
+        <div class="score-player-name">Keisha Williams</div>
+        <div class="score-input-wrap">
+          <input class="score-input" type="number" inputmode="numeric" placeholder="pts" min="36" max="400" oninput="checkReady()">
+          <div class="score-unit">points</div>
+        </div>
+      </div>
+
+      <div class="score-row">
+        <div class="score-avatar">R</div>
+        <div class="score-player-name">Ray Gutierrez</div>
+        <div class="score-input-wrap">
+          <input class="score-input" type="number" inputmode="numeric" placeholder="pts" min="36" max="400" oninput="checkReady()">
+          <div class="score-unit">points</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Validation range note -->
+    <div class="range-note fade-up delay-2">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>Puttshack points scoring. Valid range: 36–400 per player for 18 holes.</span>
+    </div>
+
+    <!-- Submit -->
+    <button class="btn-submit fade-up delay-3" id="btnSubmit" disabled onclick="handleSubmit()">Submit Scores</button>
+    <p class="submit-footnote fade-up delay-3">Your group will have 30 minutes to verify these scores</p>
+
+  </div>
+</div>
+
+<!-- Success overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-ring">
+    <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>
+  </div>
+  <div class="success-headline">Scores Submitted</div>
+  <div class="success-body">Your group has been notified to verify. Scores lock in <strong>30 minutes</strong> if no one flags a discrepancy.</div>
+</div>
+
+<script>
+let photoUploaded = false;
+
+function handlePhoto(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      document.getElementById('photoPreview').src = e.target.result;
+      document.getElementById('photoZone').classList.add('has-photo');
+      photoUploaded = true;
+      checkReady();
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function checkReady() {
+  const inputs = document.querySelectorAll('.score-input');
+  const allFilled = Array.from(inputs).every(i => {
+    const v = parseInt(i.value);
+    return v >= 36 && v <= 400;
+  });
+  document.getElementById('btnSubmit').disabled = !(allFilled && photoUploaded);
+}
+
+function handleSubmit() {
+  document.getElementById('successOverlay').classList.add('visible');
+}
+</script>
+</body>
+</html>

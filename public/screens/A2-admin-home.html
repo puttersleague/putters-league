@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Putters League Admin — League Night Health</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Admin neutral gray surfaces (admin-only override; cards remain white) */
+    --surface: #eeeeee;
+    --surface-container: #e4e4e4;
+    --surface-container-low: #e9e9e9;
+    --surface-container-lowest: #ffffff;
+    --surface-container-highest: #d8d8d8;
+    --surface-dim: #cececd;
+    --primary: #206d00;
+    --primary-container: #38b000;
+    --on-primary: #ffffff;
+    --on-surface: #181d17;
+    --on-surface-variant: #42493e;
+    --outline-variant: #becbb3;
+    --tertiary: #b21673;
+    --shadow-ambient: rgba(24, 29, 23, 0.06);
+
+    /* Admin chrome (dark shell) */
+    --admin-chrome: #0f1410;
+    --admin-chrome-raised: #181d17;
+    --admin-chrome-border: rgba(255, 255, 255, 0.06);
+    --admin-on-chrome: #e6ebe3;
+    --admin-on-chrome-muted: #8d958a;
+
+    /* Status colors */
+    --status-healthy: #38b000;
+    --status-marginal: #d98e00;
+    --status-degraded: #b21673;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--surface);
+    color: var(--on-surface);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .device-frame {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100dvh;
+    position: relative;
+    padding-bottom: 88px; /* room for glass footer */
+  }
+
+  /* Subtle kinetic backlight behind content */
+  .ambient-shape {
+    position: fixed;
+    top: -120px;
+    right: -100px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, var(--tertiary), transparent 70%);
+    opacity: 0.05;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ============ ADMIN CHROME (dark top) ============ */
+  .admin-chrome {
+    position: relative;
+    background: var(--admin-chrome);
+    color: var(--admin-on-chrome);
+    padding: 1.75rem 1.25rem 1rem;
+    overflow: hidden;
+  }
+
+  .admin-chrome::after {
+    content: '';
+    position: absolute;
+    top: -80px; left: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--tertiary), transparent 70%);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  .chrome-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  .admin-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .admin-badge {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--tertiary);
+    padding: 0.25rem 0.5rem;
+    background: rgba(178, 22, 115, 0.14);
+    border-radius: 4px;
+  }
+
+  .admin-product {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--admin-on-chrome);
+    letter-spacing: -0.005em;
+  }
+
+  .chrome-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--admin-on-chrome-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .chrome-refresh .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--status-healthy);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  .chrome-session {
+    position: relative;
+    z-index: 1;
+    margin-top: 1rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .session-title {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--admin-on-chrome);
+  }
+
+  .session-meta {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--admin-on-chrome-muted);
+    text-align: right;
+  }
+
+  .session-meta strong {
+    color: var(--admin-on-chrome);
+    font-weight: 600;
+  }
+
+  /* ---- Signal glyphs row: 5 dots = at-a-glance ---- */
+  .signal-glyphs {
+    position: relative;
+    z-index: 1;
+    margin-top: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    background: var(--admin-chrome-raised);
+    border-radius: 10px;
+  }
+
+  .signal-glyphs .glyph-label {
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--admin-on-chrome-muted);
+    margin-right: 0.125rem;
+  }
+
+  .glyph {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .glyph-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--status-healthy);
+  }
+
+  .glyph.marginal .glyph-dot { background: var(--status-marginal); }
+  .glyph.degraded .glyph-dot {
+    background: var(--status-degraded);
+    box-shadow: 0 0 0 0 rgba(178, 22, 115, 0.6);
+    animation: pulse-ring 1.4s ease-out infinite;
+  }
+
+  .glyph-tick {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--admin-on-chrome-muted);
+  }
+
+  /* ============ CONTENT (light) ============ */
+  .content {
+    position: relative;
+    z-index: 1;
+    padding: 1.5rem 1.25rem 2rem;
+  }
+
+  /* Hero status */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+  }
+
+  .hero-status {
+    font-family: 'Lexend', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    color: var(--on-surface);
+  }
+
+  .hero-status .accent { color: var(--tertiary); }
+  .hero-status.has-alerts .accent { color: var(--status-marginal); }
+
+  .hero-caption {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--on-surface-variant);
+    max-width: 28ch;
+    margin-top: 0.125rem;
+  }
+
+  /* Section label */
+  .section-label {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    margin-bottom: 0.75rem;
+    padding-left: 0.125rem;
+  }
+
+  /* ============ YARDAGE CARDS (signal detail) ============ */
+  .signal-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-bottom: 2rem;
+  }
+
+  .yardage-card {
+    position: relative;
+    background: var(--surface-container-lowest);
+    border-radius: 14px;
+    padding: 1rem 1.125rem 1rem 1.375rem;
+    box-shadow: 0 6px 24px var(--shadow-ambient);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 1rem;
+    align-items: end;
+  }
+
+  /* Left accent bar — status-tinted */
+  .yardage-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--status-healthy);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .yardage-card.marginal::before { background: var(--status-marginal); }
+  .yardage-card.degraded::before { background: var(--status-degraded); }
+
+  .sig-label {
+    grid-column: 1 / 2;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+  }
+
+  .sig-value {
+    grid-column: 1 / 2;
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.625rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--on-surface);
+    line-height: 1;
+  }
+
+  .sig-value .unit {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+    margin-left: 0.25rem;
+    letter-spacing: 0;
+  }
+
+  .sig-sub {
+    grid-column: 1 / 2;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--on-surface-variant);
+    margin-top: 0.375rem;
+  }
+
+  .sig-sub strong { color: var(--on-surface); font-weight: 600; }
+
+  /* Right column: sparkline + state chip */
+  .sig-right {
+    grid-column: 2 / 3;
+    grid-row: 1 / 4;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 80px;
+  }
+
+  .state-chip {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    background: rgba(56, 176, 0, 0.1);
+    color: var(--status-healthy);
+  }
+
+  .yardage-card.marginal .state-chip {
+    background: rgba(217, 142, 0, 0.12);
+    color: var(--status-marginal);
+  }
+
+  .yardage-card.degraded .state-chip {
+    background: rgba(178, 22, 115, 0.12);
+    color: var(--status-degraded);
+  }
+
+  .sparkline {
+    width: 80px;
+    height: 24px;
+    display: block;
+  }
+
+  .sparkline path {
+    fill: none;
+    stroke: var(--status-healthy);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.9;
+  }
+
+  .yardage-card.marginal .sparkline path { stroke: var(--status-marginal); }
+  .yardage-card.degraded .sparkline path { stroke: var(--status-degraded); }
+
+  /* ============ QUICK ACTIONS ============ */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.625rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .action-chip {
+    background: var(--surface-container-lowest);
+    padding: 0.875rem 0.625rem;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 16px var(--shadow-ambient);
+    position: relative;
+  }
+
+  .action-chip:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(24, 29, 23, 0.09);
+  }
+
+  .action-chip .ac-count {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--on-surface);
+    display: block;
+    line-height: 1;
+  }
+
+  .action-chip .ac-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    margin-top: 0.375rem;
+    display: block;
+  }
+
+  .action-chip.has-alert .ac-count { color: var(--tertiary); }
+  .action-chip.has-alert::after {
+    content: '';
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--tertiary);
+    box-shadow: 0 0 0 0 rgba(178, 22, 115, 0.6);
+    animation: pulse-ring 1.6s ease-out infinite;
+  }
+
+  /* ============ SESSION SUMMARY (Hole pattern) ============ */
+  .session-well {
+    background: var(--surface-dim);
+    border-radius: 14px;
+    padding: 1rem 1.125rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.875rem 1.25rem;
+  }
+
+  .well-item .wi-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+
+  .well-item .wi-value {
+    font-family: 'Lexend', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--on-surface);
+    letter-spacing: -0.005em;
+  }
+
+  .well-item .wi-sub {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--on-surface-variant);
+    margin-top: 0.125rem;
+  }
+
+  /* ============ GLASSMORPHIC FOOTER ============ */
+  .glass-footer {
+    position: fixed;
+    bottom: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 1.5rem);
+    max-width: 406px;
+    background: rgba(238, 238, 238, 0.82);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 12px 40px rgba(24, 29, 23, 0.08);
+    z-index: 10;
+  }
+
+  .footer-left { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+
+  .footer-live {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--status-healthy);
+    flex-shrink: 0;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  .footer-text {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--on-surface-variant);
+  }
+
+  .footer-text strong {
+    color: var(--on-surface);
+    font-weight: 600;
+  }
+
+  .refresh-toggle {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    padding: 0.25rem 0.5rem;
+    background: var(--surface-container);
+    border-radius: 9999px;
+    cursor: pointer;
+    border: none;
+    transition: color 0.2s;
+  }
+
+  .refresh-toggle:hover { color: var(--tertiary); }
+
+  /* ============ ANIMATIONS ============ */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(178, 22, 115, 0.55); }
+    80%, 100% { box-shadow: 0 0 0 8px rgba(178, 22, 115, 0); }
+  }
+
+  .fade-up { opacity: 0; transform: translateY(14px); animation: fade-up 0.55s ease-out forwards; }
+  @keyframes fade-up { to { opacity: 1; transform: translateY(0); } }
+  .delay-1 { animation-delay: 0.06s; }
+  .delay-2 { animation-delay: 0.12s; }
+  .delay-3 { animation-delay: 0.2s; }
+  .delay-4 { animation-delay: 0.28s; }
+  .delay-5 { animation-delay: 0.36s; }
+</style>
+</head>
+<body>
+
+<div class="device-frame">
+  <div class="ambient-shape"></div>
+
+  <!-- ============== DARK ADMIN CHROME ============== -->
+  <header class="admin-chrome">
+    <div class="chrome-topline">
+      <div class="admin-mark">
+        <span class="admin-badge">Admin</span>
+        <span class="admin-product">Putters League</span>
+      </div>
+      <div class="chrome-refresh">
+        <span class="dot"></span>
+        <span>Live · 12s</span>
+      </div>
+    </div>
+
+    <div class="chrome-session">
+      <div>
+        <div class="session-title">League Night 3</div>
+      </div>
+      <div class="session-meta">
+        <div><strong>Puttshack Atlanta Midtown</strong></div>
+        <div>Sun Apr 19 · 6:47 PM</div>
+      </div>
+    </div>
+
+    <!-- 5-signal glanceable row -->
+    <div class="signal-glyphs">
+      <span class="glyph-label">Health</span>
+      <div class="glyph"><span class="glyph-dot"></span><span class="glyph-tick">Sync</span></div>
+      <div class="glyph"><span class="glyph-dot"></span><span class="glyph-tick">Check-In</span></div>
+      <div class="glyph marginal"><span class="glyph-dot"></span><span class="glyph-tick">Scores</span></div>
+      <div class="glyph"><span class="glyph-dot"></span><span class="glyph-tick">Live</span></div>
+      <div class="glyph"><span class="glyph-dot"></span><span class="glyph-tick">Errors</span></div>
+    </div>
+  </header>
+
+  <!-- ============== LIGHT CONTENT ============== -->
+  <div class="content">
+
+    <!-- Hero status -->
+    <div class="hero fade-up">
+      <div class="hero-eyebrow">Night Status</div>
+      <h1 class="hero-status">
+        Running<br>
+        <span class="accent">cleanly.</span>
+      </h1>
+      <p class="hero-caption">One signal running slow — score submissions have paused for 4 minutes.</p>
+    </div>
+
+    <!-- Yardage Card signal stack -->
+    <div class="section-label">The Five Signals</div>
+    <div class="signal-stack">
+
+      <!-- 1. Fever Sync -->
+      <div class="yardage-card fade-up delay-1">
+        <div class="sig-label">Fever Sync Lag</div>
+        <div class="sig-value">4m<span class="unit">ago</span></div>
+        <div class="sig-sub">Last poll returned <strong>3 new enrollments</strong> · Next in 26m</div>
+        <div class="sig-right">
+          <span class="state-chip">Healthy</span>
+          <svg class="sparkline" viewBox="0 0 80 24" preserveAspectRatio="none">
+            <path d="M0,14 L10,12 L20,15 L30,11 L40,13 L50,10 L60,12 L70,9 L80,11"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 2. Check-In Rate -->
+      <div class="yardage-card fade-up delay-2">
+        <div class="sig-label">Check-In Rate</div>
+        <div class="sig-value">87<span class="unit">/ 100</span></div>
+        <div class="sig-sub"><strong>13 players</strong> still unclocked · 23 min before tee-off</div>
+        <div class="sig-right">
+          <span class="state-chip">Healthy</span>
+          <svg class="sparkline" viewBox="0 0 80 24" preserveAspectRatio="none">
+            <path d="M0,22 L10,20 L20,16 L30,14 L40,11 L50,8 L60,6 L70,4 L80,3"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 3. Score Velocity (MARGINAL) -->
+      <div class="yardage-card marginal fade-up delay-3">
+        <div class="sig-label">Score Submissions · 10m</div>
+        <div class="sig-value">0<span class="unit">posts</span></div>
+        <div class="sig-sub">Expected <strong>6–10</strong> at this hour · Pause since 6:43 PM</div>
+        <div class="sig-right">
+          <span class="state-chip">Watch</span>
+          <svg class="sparkline" viewBox="0 0 80 24" preserveAspectRatio="none">
+            <path d="M0,8 L10,10 L20,6 L30,9 L40,7 L50,11 L60,16 L70,22 L80,22"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 4. Live Connections -->
+      <div class="yardage-card fade-up delay-4">
+        <div class="sig-label">Live Connections</div>
+        <div class="sig-value">76<span class="unit">clients</span></div>
+        <div class="sig-sub">Realtime websocket pool · <strong>0 reconnects</strong> in last 5m</div>
+        <div class="sig-right">
+          <span class="state-chip">Healthy</span>
+          <svg class="sparkline" viewBox="0 0 80 24" preserveAspectRatio="none">
+            <path d="M0,18 L10,15 L20,12 L30,14 L40,10 L50,11 L60,8 L70,9 L80,6"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 5. API Error Rate -->
+      <div class="yardage-card fade-up delay-5">
+        <div class="sig-label">API Error Rate · 1h</div>
+        <div class="sig-value">0.2<span class="unit">%</span></div>
+        <div class="sig-sub">3 errors of 1,427 requests · <strong>SLO &lt;1%</strong></div>
+        <div class="sig-right">
+          <span class="state-chip">Healthy</span>
+          <svg class="sparkline" viewBox="0 0 80 24" preserveAspectRatio="none">
+            <path d="M0,19 L10,20 L20,18 L30,21 L40,19 L50,20 L60,18 L70,20 L80,19"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick actions: other admin screens -->
+    <div class="section-label">Jump To</div>
+    <div class="quick-actions fade-up">
+      <div class="action-chip" onclick="void(0)">
+        <span class="ac-count">18</span>
+        <span class="ac-label">Groups</span>
+      </div>
+      <div class="action-chip has-alert" onclick="void(0)">
+        <span class="ac-count">2</span>
+        <span class="ac-label">Disputes</span>
+      </div>
+      <div class="action-chip" onclick="void(0)">
+        <span class="ac-count">PDF</span>
+        <span class="ac-label">Roster</span>
+      </div>
+    </div>
+
+    <!-- Session context -->
+    <div class="section-label">Session Plan</div>
+    <div class="session-well fade-up">
+      <div class="well-item">
+        <span class="wi-label">Tee-Off</span>
+        <span class="wi-value">6:30 – 7:10 PM</span>
+        <div class="wi-sub">Staggered over 40m</div>
+      </div>
+      <div class="well-item">
+        <span class="wi-label">Groups</span>
+        <span class="wi-value">18 groups</span>
+        <div class="wi-sub">Sized 4–6 players</div>
+      </div>
+      <div class="well-item">
+        <span class="wi-label">Courses</span>
+        <span class="wi-value">Electric · Classic</span>
+        <div class="wi-sub">Rotate at 7:45 PM</div>
+      </div>
+      <div class="well-item">
+        <span class="wi-label">Coordinator</span>
+        <span class="wi-value">Amanda + Bryan</span>
+        <div class="wi-sub">On-site · reachable</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============== GLASSMORPHIC FOOTER ============== -->
+  <div class="glass-footer">
+    <div class="footer-left">
+      <span class="footer-live"></span>
+      <span class="footer-text">Updated <strong>12s ago</strong> · 1 watch</span>
+    </div>
+    <button class="refresh-toggle">Auto · 30s</button>
+  </div>
+</div>
+
+<script>
+  // Live timer tick on the chrome refresh pill
+  (function () {
+    const el = document.querySelector('.chrome-refresh span:last-child');
+    const footEl = document.querySelector('.footer-text');
+    let sec = 12;
+    setInterval(() => {
+      sec = (sec + 1) % 31;
+      if (el) el.textContent = 'Live · ' + sec + 's';
+      if (footEl) footEl.innerHTML = 'Updated <strong>' + sec + 's ago</strong> · 1 watch';
+    }, 1000);
+  })();
+</script>
+</body>
+</html>
